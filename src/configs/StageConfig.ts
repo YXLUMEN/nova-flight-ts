@@ -1,46 +1,73 @@
 import type {PhaseConfig} from "../apis/IStage.ts";
-import {spawnLine, spawnTopRandom} from "../utils/factories.ts";
 import {Stage} from "../stage/Stage.ts";
 import {createCleanObj, deepFreeze} from "../utils/uit.ts";
 import {randInt} from "../math/math.ts";
+import {spawnBase, spawnBaseS, spawnGun, spawnLineBase} from "../utils/PresetsSpawn.ts";
 
-const intro: PhaseConfig = deepFreeze(createCleanObj({
-    name: "Intro",
-    until: ({score}) => score >= 30,
-    onEnter: ({world}) => world.events.emit('stage-enter', {name: 'Intro'}),
+const p1: PhaseConfig = deepFreeze(createCleanObj({
+    name: "P1",
+    duration: 120,
+    until: ({score}) => score >= 64,
+    onEnter: ({world}) => world.events.emit('stage-enter', {name: 'P1'}),
     rules: [
-        {every: 1.2, jitter: 0.3, factory: spawnTopRandom(110), cap: 30},
-        {every: 5.0, jitter: 0.2, factory: spawnLine(4, 56, 120)},
+        {every: 0.6, jitter: 0.3, factory: spawnBase(100, 2), cap: 30},
     ],
 }));
 
-const mid: PhaseConfig = deepFreeze(createCleanObj({
-    name: "Mid",
-    until: ({score}) => score >= 200,
-    onEnter: ({world}) => world.events.emit('stage-enter', {name: 'Mid'}),
+const p2: PhaseConfig = deepFreeze(createCleanObj({
+    name: "P2",
+    until: ({score}) => score >= 128,
+    onEnter: ({world}) => world.events.emit('stage-enter', {name: 'P2'}),
+    rules: [
+        {every: 1.2, jitter: 0.3, factory: spawnBase(100, 2), cap: 48},
+        {every: 5.0, jitter: 0.2, factory: spawnLineBase(4, 56, 120)},
+    ],
+}));
+
+const p3: PhaseConfig = deepFreeze(createCleanObj({
+    name: "P3",
+    until: ({score}) => score >= 480,
+    onEnter: ({world}) => world.events.emit('stage-enter', {name: 'P3'}),
     rules: [
         {
             rate: ({score}) => 1.0 + 0.3 * Math.floor(score / 40),
             jitter: 0.4,
-            factory: spawnTopRandom(110, randInt(2, 5), 4),
-            cap: 24,
+            factory: spawnBase(110, 3, 2, '#ff2121'),
+            cap: 64,
         },
-        {every: 4.0, jitter: 0.35, factory: spawnLine(6, 64, 150)},
+        {every: 1.2, jitter: 0.5, factory: spawnGun(100, 2, 2)},
+        {every: 2.0, jitter: 0.35, factory: spawnLineBase(4, 64, 120)},
     ],
 }));
 
-const end: PhaseConfig = deepFreeze(createCleanObj({
-    name: "End",
-    onEnter: ({world}) => world.events.emit('stage-enter', {name: 'End'}),
+const p4: PhaseConfig = deepFreeze(createCleanObj({
+    name: "P4",
+    until: ({score}) => score >= 640,
+    onEnter: ({world}) => world.events.emit('stage-enter', {name: 'P4'}),
     rules: [
         {
-            rate: ({score}) => 1.0 + 0.5 * Math.floor(score / 40),
-            jitter: 0.5,
-            factory: spawnTopRandom(120, randInt(4, 10), 8),
-            cap: 28,
+            rate: ({score}) => 1.0 + 0.3 * Math.floor(score / 60),
+            jitter: 0.4,
+            factory: spawnBaseS(110, randInt(3, 6), 3, '#ff2121'),
+            cap: 32,
         },
-        {every: 4.0, jitter: 0.35, factory: spawnLine(8, 72, 160, 3, 2)},
+        {every: 1.2, jitter: 0.5, factory: spawnGun(100, 2, 2)},
+        {every: 2.0, jitter: 0.35, factory: spawnLineBase(6, 72, 140)},
     ],
 }));
 
-export const STAGE = new Stage([intro, mid, end]);
+const p5: PhaseConfig = deepFreeze(createCleanObj({
+    name: "P5",
+    onEnter: ({world}) => world.events.emit('stage-enter', {name: 'P5'}),
+    rules: [
+        {
+            rate: ({score}) => 1.0 + 0.3 * Math.floor(score / 120),
+            jitter: 0.4,
+            factory: spawnBaseS(randInt(90, 160), randInt(8, 16), 10, '#910000'),
+        },
+        {every: 0.9, jitter: 0.5, factory: spawnGun(80, 6), cap: 72},
+        {every: 4.0, jitter: 0.35, factory: spawnLineBase(6, 64, 140, 4, 2)},
+    ],
+}));
+
+export const STAGE = new Stage([p1, p2, p3, p4, p5]);
