@@ -1,13 +1,13 @@
 type Listener<Payload> = (payload: Payload) => void;
 
-export class EventBus<Events extends Record<string, any>> {
-    private static GLOBAL_EVENT: EventBus<any> | null = null;
+export class GeneralEventBus<Events extends Record<string, any>> {
+    private static GLOBAL_EVENT: GeneralEventBus<any> | null = null;
 
     private readonly listeners: Map<keyof Events, Set<Listener<any>>> = new Map();
 
-    public static getEventBus<E extends Record<string, any>>(): EventBus<E> {
-        if (!this.GLOBAL_EVENT) this.GLOBAL_EVENT = new EventBus<E>();
-        return this.GLOBAL_EVENT as EventBus<E>;
+    public static getEventBus<E extends Record<string, any>>(): GeneralEventBus<E> {
+        if (!this.GLOBAL_EVENT) this.GLOBAL_EVENT = new GeneralEventBus<E>();
+        return this.GLOBAL_EVENT as GeneralEventBus<E>;
     }
 
     public on<K extends keyof Events>(type: K, listener: Listener<Events[K]>): void {

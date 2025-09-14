@@ -1,9 +1,9 @@
-import {Weapon} from "./Weapon.ts";
-import {clamp, rand, randInt} from "../utils/math/math.ts";
-import type {LivingEntity} from "../entity/LivingEntity.ts";
-import {Vec2} from "../utils/math/Vec2.ts";
-import type {ProjectileEntity} from "../entity/projectile/ProjectileEntity.ts";
-import {MutVec2} from "../utils/math/MutVec2.ts";
+import {Weapon} from "../Weapon.ts";
+import {clamp, rand, randInt} from "../../utils/math/math.ts";
+import type {LivingEntity} from "../../entity/LivingEntity.ts";
+import {Vec2} from "../../utils/math/Vec2.ts";
+import type {ProjectileEntity} from "../../entity/projectile/ProjectileEntity.ts";
+import {MutVec2} from "../../utils/math/MutVec2.ts";
 
 export abstract class BaseWeapon extends Weapon {
     private fireRate: number;
@@ -53,5 +53,5 @@ export abstract class BaseWeapon extends Weapon {
 
     public getBallisticSpeed(): number {
         return 0;
-    };
+    }
 }

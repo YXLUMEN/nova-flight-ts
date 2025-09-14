@@ -1,10 +1,10 @@
-import {World} from "../world/World.ts";
-import {ExplodeBulletEntity} from "../entity/projectile/ExplodeBulletEntity.ts";
+import {World} from "../../world/World.ts";
+import {ExplodeBulletEntity} from "../../entity/projectile/ExplodeBulletEntity.ts";
 import {BaseWeapon} from "./BaseWeapon.ts";
-import {EntityTypes} from "../entity/EntityTypes.ts";
-import type {LivingEntity} from "../entity/LivingEntity.ts";
-import {SoundSystem} from "../sound/SoundSystem.ts";
-import {SoundEvents} from "../sound/SoundEvents.ts";
+import {EntityTypes} from "../../entity/EntityTypes.ts";
+import type {LivingEntity} from "../../entity/LivingEntity.ts";
+import {SoundEvents} from "../../sound/SoundEvents.ts";
+import {SoundSystem} from "../../sound/SoundSystem.ts";
 
 export class Cannon90Weapon extends BaseWeapon {
     public explosionDamage = 5;
@@ -26,7 +26,7 @@ export class Cannon90Weapon extends BaseWeapon {
 
         this.setBullet(bullet, this.speed, 12);
         world.spawnEntity(bullet);
-        SoundSystem.playSound(SoundEvents.CANNON90_FIRE);
+        SoundSystem.playSound(SoundEvents.CANNON90_FIRE, 0.5);
 
         this.setCooldown(this.getFireRate());
     }

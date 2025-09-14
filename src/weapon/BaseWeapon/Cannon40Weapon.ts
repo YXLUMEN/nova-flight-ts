@@ -1,10 +1,10 @@
-import {World} from "../world/World.ts";
+import {World} from "../../world/World.ts";
 import {BaseWeapon} from "./BaseWeapon.ts";
-import {BulletEntity} from "../entity/projectile/BulletEntity.ts";
-import {EntityTypes} from "../entity/EntityTypes.ts";
-import type {LivingEntity} from "../entity/LivingEntity.ts";
-import {SoundSystem} from "../sound/SoundSystem.ts";
-import {SoundEvents} from "../sound/SoundEvents.ts";
+import {BulletEntity} from "../../entity/projectile/BulletEntity.ts";
+import {EntityTypes} from "../../entity/EntityTypes.ts";
+import type {LivingEntity} from "../../entity/LivingEntity.ts";
+import {SoundEvents} from "../../sound/SoundEvents.ts";
+import {SoundSystem} from "../../sound/SoundSystem.ts";
 
 export class Cannon40Weapon extends BaseWeapon {
     private speed = 14;
@@ -19,9 +19,16 @@ export class Cannon40Weapon extends BaseWeapon {
         world.spawnEntity(bullet);
 
         this.setCooldown(this.getFireRate());
-        SoundSystem.playSound(SoundEvents.CANNON40_FIRE);
-        SoundSystem.playSound(SoundEvents.CANNON40_FIRE_NX);
-        SoundSystem.playSound(SoundEvents.CANNON40_FIRE_MECH);
+    }
+
+    public override onStartFire(_world: World) {
+        SoundSystem.playLoopSound(SoundEvents.CANNON40_FIRE_LOOP, 0.3);
+    }
+
+    public override onEndFire(_world: World) {
+        if (SoundSystem.stopLoopSound(SoundEvents.CANNON40_FIRE_LOOP)) {
+            SoundSystem.playSound(SoundEvents.CANNON40_FIRE_TAIL, 0.3);
+        }
     }
 
     public getDisplayName(): string {
