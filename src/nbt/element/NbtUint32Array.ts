@@ -4,9 +4,9 @@ import {config} from "../../utils/uit.ts";
 import type {BinaryReader} from "../BinaryReader.ts";
 import type {BinaryWriter} from "../BinaryWriter.ts";
 
-export class NbtU32Array implements NbtElement {
-    public static readonly TYPE: NbtType<NbtU32Array> = config({
-        read(reader: BinaryReader): NbtU32Array {
+export class NbtUint32Array implements NbtElement {
+    public static readonly TYPE: NbtType<NbtUint32Array> = config({
+        read(reader: BinaryReader): NbtUint32Array {
             const len = reader.readVarUint();
             const array = new Uint32Array(len);
 
@@ -14,7 +14,7 @@ export class NbtU32Array implements NbtElement {
                 array[i] = reader.readUint32();
             }
 
-            return new NbtU32Array(array);
+            return new NbtUint32Array(array);
         }
     });
 
@@ -25,7 +25,7 @@ export class NbtU32Array implements NbtElement {
     }
 
     public static create(list: number[]) {
-        return new NbtU32Array(new Uint32Array(list));
+        return new NbtUint32Array(new Uint32Array(list));
     }
 
     public getType(): NbtTypeIndex {
@@ -37,6 +37,10 @@ export class NbtU32Array implements NbtElement {
         for (const num of this.value) {
             writer.writeUint32(num);
         }
+    }
+
+    public copy(): NbtUint32Array {
+        return new NbtUint32Array(new Uint32Array(this.value));
     }
 
     public toString() {
