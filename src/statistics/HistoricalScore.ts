@@ -1,6 +1,6 @@
 import {ClientStorage} from "../client/ClientStorage.ts";
 
-export class RankingList {
+export class HistoricalScore {
     public static async recordScore(record: ScoreRecord) {
         const {promise, resolve} = Promise.withResolvers<void>();
 
@@ -25,15 +25,29 @@ export class RankingList {
 
         return promise;
     }
+
+    public static async getScores(): Promise<ScoreRecord[]> {
+        const {promise, resolve} = Promise.withResolvers<ScoreRecord[]>();
+
+        const db = await ClientStorage.db.init();
+        const tx = db.transaction('statistics', 'readonly');
+        const store = tx.objectStore('statistics');
+
+        const request = store.get('score');
+        request.onsuccess = () => resolve(request.result?.records ?? []);
+        request.onerror = () => resolve([]);
+
+        return promise;
+    }
 }
 
-type ScoreRecord = {
+export interface ScoreRecord {
     readonly score: number;
-    killEffective: number;
-    totalSurvivalTime: number;
+    readonly killEffective: number;
+    readonly totalSurvivalTime: number;
     readonly playerName: string;
     readonly worldName: string;
-    readonly gameVersion: number;
+    readonly version: string;
     readonly recordTime: string;
     readonly devMode: boolean;
 }
