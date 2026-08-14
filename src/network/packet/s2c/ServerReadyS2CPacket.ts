@@ -2,7 +2,7 @@ import type {Payload} from "../../Payload.ts";
 import {payloadType, type PayloadType} from "../../PayloadType.ts";
 import type {PacketCodec} from "../../codec/PacketCodec.ts";
 import {PacketCodecs} from "../../codec/PacketCodecs.ts";
-import type {ClientConfigHandler} from "../../../client/network/handler/ClientConfigHandler.ts";
+import type {ClientHandshakeHandler} from "../../../client/network/handler/ClientHandshakeHandler.ts";
 
 export class ServerReadyS2CPacket implements Payload {
     public static readonly INSTANCE = new ServerReadyS2CPacket();
@@ -16,11 +16,15 @@ export class ServerReadyS2CPacket implements Payload {
         return ServerReadyS2CPacket.ID;
     }
 
-    public accept(listener: ClientConfigHandler): void {
-        listener.onServerReady(this);
+    public accept(listener: ClientHandshakeHandler): void {
+        listener.onServerReady?.(this);
     }
 
     public estimateSize(): number {
         return 0;
+    }
+
+    public canProcessInTransition(): boolean {
+        return true;
     }
 }
