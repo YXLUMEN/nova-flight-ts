@@ -46,8 +46,10 @@ export abstract class CachedSpriteRenderer<E extends Entity> implements EntityRe
     protected applyTransform(_ctx: CanvasRenderingContext2D, _entity: E, _alpha: number): void {
     }
 
+    // 渲染宽
     protected abstract width(entity: E): number;
 
+    // 渲染长
     protected abstract height(entity: E): number;
 
     public clearCache() {
