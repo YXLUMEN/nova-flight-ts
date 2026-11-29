@@ -56,10 +56,7 @@
         "type": "downloadBootstrapper"
       },
       "wix": {
-        "language": [
-          "zh-CN",
-          "en-US"
-        ]
+        "language": "zh-CN"
       }
     },
     "createUpdaterArtifacts": true,
