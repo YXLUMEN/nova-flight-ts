@@ -21,7 +21,7 @@ use tokio::time::{Duration, timeout};
 use tokio_tungstenite::tungstenite::{Bytes, Message};
 use tokio_tungstenite::{WebSocketStream, accept_async};
 
-pub(crate) type InstanceCell = OnceCell<Mutex<Option<RelayInstance>>>;
+type InstanceCell = OnceCell<Mutex<Option<RelayInstance>>>;
 pub(crate) static RELAY_CELL: InstanceCell = OnceCell::const_new();
 
 static NEXT_SESSION_ID: LazyLock<SessionAllocator> = LazyLock::new(|| SessionAllocator::new());

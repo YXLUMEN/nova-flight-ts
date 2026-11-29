@@ -99,18 +99,19 @@ export class LocalPlayerEntity extends PlayerEntity {
             this.getWorld().addEffect(this, this.deflector);
         }
 
+        const input = this.input;
         // debug
-        if (this.input.isDown(InputBindings.DESTROY_BLOCK)) {
+        if (input.isDown(InputBindings.DESTROY_BLOCK)) {
             const pos = this.input.getWorldPointer();
             this.placeBlock(0, pos.x, pos.y);
         }
 
-        if (this.input.isDown(InputBindings.PLACE_BLOCK)) {
+        if (input.isDown(InputBindings.PLACE_BLOCK)) {
             const pos = this.input.getWorldPointer();
             this.placeBlock(1, pos.x, pos.y);
         }
 
-        if (this.input.wasPressed(InputBindings.FILL_BLOCK)) {
+        if (input.wasPressed(InputBindings.FILL_BLOCK)) {
             let {x, y} = this.input.getWorldPointer();
             x = BlockPos.alignValue(x);
             y = BlockPos.alignValue(y);
@@ -124,9 +125,11 @@ export class LocalPlayerEntity extends PlayerEntity {
             this.placeBlocks(places);
         }
 
-        if (this.input.wasPressed(InputBindings.SWITCH_ITEM)) {
+        if (input.wasPressed(InputBindings.SWITCH_ITEM)) {
             this.switchWeapon();
-        } else if (this.input.wasPressed(InputBindings.RELOAD_AMMO)) {
+        } else if (input.wasPressed(InputBindings.REVERS_SWITCH_ITEM)) {
+            this.switchWeapon(-1);
+        } else if (input.wasPressed(InputBindings.RELOAD_AMMO)) {
             this.weaponReload();
         }
     }

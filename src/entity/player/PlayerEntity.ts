@@ -36,7 +36,7 @@ export abstract class PlayerEntity extends LivingEntity {
     protected techTree: TechTree | null = null;
 
     public wasFiring: boolean = false;
-    protected invulnerableTime = 0;
+    public invulnerableTime = 0;
 
     private isDev = false;
     private usedDev = false;

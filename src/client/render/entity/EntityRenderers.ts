@@ -23,16 +23,18 @@ import {TargetDroneEntityRender} from "./TargetDroneEntityRender.ts";
 import {MagneticTorpedoEntityRender} from "./MagneticTorpedoEntityRender.ts";
 import {DevourerBossRender} from "./DevourerBossRender.ts";
 import {TrailblazerEntityRender} from "./TrailblazerEntityRender.ts";
+import {DefaultEntityRender} from "./DefaultEntityRender.ts";
+import {Registries} from "../../../registry/Registries.ts";
 
 export class EntityRenderers {
-    private static readonly RENDERER_FACTORIES: Map<EntityType<Entity>, EntityRenderer<Entity>> = new Map();
+    private static readonly RENDERERS: Map<EntityType<Entity>, EntityRenderer<Entity>> = new Map();
 
     public static getRenderer<T extends Entity>(entity: T): EntityRenderer<T> {
-        return this.RENDERER_FACTORIES.get(entity.getType())!;
+        return this.RENDERERS.get(entity.getType())!;
     }
 
     public static clearCache() {
-        for (const render of this.RENDERER_FACTORIES.values()) {
+        for (const render of this.RENDERERS.values()) {
             render.clearCache?.();
         }
     }
@@ -75,9 +77,22 @@ export class EntityRenderers {
         this.register(EntityTypes.TRAILBLAZER_ENTITY, new TrailblazerEntityRender());
         this.register(EntityTypes.SMOKE_BOMB, bullet);
         this.register(EntityTypes.BLAST_BULLET, fastBullet);
+        this.settle();
     }
 
     private static register<T extends Entity>(type: EntityType<T>, renderer: EntityRenderer<T>): void {
-        this.RENDERER_FACTORIES.set(type, renderer);
+        this.RENDERERS.set(type, renderer);
+    }
+
+    private static settle() {
+        const defaultRender = new DefaultEntityRender();
+        const insert = (type: EntityType<Entity>) => {
+            console.warn(type.toString(), 'missing render');
+            return defaultRender;
+        };
+
+        for (const type of Registries.ENTITY_TYPE) {
+            this.RENDERERS.getOrInsertComputed(type, insert);
+        }
     }
 }

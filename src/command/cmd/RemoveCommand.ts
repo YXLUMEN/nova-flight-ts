@@ -9,6 +9,7 @@ import {CommandError} from "../../type/errors.ts";
 import {Registries} from "../../registry/Registries.ts";
 import {ServerPlayerEntity} from "../../server/entity/ServerPlayerEntity.ts";
 import {CommandUtil} from "../CommandUtil.ts";
+import {isClient} from "../../configs/RuntimeConfig.ts";
 
 export class RemoveCommand {
     public static registry<T extends ServerCommandSource>(dispatcher: CommandDispatcher<T>) {
@@ -19,9 +20,7 @@ export class RemoveCommand {
                         .then(
                             argument<T, Identifier>('item', IdentifierArgumentType.identifier())
                                 .executes(ctx => {
-                                    const world = CommandUtil.assertWorld(ctx);
-                                    if (world.isClient) return;
-
+                                    if (isClient) return;
                                     const selector = CommandUtil.assertSelector(ctx, 'target');
                                     const itemId = CommandUtil.assert<T, Identifier>(ctx, 'item');
                                     const item = Registries.ITEM.getById(itemId);
@@ -37,6 +36,19 @@ export class RemoveCommand {
                                     }
                                 })
                                 .suggests(CommandUtil.createIdentifierSuggestion(Registries.ITEM))
+                        )
+                        .then(
+                            literal<T>('all')
+                                .executes(ctx => {
+                                    if (isClient) return;
+                                    const selector = CommandUtil.assertSelector(ctx, 'target');
+                                    const entities = selector.getEntities(ctx.source);
+                                    for (const entity of entities) {
+                                        if (!(entity instanceof ServerPlayerEntity)) continue;
+                                        entity.getInventory().clearContent();
+                                        entity.sendMessage(`Remove clear "${entity.profile().name}" items`);
+                                    }
+                                })
                         )
                 )
                 .requires(source => {

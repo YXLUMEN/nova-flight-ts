@@ -33,6 +33,9 @@ export class InputBindings {
     public static readonly SWITCH_ITEM = this.bind('switch_item', 'battle',
         strokeKey('KeyF')
     );
+    public static readonly REVERS_SWITCH_ITEM = this.bind('revers_switch_item', 'battle',
+        strokeKey('KeyF', KeyModifier.SHIFT)
+    );
     public static readonly RELOAD_AMMO = this.bind('reload_ammo', 'battle',
         strokeKey('KeyR')
     );

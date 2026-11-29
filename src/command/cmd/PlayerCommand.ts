@@ -1,18 +1,18 @@
 import type {ServerCommandSource} from "../../server/command/ServerCommandSource.ts";
 import type {CommandDispatcher} from "../../brigadier/CommandDispatcher.ts";
 import type {UUID} from "../../type/types.ts";
-import type {ServerWorld} from "../../server/ServerWorld.ts";
+import type {CommandContext} from "../../brigadier/context/CommandContext.ts";
 import {argument, literal} from "../../brigadier/builder/CommandNodeBuilder.ts";
 import {uuidFromString} from "../../utils/uuid_util.ts";
+import {sleep} from "../../utils/util.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
 import {PlayerSelectorArgumentType} from "../argument/PlayerSelectorArgumentType.ts";
 import {CommandUtil} from "../CommandUtil.ts";
 import {FakePlayer} from "../../server/entity/FakePlayer.ts";
-import {EntityTypes} from "../../entity/EntityTypes.ts";
 import {GameProfile} from "../../server/entity/GameProfile.ts";
 import {FakeConnection} from "../../server/network/FakeConnection.ts";
 import {Log} from "../../utils/Log.ts";
-import type {CommandContext} from "../../brigadier/context/CommandContext.ts";
+import {PendingSpawn} from "../../server/network/handler/PendingSpawn.ts";
 
 export class PlayerCommand {
     public static registry<T extends ServerCommandSource>(dispatcher: CommandDispatcher<T>) {
@@ -24,7 +24,6 @@ export class PlayerCommand {
                             literal<T>('spawn')
                                 .executes(async ctx => {
                                     if (isClient) return;
-                                    const world = CommandUtil.assertWorld(ctx) as ServerWorld;
                                     const name = CommandUtil.assert(ctx, 'name', String);
                                     const uuid: UUID = await uuidFromString(name);
 
@@ -34,19 +33,29 @@ export class PlayerCommand {
                                         return;
                                     }
 
-                                    const disposer = manager.addLogin(uuid);
+                                    const profile = new GameProfile(0, uuid, name);
+                                    const spawn = new PendingSpawn(ctx.source.server, profile);
                                     try {
-                                        const pos = ctx.source.position;
+                                        // give time to leave
+                                        await sleep(1000);
+                                        await spawn.start();
+                                        if (!spawn.ready()) {
+                                            ctx.source.outPut.sendMessage(`spawn aborted`);
+                                            return;
+                                        }
+
+                                        // create fake player resources
                                         const connection = new FakeConnection(uuid);
-                                        const profile = new GameProfile(0, uuid, name);
-                                        const player = new FakePlayer(EntityTypes.PLAYER, world, profile);
-                                        player.snapTo(pos.x, pos.y, -1.57079);
-                                        manager.placePlayer(connection, profile, player);
+                                        const player = spawn.spawn(connection, FakePlayer);
+                                        if (!player) return;
+
+                                        const pos = ctx.source.position;
+                                        player.snapTo(pos.x, pos.y, ctx.source.yaw);
                                     } catch (err) {
                                         Log.error(err);
                                         ctx.source.outPut.sendMessage(`spawn fail`);
                                     } finally {
-                                        disposer();
+                                        spawn.close();
                                     }
                                 })
                         )
@@ -80,6 +89,23 @@ export class PlayerCommand {
                                     if (player) player.switchWeapon(1);
                                 })
                         )
+                        .then(
+                            literal<T>('look')
+                                .executes(ctx => {
+                                    if (isClient) return;
+                                    const player = getFakePlayer(ctx);
+                                    if (!player) return;
+                                    player.setYaw(ctx.source.yaw);
+                                })
+                        )
+                        .then(
+                            literal<T>('debug_mode')
+                                .executes(ctx => {
+                                    if (isClient) return;
+                                    const player = getFakePlayer(ctx);
+                                    if (player) player.setDevMode(!player.isDevMode());
+                                })
+                        )
                 )
                 .requires(source => {
                     return source.hasPermissionLevel(8);
@@ -92,8 +118,5 @@ function getFakePlayer<T extends ServerCommandSource>(ctx: CommandContext<T>, na
     name = name ?? CommandUtil.assert(ctx, 'name', String);
     const manager = ctx.source.server.playerManager;
     const player = manager.getPlayerByName(name);
-    if (player instanceof FakePlayer) {
-        return player;
-    }
-    return null;
+    return player instanceof FakePlayer ? player : null;
 }

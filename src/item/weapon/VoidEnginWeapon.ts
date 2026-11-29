@@ -179,6 +179,7 @@ export class VoidEnginWeapon extends SpecialWeapon {
             attacker.invulnerable = false;
         }
         attacker.removeTag(ENTITY_TAG);
+        attacker.invulnerableTime = 20;
 
         const range = stack.getOr(DataComponents.EFFECT_RANGE, 32);
         const box = attacker.getBoundingBox().expandAll(range);
