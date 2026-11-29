@@ -20,6 +20,7 @@ import type {NewNotify} from "./events/ui/NewNotify.ts";
 import type {PlayerDamage} from "./events/entity/PlayerDamage.ts";
 import type {TipChange} from "./events/ui/TipChange.ts";
 import type {LangChange} from "./events/ui/LangChange.ts";
+import type {ClearRenderCacheEvent} from "./events/ClearRenderCacheEvent.ts";
 
 export interface AppEvents {
     'game:start': GameStart;
@@ -44,4 +45,5 @@ export interface AppEvents {
     'entity:player:damage': PlayerDamage;
     'player:tech:unlock': UnlockTech;
     'player:tech:unlock_entry': UnlockTechEntry;
+    'cache:render:clear': ClearRenderCacheEvent;
 }

@@ -1,6 +1,6 @@
 import type {NovaFlightServer} from "../../NovaFlightServer.ts";
 import type {GameProfile} from "../../entity/GameProfile.ts";
-import type {Consumer} from "../../../type/types.ts";
+import type {Constructor, Consumer} from "../../../type/types.ts";
 import type {NbtCompound} from "../../../nbt/element/NbtCompound.ts";
 import type {ServerConnection} from "../ServerConnection.ts";
 import {timeout} from "../../../utils/util.ts";
@@ -66,11 +66,12 @@ export class PendingSpawn implements Disposable {
         this.state = LoadingState.INIT;
     }
 
-    public spawn(connection: ServerConnection): ServerPlayerEntity | null {
+    public spawn(connection: ServerConnection, Cotr?: Constructor<ServerPlayerEntity>): ServerPlayerEntity | null {
         if (!this.server.world || this.state !== LoadingState.READY) return null;
+        Cotr ??= ServerPlayerEntity;
 
         try {
-            const player = new ServerPlayerEntity(EntityTypes.PLAYER, this.server.world, this.profile);
+            const player = new Cotr(EntityTypes.PLAYER, this.server.world, this.profile);
             if (this.playerData) player.readNBT(this.playerData);
             player.snapTo(this.spawnPos.x, this.spawnPos.y, this.spawnYaw);
 

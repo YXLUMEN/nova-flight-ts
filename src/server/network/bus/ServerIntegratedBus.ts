@@ -34,6 +34,7 @@ export class ServerIntegratedBus implements ServerBus {
     }
 
     public exclude(payload: Payload, ...excludes: GameProfile[]) {
+        // only one client in integrate mod.
         if (excludes.some(v => v.sessionId === 2)) return;
         this.broadcast(payload);
     }

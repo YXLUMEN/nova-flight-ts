@@ -83,13 +83,6 @@ export class ServerPlayerEntity extends PlayerEntity {
         return super.isInvulnerableTo(damageSource) || this.isDevMode();
     }
 
-    public override takeDamage(damageSource: DamageSource, damage: number): boolean {
-        if (!super.takeDamage(damageSource, damage)) return false;
-        this.mendingCooldown = 100;
-        this.chargeShieldCooldown = 60;
-        return true;
-    }
-
     public override kill() {
         if (this.isDevMode()) return;
         super.kill();

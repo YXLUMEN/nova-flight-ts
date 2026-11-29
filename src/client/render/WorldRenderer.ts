@@ -14,6 +14,8 @@ import {DebugRenderer} from "./DebugRenderer.ts";
 import {DamagePopup} from "./ui/DamagePopup.ts";
 import {ParticleEngine} from "../../effect/particle/ParticleEngine.ts";
 import {Flags} from "../../utils/collection/Flags.ts";
+import {appEvent} from "../../event/EventBus.ts";
+import {ClearRenderCacheEvent} from "../../event/events/ClearRenderCacheEvent.ts";
 
 export class WorldRenderer {
     private readonly client: NovaFlightClient;
@@ -82,6 +84,7 @@ export class WorldRenderer {
         this.clearCacheTimer = setTimeout(() => {
             EntityRenderers.clearCache();
             this.particleEngine.clearCache();
+            appEvent.emit(new ClearRenderCacheEvent());
         }, 30_000);
     }
 

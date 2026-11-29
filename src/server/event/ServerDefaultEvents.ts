@@ -102,7 +102,7 @@ export class ServerDefaultEvents {
                 }
 
                 const diff = world.getDifficulty();
-                const maxKillTimes = 80 * Math.min(diff, 4);
+                const maxKillTimes = 60 * Math.min(diff, 4);
                 let boss: BossEntity;
                 if (stage.getCtx(world).rng.nextBool(0.5)) {
                     boss = new BaseBossEntity(EntityTypes.BASE_BOSS_ENTITY, world, 64, maxKillTimes);

@@ -31,11 +31,21 @@ export abstract class CachedSpriteRenderer<K, V> {
         ctx.restore();
     }
 
+    public getCache(target: V): Readonly<ImageBitmap> {
+        const bounds = this.bounds(target);
+        return this.cache.get(
+            this.spriteKey(target),
+            bounds,
+            this.drawSprite,
+            target,
+        );
+    }
+
     protected abstract getAnchor(target: V, alpha: number): Vec2;
 
-    protected abstract drawSprite(ctx: SpriteCtx, entity: V): void;
+    protected abstract drawSprite(ctx: SpriteCtx, target: V): void;
 
-    protected abstract spriteKey(entity: V): K;
+    protected abstract spriteKey(target: V): K;
 
     /**
      * 除了坐标变换外所需要应用的变换

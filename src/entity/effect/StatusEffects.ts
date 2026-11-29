@@ -26,7 +26,7 @@ export class StatusEffects {
 
     public static readonly EMC_STATUS = this.register('emc_status',
         new EMCStatus()
-            .addAttributeModifier(EntityAttributes.GENERIC_MOVEMENT_SPEED, Identifier.ofVanilla('effect.emc_status'), -0.8)
+            .addAttributeModifier(EntityAttributes.GENERIC_MOVEMENT_SPEED, Identifier.ofVanilla('effect.emc_status'), -0.6)
     );
 
     public static readonly EROSION = this.register('erosion',

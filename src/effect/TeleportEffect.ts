@@ -120,8 +120,6 @@ export class TeleportEffect implements VisualEffect {
         ctx.globalCompositeOperation = 'lighter';
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.shadowColor = this.color;
-        ctx.shadowBlur = 10;
 
         const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
         glow.addColorStop(0, hexToRgba('#ffffff', 0.18 * opacity));
@@ -185,8 +183,6 @@ export class TeleportEffect implements VisualEffect {
 
         ctx.globalAlpha = clamp(fade * (0.1 + 0.9 * flash), 0, 1);
         ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = this.color;
-        ctx.shadowBlur = 18;
         ctx.beginPath();
         ctx.arc(0, 0, coreRadius, 0, TAU);
         ctx.fill();
