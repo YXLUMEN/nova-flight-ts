@@ -60,7 +60,7 @@ export class Options {
 
         const version: unknown = parsed.version;
         if (typeof version !== 'number' || version !== this.version) {
-            Log.warn(`[Settings] Unmatch version "${version} but require "${this.version}"`);
+            Log.warn(`[Settings] Unmatch version "${version}" but require "${this.version}"`);
             return;
         }
 

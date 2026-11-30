@@ -9,7 +9,7 @@ import {appEvent} from "../event/EventBus.ts";
 import {PromisePool} from "../utils/collection/PromisePool.ts";
 import {Resources} from "./Resources.ts";
 import {Settings} from "../client/settings/Settings.ts";
-import {Result} from "../utils/result/Result.ts";
+import {Result} from "../utils/Result.ts";
 import {CallTwice} from "../type/errors.ts";
 import {LangChange} from "../event/events/ui/LangChange.ts";
 import {Log} from "../utils/Log.ts";

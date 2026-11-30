@@ -2,7 +2,7 @@ import type {Consumer, Predicate} from "../../type/types.ts";
 import type {Identifier} from "../../registry/Identifier.ts";
 import type {TranslatableText} from "../../i18n/TranslatableText.ts";
 import type {Options} from "./Options.ts";
-import {Result} from "../../utils/result/Result.ts";
+import {Result} from "../../utils/Result.ts";
 import {IllegalArgumentError} from "../../type/errors.ts";
 import {Log} from "../../utils/Log.ts";
 

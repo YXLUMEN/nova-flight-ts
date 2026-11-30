@@ -1,15 +1,15 @@
 import type {GameProfile} from "../entity/GameProfile.ts";
-import {Result} from "../../utils/result/Result.ts";
-import {NbtCompound} from "../../nbt/element/NbtCompound.ts";
-import {NoResultsError, VersionError} from "../../type/errors.ts";
+import type {PlayerEntity} from "../../entity/player/PlayerEntity.ts";
 import type {BiConsumer, Consumer, UUID} from "../../type/types.ts";
 import type {PlayerData} from "../../type/Saves.ts";
-import {IndexedDBHelper} from "../../database/IndexedDBHelper.ts";
 import {compress, decompress} from "@bokuweb/zstd-wasm";
-import {NbtUnserialization} from "../../nbt/NbtUnserialization.ts";
-import type {PlayerEntity} from "../../entity/player/PlayerEntity.ts";
-import {NbtSerialization} from "../../nbt/NbtSerialization.ts";
 import {DEFAULT_CONFIG} from "../../configs/RuntimeConfig.ts";
+import {Result} from "../../utils/Result.ts";
+import {NbtCompound} from "../../nbt/element/NbtCompound.ts";
+import {NoResultsError, VersionError} from "../../type/errors.ts";
+import {IndexedDBHelper} from "../../database/IndexedDBHelper.ts";
+import {NbtUnserialization} from "../../nbt/NbtUnserialization.ts";
+import {NbtSerialization} from "../../nbt/NbtSerialization.ts";
 import {Log} from "../../utils/Log.ts";
 
 export class PlayerDataStorage {

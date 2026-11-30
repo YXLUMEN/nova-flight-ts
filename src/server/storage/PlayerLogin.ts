@@ -1,6 +1,6 @@
 import type {UUID} from "../../type/types.ts";
 import {IndexedDBHelper} from "../../database/IndexedDBHelper.ts";
-import {Result} from "../../utils/result/Result.ts";
+import {Result} from "../../utils/Result.ts";
 import {constantTimeEqual} from "../../utils/collection/equal.ts";
 import {Log} from "../../utils/Log.ts";
 

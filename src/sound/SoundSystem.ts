@@ -41,6 +41,8 @@ export class SoundSystem {
     }
 
     private loadSound(event: SoundEvent, volume: number = 1, pitch: number = 1, loop: boolean = false): void {
+        if (this.audioContext.state === 'suspended') return;
+
         const now = performance.now();
         const last = this.lastSoundAt.get(event);
         if (last !== undefined && now - last <= 25) return;
