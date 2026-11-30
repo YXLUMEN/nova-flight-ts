@@ -1,7 +1,7 @@
 import type {MetaStatus, Save, SaveMeta} from "../../type/Saves.ts";
 import {compress, decompress} from "@bokuweb/zstd-wasm";
 import {DEFAULT_CONFIG} from "../../configs/RuntimeConfig.ts";
-import {Result} from "../../utils/result/Result.ts";
+import {Result} from "../../utils/Result.ts";
 import {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import {NbtSerialization} from "../../nbt/NbtSerialization.ts";
 import {NoResultsError, StatusError, VersionError} from "../../type/errors.ts";

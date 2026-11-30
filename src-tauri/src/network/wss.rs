@@ -18,8 +18,9 @@ use std::sync::{Arc, LazyLock};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Mutex, OnceCell, mpsc, oneshot};
 use tokio::time::{Duration, timeout};
+use tokio_tungstenite::tungstenite::protocol::WebSocketConfig;
 use tokio_tungstenite::tungstenite::{Bytes, Message};
-use tokio_tungstenite::{WebSocketStream, accept_async};
+use tokio_tungstenite::{WebSocketStream, accept_async_with_config};
 
 type InstanceCell = OnceCell<Mutex<Option<RelayInstance>>>;
 pub(crate) static RELAY_CELL: InstanceCell = OnceCell::const_new();
@@ -111,13 +112,24 @@ pub async fn run_ws_server(
     }
 }
 
+fn ws_conf() -> Option<WebSocketConfig> {
+    let conf = WebSocketConfig::default()
+        .read_buffer_size(WS_BUFFER) // read buffer, can expand
+        .write_buffer_size(WS_BUFFER) // only affects the initial capacity
+        .max_write_buffer_size(WS_MAX_MESSAGE * 4)
+        .max_message_size(Some(WS_MAX_MESSAGE))
+        .max_frame_size(Some(WS_MAX_MESSAGE))
+        .accept_unmasked_frames(false);
+    Some(conf)
+}
+
 async fn handle_connection(stream: TcpStream, address: SocketAddrV4, state: Arc<RelayState>) {
     if state.is_shutdown() {
         debug!("Rejecting new connection: server shutting down");
         return;
     }
 
-    let ws_stream = match accept_async(stream).await {
+    let ws_stream = match accept_async_with_config(stream, ws_conf()).await {
         Ok(ws) => ws,
         Err(e) => {
             debug!("WebSocket handshake failed: {}", e);

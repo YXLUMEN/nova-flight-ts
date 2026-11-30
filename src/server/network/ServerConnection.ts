@@ -52,7 +52,7 @@ export class ServerConnection extends Connection {
 
     public incoming(reader: BinaryReader) {
         if (this.health.receive()) {
-            if (this.getState() <= ConnectionState.DISCONNECTING) return;
+            if (this.getState() >= ConnectionState.DISCONNECTING) return;
             this.disconnect('newtwork.disconnect.overload');
             this.health.manager.overload(this);
             Log.warn(`Connection "${this.sid}" at "${this.address}" reach rate limit`);

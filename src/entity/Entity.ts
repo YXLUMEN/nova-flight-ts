@@ -69,7 +69,7 @@ export abstract class Entity implements EntityLike, DataTracked, Comparable, Nbt
 
     private changeListener: EntityChangeListener = EMPTY_LISTENER;
 
-    private readonly tags: Set<string> = new Set<string>();
+    private readonly tags: Set<string> = new Set();
     private removed: boolean = false;
 
     /** 继承者构造函数专有参数必须有*默认值* */

@@ -1,6 +1,6 @@
 import type {DataRecord} from "./types/DataRecord.ts";
 import type {RecordType} from "./RecordType.ts";
-import {Result} from "../../utils/result/Result.ts";
+import {Result} from "../../utils/Result.ts";
 
 export class RecordManager {
     private static readonly MISSING_RECORD_ERR = Error('No record found');

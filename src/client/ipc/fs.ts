@@ -2,7 +2,7 @@ import type {BiConsumer} from "../../type/types.ts";
 import {type DirEntry, exists, readDir} from "@tauri-apps/plugin-fs";
 import {invoke} from "@tauri-apps/api/core";
 import {resolve, resolveResource} from "@tauri-apps/api/path";
-import {Result} from "../../utils/result/Result.ts";
+import {Result} from "../../utils/Result.ts";
 
 export async function choseDir(): Promise<Result<DirResult, Error>> {
     try {

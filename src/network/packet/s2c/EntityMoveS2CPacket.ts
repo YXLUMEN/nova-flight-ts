@@ -90,7 +90,7 @@ export class Rotate extends EntityMoveS2CPacket {
     }
 
     public estimateSize(): number {
-        return 8;
+        return 6;
     }
 }
 
@@ -123,6 +123,6 @@ export class RotateAndMoveRelative extends EntityMoveS2CPacket {
     }
 
     public estimateSize(): number {
-        return 16;
+        return 10;
     }
 }

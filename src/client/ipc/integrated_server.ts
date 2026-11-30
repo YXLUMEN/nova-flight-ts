@@ -1,6 +1,6 @@
 import {invoke} from "@tauri-apps/api/core";
 import {LogLevel} from '@tauri-apps/plugin-log'
-import {Result} from "../../utils/result/Result.ts";
+import {Result} from "../../utils/Result.ts";
 
 export async function startServer(port: number): Promise<Result<ArrayBuffer, Error>> {
     try {

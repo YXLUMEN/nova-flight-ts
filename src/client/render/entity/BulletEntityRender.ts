@@ -1,8 +1,8 @@
 import type {BulletEntity} from "../../../entity/projectile/BulletEntity.ts";
+import type {EntityType} from "../../../entity/EntityType.ts";
 import {TAU} from "../../../utils/math/math.ts";
 import {AABB} from "../../../utils/math/AABB.ts";
 import {MapRenderCache} from "../cache/MapRenderCache.ts";
-import type {EntityType} from "../../../entity/EntityType.ts";
 import {CachedEntityRender} from "../cache/CachedEntityRender.ts";
 
 export class BulletEntityRender extends CachedEntityRender<number, BulletEntity> {

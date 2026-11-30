@@ -49,15 +49,17 @@ export async function run() {
         await client.startClient();
         await app.close();
     } catch (err) {
+        let msg;
         if (Error.isError(err)) {
-            const msg = `Error while starting client: ${err.message} by ${err.cause}\n at ${err.stack}`;
-            await Log.error(msg);
-            return;
+            msg = `Error while starting client: ${err.message} at\n ${err.stack}\n by ${err.cause}`;
+        } else {
+            msg = `Error while starting client: ${err}`;
         }
-        const msg = `Error while starting client: ${err}`;
         await Log.error(msg);
 
         if (isDev) return;
+
+        await Log.message(msg, {kind: 'error', title: 'app error'});
         await app.close();
     }
 }

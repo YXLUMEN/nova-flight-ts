@@ -15,6 +15,7 @@ import {ServerIntegratedBus} from "./bus/ServerIntegratedBus.ts";
 import {HandshakeProtocols} from "../../network/protocol/HandshakeProtocols.ts";
 import {ServerRelayHandler} from "./handler/ServerRelayHandler.ts";
 import {NetHealthManager} from "./NetHealthManager.ts";
+import {ConnectionState} from "../../network/ConnectionState.ts";
 
 const STALL_MS = 125; // 50ms * 2.5
 
@@ -139,6 +140,7 @@ export class ServerNetworkManager implements SessionDispatcher {
     private expired(sid: number) {
         const conn = this.connections.get(sid);
         if (!conn) return;
+        conn.changeState(ConnectionState.CLOSED);
         conn.handlerDisconnection();
         this.connections.delete(sid);
     }

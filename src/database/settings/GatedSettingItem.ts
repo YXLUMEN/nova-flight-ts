@@ -1,6 +1,6 @@
 import {SettingItem} from "./SettingItem.ts";
 import {WithoutHandler} from "../../type/errors.ts";
-import {Result} from "../../utils/result/Result.ts";
+import {Result} from "../../utils/Result.ts";
 import type {SettingGuard} from "./SettingGuard.ts";
 
 export class GatedSettingItem<T> extends SettingItem<T> {

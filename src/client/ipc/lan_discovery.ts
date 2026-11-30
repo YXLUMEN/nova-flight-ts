@@ -1,5 +1,5 @@
 import {invoke} from "@tauri-apps/api/core";
-import {Result} from "../../utils/result/Result.ts";
+import {Result} from "../../utils/Result.ts";
 
 export interface LanServer {
     name: string;

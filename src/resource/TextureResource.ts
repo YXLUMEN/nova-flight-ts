@@ -31,7 +31,7 @@ export class TextureResource implements ResourceModule, TextureProvider {
         const root = await resolveResource(`resources/nova-flight`);
         const textureDir = await resolve(root, 'textures');
 
-        // 将路径下贴图注册
+        // register textures under the path
         await traverse_dir(textureDir, (absParent, entry) => {
             if (!entry.isFile || !entry.name.endsWith('.png')) return;
 
@@ -55,11 +55,15 @@ export class TextureResource implements ResourceModule, TextureProvider {
             return this.defaultTexture!;
         }
 
-        // 占位防重入
+        // occupying space to prevent re-entry
         const placeholder = this.transparent!;
         this.textureCache.set(key, placeholder);
         this.loadTexture(key, placeholder).catch(err => {
-            this.textureCache.delete(key);
+            // safe to override. Set loaded texture is the last step of `loadTexture`,
+            // when crash, only `placeholder` at here.
+            if (this.defaultTexture) this.textureCache.set(key, this.defaultTexture);
+            else this.textureCache.delete(key);
+
             const msg = `[TextureResource] Failed to load texture ${key}:\n  ${err}`;
             Log.error(msg);
         });
@@ -81,7 +85,7 @@ export class TextureResource implements ResourceModule, TextureProvider {
         if (!texture) return;
 
         const buffer = await readFile(texture.abs);
-        const blob = new Blob([buffer], {type: "image/png"});
+        const blob = new Blob([buffer], {type: 'image/png'});
         const bitmap = await createImageBitmap(blob);
 
         const exists = this.textureCache.get(key);
