@@ -19,5 +19,9 @@
   "disconnect.unmach.game": "不兼容的游戏版本,需要 \"{}\" 但当前为 \"{}\"",
   "disconnect.move_too_fast": "移动过快",
   "disconnect.overload": "连接过载",
-  "baned": "被服务器封禁"
+  "baned": "被服务器封禁",
+  "sign.unmatch": "服务器签名不匹配, 继续连接可能不安全",
+  "sign.unmatch.title": "签名失败",
+  "sign.unmatch.trust": "信任",
+  "sign.unmatch.cancel": "拒绝"
 }

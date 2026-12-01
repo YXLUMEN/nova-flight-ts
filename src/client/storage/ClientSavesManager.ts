@@ -1,12 +1,13 @@
 import type {Consumer, UUID} from "../../type/types.ts";
 import type {PlayerData, SaveMeta} from "../../type/Saves.ts";
 import {confirm, message} from "@tauri-apps/plugin-dialog";
-import {join, resolveResource} from "@tauri-apps/api/path";
+import {appLocalDataDir, join} from "@tauri-apps/api/path";
 import {exists, mkdir, readFile, readTextFile, writeFile, writeTextFile} from "@tauri-apps/plugin-fs";
 import {empty} from "../../utils/util.ts";
 import {choseDir} from "../ipc/fs.ts";
 import {toLocalTime} from "../../utils/time.ts";
 import {isValidUUID} from "../../utils/uuid_util.ts";
+import {fromKey} from "../page/types.ts";
 import {assert, bindFrom, closest, closestHTML, dataAction} from "../../utils/dom_util.ts";
 import {appEvent} from "../../event/EventBus.ts";
 import {ServerStorage} from "../../server/storage/ServerStorage.ts";
@@ -18,6 +19,7 @@ import {PageSection} from "../page/PageSection.ts";
 import {ArchiveInputBox} from "./ArchiveInputBox.ts";
 import {Log} from "../../utils/Log.ts";
 import {WorldStorage} from "../../server/storage/WorldStorage.ts";
+import {TranslatableText} from "../../i18n/TranslatableText.ts";
 
 export class ClientSavesManager extends PageSection {
     private static readonly RESERVED_NAMES = ['CON', 'PRN', 'AUX', 'NUL', 'COM1', 'LPT1'];
@@ -128,7 +130,7 @@ export class ClientSavesManager extends PageSection {
 
         const saveName = this.chosenItem.dataset.saveName;
         if (!saveName) {
-            void message('未能读取此存档信息, 可能文件已损坏', {kind: 'warning'});
+            void message(fromKey('archive.broken'), {kind: 'warning'});
             return;
         }
 
@@ -171,7 +173,7 @@ export class ClientSavesManager extends PageSection {
         if (!input) return null;
 
         if (ClientSavesManager.isInvalidName(input)) {
-            await message('输入不合法, 字符长度必须在 1-120 内, 且不包含 下划线 外的特殊字符');
+            await message(fromKey('archive.name.invalid'));
             return null;
         }
 
@@ -186,11 +188,11 @@ export class ClientSavesManager extends PageSection {
         if (result.isErr()) {
             const err = result.unwrapErr();
             if (err.name === 'ConstraintError') {
-                await message('存在同名存档');
+                await message(fromKey('archive.name.duplicate'));
                 return null;
             }
             console.error(err);
-            await message('创建失败: 数据库异常', {kind: 'error'});
+            await message(fromKey('archive.internal.database.create'), {kind: 'error'});
             return null;
         }
         return saveName;
@@ -260,26 +262,26 @@ export class ClientSavesManager extends PageSection {
         if (!name) return;
 
         if (ClientSavesManager.isInvalidName(name)) {
-            await message('输入不合法, 字符长度必须在 1-120 内, 且不包含 下划线 外的特殊字符');
+            await message(fromKey('archive.name.invalid').toString());
             return;
         }
 
         const result = await ServerStorage.DB.get<SaveMeta>('save_meta', origin);
         if (result.isErr()) {
-            console.error(result.unwrapErr());
-            await message('读取时出现错误', {kind: 'error'});
+            Log.error(result.unwrapErr());
+            await message(fromKey('archive.internal.database.read'), {kind: 'error'});
         }
 
         const meta = result.unwrap();
         if (!meta) {
-            await message('未能读取到原始存档');
+            await message(fromKey('archive.internal.rename.meta'));
             return;
         }
 
         meta.display_name = name;
         const isSuccess = await ServerStorage.DB.update('save_meta', meta);
         if (isSuccess.isErr()) {
-            console.error(isSuccess.unwrapErr());
+            Log.error(isSuccess.unwrapErr());
             await message('修改失败', {kind: 'error'});
         } else {
             await this.refreshSaveDisplay();
@@ -319,8 +321,8 @@ export class ClientSavesManager extends PageSection {
 
     private async exportSave(saveName: string) {
         try {
-            const root = await resolveResource('saves');
-            const saveDir = await join(root, saveName);
+            const root = await appLocalDataDir();
+            const saveDir = await join(root, 'saves', saveName);
             await mkdir(saveDir, {recursive: true});
 
             const worldPath = await join(saveDir, `world.dat`);
@@ -356,8 +358,8 @@ export class ClientSavesManager extends PageSection {
 
     private async exportAsSNbt(saveName: string) {
         try {
-            const root = await resolveResource('saves');
-            const saveDir = await join(root, saveName);
+            const root = await appLocalDataDir();
+            const saveDir = await join(root, 'saves', saveName);
             await mkdir(saveDir, {recursive: true});
 
             const worldPath = await join(saveDir, `world.snbt`);
@@ -395,11 +397,12 @@ export class ClientSavesManager extends PageSection {
     }
 
     private async importSave() {
-        const saveRoot = await resolveResource('saves');
+        const saveRoot = await appLocalDataDir();
         const result = await choseDir();
         if (result.isErr()) {
-            console.error(result.unwrapErr());
-            await message(`目录拒绝访问,尝试将存档移动至 "${saveRoot}"`, {kind: 'error'});
+            Log.error(result.unwrapErr());
+            const msg = new TranslatableText('archive.deny.import_archive', [saveRoot]);
+            await message(msg.toString(), {kind: 'error'});
             return;
         }
 
@@ -489,10 +492,12 @@ export class ClientSavesManager extends PageSection {
         }
 
         if (failTasks.find(fail => fail.reason === 'forbidden')) {
-            await message(`读取时被拒绝, 尝试将存档文件夹转移至 "${saveRoot}" 再进行导入`, {kind: 'warning'});
+            const msg = new TranslatableText('archive.deny.import_archive', [saveRoot]).toString();
+            await message(msg, {kind: 'warning'});
         } else {
             await message(`导入完成, 但存在 ${failTasks.length} 个文件无法加载`, {kind: 'warning'});
         }
+
         Log.warn(`导入时无法加载: ${JSON.stringify(failTasks)}`);
         await this.refreshSaveDisplay();
     }

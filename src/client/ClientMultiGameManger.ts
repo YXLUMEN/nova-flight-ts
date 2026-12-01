@@ -86,7 +86,7 @@ export class ClientMultiGameManger extends PageSection {
             if (!exist) {
                 const [_, addr, name] = id.split('-');
                 this.serverList.appendChild(select);
-                await ClientStorage.db.add('server_addr_list', {addr, name});
+                await ClientStorage.DB.add('server_addr_list', {addr, name});
             }
 
             commit(addr);
@@ -130,7 +130,7 @@ export class ClientMultiGameManger extends PageSection {
     }
 
     private async loadDB() {
-        const result = await ClientStorage.db.getAll<ServerSelect>('server_addr_list');
+        const result = await ClientStorage.DB.getAll<ServerSelect>('server_addr_list');
         if (result.isErr()) {
             Log.error(result.unwrapErr());
             return;

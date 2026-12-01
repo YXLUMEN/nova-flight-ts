@@ -1,7 +1,11 @@
 import {IndexedDBHelper} from "../../database/IndexedDBHelper.ts";
 
 export class ServerStorage {
-    public static readonly DB = new IndexedDBHelper('nova-flight-server', 7, [
+    public static readonly DB = new IndexedDBHelper('nova-flight-server', 8, [
+        {
+            name: 'identity',
+            keyPath: 'name',
+        },
         {
             name: 'saves',
             keyPath: 'save_name'

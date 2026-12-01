@@ -49,7 +49,7 @@ export async function run() {
         await client.startClient();
         await app.close();
     } catch (err) {
-        let msg;
+        let msg: string;
         if (Error.isError(err)) {
             msg = `Error while starting client: ${err.message} at\n ${err.stack}\n by ${err.cause}`;
         } else {

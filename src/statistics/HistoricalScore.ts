@@ -4,7 +4,7 @@ export class HistoricalScore {
     public static async recordScore(record: ScoreRecord) {
         const {promise, resolve} = Promise.withResolvers<void>();
 
-        const db = await ClientStorage.db.init();
+        const db = await ClientStorage.DB.init();
         const tx = db.transaction('statistics', 'readwrite');
         const store = tx.objectStore('statistics');
 
@@ -29,7 +29,7 @@ export class HistoricalScore {
     public static async getScores(): Promise<ScoreRecord[]> {
         const {promise, resolve} = Promise.withResolvers<ScoreRecord[]>();
 
-        const db = await ClientStorage.db.init();
+        const db = await ClientStorage.DB.init();
         const tx = db.transaction('statistics', 'readonly');
         const store = tx.objectStore('statistics');
 

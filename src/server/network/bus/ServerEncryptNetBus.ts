@@ -2,12 +2,12 @@ import type {Payload} from "../../../network/Payload.ts";
 import type {GameProfile} from "../../entity/GameProfile.ts";
 import type {EncryptEgress} from "./EncryptEgress.ts";
 import type {SocketAddr} from "../../../network/SocketAddr.ts";
+import type {ServerIdentity} from "../../storage/ServerIdentity.ts";
 import {buildEncrypt, buildExcludes} from "../../../network/FrameUtil.ts";
 import {type GCMEncrypt, GCMEncryptImpl} from "../../../network/crypto/GCMEncrypt.ts";
 import {GCMScope} from "../../../network/crypto/GCMScope.ts";
 import {WebSocketBus} from "../../../network/WebSocketBus.ts";
 import {ServerNetworkBus} from "./ServerNetworkBus.ts";
-import {ECDHKeyAgreement} from "../../../network/crypto/ECDHKeyAgreement.ts";
 import {BinaryWriter} from "../../../serialization/BinaryWriter.ts";
 import {PacketHeader} from "../../../network/PacketHeader.ts";
 import {Log} from "../../../utils/Log.ts";
@@ -17,21 +17,17 @@ import {NonceExhaustedError} from "../../../type/errors.ts";
 export class ServerEncryptNetBus extends ServerNetworkBus implements EncryptEgress {
     protected override readonly batchSize = WebSocketBus.MAX_ESTIMATE - 28;
 
-    public readonly agreement = new ECDHKeyAgreement();
+    public readonly identity: ServerIdentity;
     private group: GCMEncrypt | null = null;
     private groupKey: CryptoKey | null = null;
 
     // 保证发送顺序为调用顺序,与同步逻辑一致
     private tail = Promise.resolve();
 
-    public constructor(address: SocketAddr, secretKey: Uint8Array) {
+    public constructor(address: SocketAddr, secretKey: Uint8Array, identity: ServerIdentity) {
         super(address, secretKey);
+        this.identity = identity;
         this.report = this.report.bind(this);
-    }
-
-    public async init() {
-        await this.agreement.generate();
-        await this.freshGroupKey();
     }
 
     public async freshGroupKey() {

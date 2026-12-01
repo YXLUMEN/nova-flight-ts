@@ -24,6 +24,7 @@ import {ServerNetworkBus} from "./network/bus/ServerNetworkBus.ts";
 import {ServerEncryptNetBus} from "./network/bus/ServerEncryptNetBus.ts";
 import {SocketAddr} from "../network/SocketAddr.ts";
 import {WorldStorage} from "./storage/WorldStorage.ts";
+import {ServerIdentity} from "./storage/ServerIdentity.ts";
 
 export class IntegratedServer extends NovaFlightServer {
     private readonly hostUUID: UUID;
@@ -52,8 +53,11 @@ export class IntegratedServer extends NovaFlightServer {
         const encrypt = ServerProperties.ENCRYPT_CHANNEL.get();
         if (!encrypt) return new ServerNetworkBus(addr, secretKey);
 
-        const bus = new ServerEncryptNetBus(addr, secretKey);
-        await bus.init();
+        const identity = new ServerIdentity();
+        await identity.load(ServerStorage.DB);
+
+        const bus = new ServerEncryptNetBus(addr, secretKey, identity);
+        await bus.freshGroupKey();
         return bus;
     }
 

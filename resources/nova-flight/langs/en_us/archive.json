@@ -10,5 +10,12 @@
   "import": "Import Archive",
   "archive_name": "Archive Name",
   "confirm": "Confirm",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "name.invalid": "Invalid input. The character length must be between 1 and 120, and must not contain any special characters other than underscores.",
+  "name.duplicate": "An archive with the same name already exists",
+  "internal.database.create": "Failed to create: Database exception",
+  "internal.database.read": "An error occurred during reading",
+  "internal.rename.meta": "Unable to read the original archive",
+  "broken": "Unable to read this archive information; the file may be corrupted.",
+  "deny.import_archive": "Directory access denied. Try moving the archive to \"{}\"."
 }

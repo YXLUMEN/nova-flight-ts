@@ -3,7 +3,9 @@ import type {ServerConnection} from "../ServerConnection.ts";
 import type {PubKeyC2SPacket} from "../../../network/packet/negotiate/PubKeyC2SPacket.ts";
 import type {ClientStartConfigC2SPacket} from "../../../network/packet/negotiate/ClientStartConfigC2SPacket.ts";
 import type {LoginC2SPacket} from "../../../network/packet/negotiate/LoginC2SPacket.ts";
+import type {ServerIdentity} from "../../storage/ServerIdentity.ts";
 import {wrapKey} from "../../../network/crypto/GCMHelper.ts";
+import {authMessage} from "../../../network/crypto/IdentityAuth.ts";
 import {GCMScope} from "../../../network/crypto/GCMScope.ts";
 import {ServerCommonHandler} from "./ServerCommonHandler.ts";
 import {ConnectionState} from "../../../network/ConnectionState.ts";
@@ -32,7 +34,8 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
     private readonly profile: GameProfile;
 
     private readonly group: CryptoKey | null = null;
-    private readonly keyGenerator: ECDHKeyAgreement | null = null;
+    private readonly ecdh: ECDHKeyAgreement | null = null;
+    private readonly identity: ServerIdentity | null = null;
 
     private privateKey: CryptoKey | null = null;
     private session: GCMSession | null = null;
@@ -47,7 +50,9 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         const bus = server.networkBus;
         if (bus instanceof ServerEncryptNetBus) {
             this.group = bus.getGroupKey();
-            this.keyGenerator = bus.agreement;
+            if (!this.group) return;
+            this.ecdh = new ECDHKeyAgreement();
+            this.identity = bus.identity;
         }
     }
 
@@ -60,33 +65,40 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         if (this.isInvalid(NegotiateState.EXPORT_PUB_KEY)) return;
         this.state = NegotiateState.PENDING_EXPORT;
 
-        if (!this.group || !this.keyGenerator) {
+        if (!this.group || !this.ecdh || !this.identity) {
             // no encrypt, skip
             this.state = NegotiateState.LOGIN;
             this.onClientFinishNegotiate();
             return;
         }
 
-        const pubkey = await this.keyGenerator.publicKey();
-        this.salt = crypto.getRandomValues(new Uint8Array(PubKeyS2CPacket.SALT_LEN));
-        this.state = NegotiateState.IMPORT_PEER;
+        await this.ecdh.generate();
+        const pubkey = await this.ecdh.publicKey();
+        const salt = crypto.getRandomValues(new Uint8Array(PubKeyS2CPacket.SALT_LEN));
+        this.salt = salt;
 
-        this.send(new PubKeyS2CPacket(new Uint8Array(pubkey), this.salt));
+        // Sign the temporary public key of this session with the long-term identity key
+        const identity = this.identity.publicKey();
+        const sig = await this.identity.sign(authMessage(pubkey, salt, identity));
+
+        this.state = NegotiateState.IMPORT_PEER;
+        this.send(new PubKeyS2CPacket(new Uint8Array(pubkey), salt, identity, sig));
     }
 
     public async onClientPubKey(packet: PubKeyC2SPacket) {
         if (this.isInvalid(NegotiateState.IMPORT_PEER)) return;
         this.state = NegotiateState.PENDING_IMPORT;
 
-        if (!this.group || !this.keyGenerator) {
+        if (!this.group || !this.ecdh || !this.identity) {
             this.disconnect(GEN_KEY_FAIL);
             return;
         }
 
-        const pubkey = await this.keyGenerator.publicKey();
-        const peer = await this.keyGenerator.importPublicKey(packet.pubKey);
-        const info = await ECDHKeyAgreement.transcriptInfo(pubkey, packet.pubKey);
-        const key = await this.keyGenerator.deriveKey(
+        const pubkey = await this.ecdh.publicKey();
+        const peer = await this.ecdh.importPublicKey(packet.pubKey);
+        const info = await ECDHKeyAgreement.transcriptInfo(
+            pubkey, packet.pubKey, this.identity.fingerprint());
+        const key = await this.ecdh.deriveKey(
             peer,
             this.salt!,
             info,
@@ -197,6 +209,10 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
             return true;
         }
         return false;
+    }
+
+    public override tick() {
+        this.connection.checkActivate(10_000);
     }
 
     public getPhase(): ConnectionState {

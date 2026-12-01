@@ -33,17 +33,16 @@ export class WorldStorage {
         const db = await ServerStorage.DB.init();
         const tx = db.transaction(['save_meta', 'saves'], 'readwrite');
 
-        const existingMeta = new Promise<SaveMeta | Error>((resolve) => {
+        const meta = await new Promise<SaveMeta | Error>((resolve) => {
             const store = tx.objectStore('save_meta');
             const request = store.get(saveName);
             request.onsuccess = () => resolve(request.result);
             request.onerror = () => resolve(Result.mapErr(request.error));
         });
-
-        const meta = await existingMeta;
         const displayName = Error.isError(meta) ? saveName : meta.display_name;
+        console.log(meta);
 
-        const metaTask = new Promise<void | Error>((resolve) => {
+        const metaError = await new Promise<void | Error>((resolve) => {
             const store = tx.objectStore('save_meta');
             const request = store.put({
                 save_name: saveName,
@@ -57,7 +56,6 @@ export class WorldStorage {
             request.onerror = () => resolve(Result.mapErr(request.error));
         });
 
-        const metaError = await metaTask;
         if (metaError) {
             tx.abort();
             return Result.err(metaError);
@@ -66,7 +64,7 @@ export class WorldStorage {
         const raw = NbtSerialization.toCompactBinary(compound);
         const data = compress(raw, 7) as Uint8Array<ArrayBuffer>;
 
-        const saveTask = new Promise<void | Error>((resolve) => {
+        const saveError = await new Promise<void | Error>((resolve) => {
             const store = tx.objectStore('saves');
             const request = store.put({
                 save_name: saveName,
@@ -76,7 +74,6 @@ export class WorldStorage {
             request.onerror = () => resolve(Result.mapErr(request.error));
         });
 
-        const saveError = await saveTask;
         if (saveError) {
             tx.abort();
             return Result.err(saveError);

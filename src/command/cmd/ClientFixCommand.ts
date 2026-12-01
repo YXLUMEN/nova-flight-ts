@@ -14,7 +14,7 @@ export class ClientFixCommand {
                     literal<T>('statistic')
                         .executes(async ctx => {
                             try {
-                                const backup = await ClientStorage.db.getAll('statistics');
+                                const backup = await ClientStorage.DB.getAll('statistics');
                                 if (backup.isOk()) {
                                     const path = await resolveResource('statistic.backup.json');
                                     await writeTextFile(path, JSON.stringify(backup.unwrap()));
@@ -28,7 +28,7 @@ export class ClientFixCommand {
                                     )) return;
                                 }
 
-                                await ClientStorage.db.clearStore('statistics');
+                                await ClientStorage.DB.clearStore('statistics');
                                 ctx.source.addMessage('Records cleared');
                             } catch (err) {
                                 console.error(err);

@@ -47,10 +47,8 @@ export class PlayerCommand {
                                         // create fake player resources
                                         const connection = new FakeConnection(uuid);
                                         const player = spawn.spawn(connection, FakePlayer);
-                                        if (!player) return;
-
                                         const pos = ctx.source.position;
-                                        player.snapTo(pos.x, pos.y, ctx.source.yaw);
+                                        if (player) player.snapTo(pos.x, pos.y, ctx.source.yaw);
                                     } catch (err) {
                                         Log.error(err);
                                         ctx.source.outPut.sendMessage(`spawn fail`);

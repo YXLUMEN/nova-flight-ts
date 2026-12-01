@@ -9,3 +9,7 @@ export function textOf(value: GuiText): string {
 export function toTrans(text: TranslatableText | string): TranslatableText {
     return typeof text === 'string' ? TranslatableText.of(text) : text;
 }
+
+export function fromKey(key: string): string {
+    return TranslatableText.of(key).asString();
+}
