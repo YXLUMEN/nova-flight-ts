@@ -7,11 +7,17 @@ import type {Payload} from "../../../network/Payload.ts";
 import type {RequireLoginS2CPacket} from "../../../network/packet/negotiate/RequireLoginS2CPacket.ts";
 import type {UUID} from "../../../type/types.ts";
 import {unwrapKey} from "../../../network/crypto/GCMHelper.ts";
+import {fingerprint, fingerprintHex, verifyIdentity} from "../../../network/crypto/IdentityAuth.ts";
+import {confirm} from "@tauri-apps/plugin-dialog";
+import {fromKey} from "../../page/types.ts";
 import {GCMDecryptImpl} from "../../../network/crypto/GCMDecrypt.ts";
 import {GCMScope} from "../../../network/crypto/GCMScope.ts";
 import {ClientCommonHandler} from "./ClientCommonHandler.ts";
 import {ConnectionState} from "../../../network/ConnectionState.ts";
 import {ECDHKeyAgreement} from "../../../network/crypto/ECDHKeyAgreement.ts";
+import {TrustedServer, TrustStatus} from "../../storage/TrustedServer.ts";
+import {TranslatableText} from "../../../i18n/TranslatableText.ts";
+import {Log} from "../../../utils/Log.ts";
 import {PubKeyC2SPacket} from "../../../network/packet/negotiate/PubKeyC2SPacket.ts";
 import {ClientFinishNegC2SPacket} from "../../../network/packet/negotiate/ClientFinishNegC2SPacket.ts";
 import {ClientConfigHandler} from "./ClientConfigHandler.ts";
@@ -34,12 +40,44 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
     }
 
     public async onServerPubKey(packet: PubKeyS2CPacket) {
+        const identity = packet.identity;
+
+        // prove that this temporary public key indeed originates from the declared identity
+        if (!await verifyIdentity(packet.pubKey, packet.salt, identity, packet.sig)) {
+            this.rejectIdentity('network.disconnect.login.invalid_identity');
+            return;
+        }
+
+        const addr = this.connection.address.toString();
+        const figHex = await fingerprintHex(identity);
+        const result = await TrustedServer.check(addr, figHex);
+        if (result.isErr()) {
+            Log.error(result.unwrapErr());
+            this.rejectIdentity('network.disconnect.internal');
+            return;
+        }
+
+        if (result.unwrap() === TrustStatus.CHANGED) {
+            const trust = await confirm(fromKey('network.sign.unmatch'), {
+                title: fromKey('network.sign.unmatch.title'),
+                kind: 'warning',
+                okLabel: fromKey('network.sign.unmatch.trust'),
+                cancelLabel: fromKey('network.sign.unmatch.cancel'),
+            });
+            if (!trust) {
+                this.rejectIdentity('network.disconnect.login.unmatch');
+                return;
+            }
+            await TrustedServer.trust(addr, figHex);
+        }
+
         const generator = new ECDHKeyAgreement();
         await generator.generate();
 
         const pubKey = await generator.publicKey();
         const peer = await generator.importPublicKey(packet.pubKey);
-        const info = await ECDHKeyAgreement.transcriptInfo(packet.pubKey, pubKey);
+        const auth = await fingerprint(identity);
+        const info = await ECDHKeyAgreement.transcriptInfo(packet.pubKey, pubKey, auth);
         const key = await generator.deriveKey(
             peer,
             packet.salt,
@@ -54,14 +92,20 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
         // current stage, send is immediately, will not use encrypt channel.
         this.send(new PubKeyC2SPacket(new Uint8Array(pubKey)));
 
+        // bound protocol for new channel
         this.encryptChannel = new ClientEncryptChannel(this.client.getBus(), this.session);
         this.client.setChannel(this.encryptChannel);
         this.connection.setInbound(NegotiateProtocols.SERVER_BOUND, this);
         this.connection.setOutBound(NegotiateProtocols.CLIENT_BOUND);
     }
 
+    private rejectIdentity(reason: string): void {
+        this.connection.disconnect();
+        this.client.leaveAndShow(TranslatableText.of(reason));
+    }
+
     public async onRequireLogin(_: RequireLoginS2CPacket) {
-        const result = await ClientStorage.db.get<KeyRecord>('account', this.client.clientId);
+        const result = await ClientStorage.DB.get<KeyRecord>('account', this.client.clientId);
         const record = result.unwrap();
         if (record) {
             this.send(new LoginC2SPacket(record.key));
@@ -69,7 +113,7 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
         }
 
         const newKey = crypto.getRandomValues(new Uint8Array(32));
-        const insertResult = await ClientStorage.db.add('account', {
+        const insertResult = await ClientStorage.DB.add('account', {
             uuid: this.client.clientId,
             key: newKey,
         });
@@ -106,6 +150,6 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
 }
 
 interface KeyRecord {
-    uuid: UUID;
-    key: Uint8Array<ArrayBuffer>;
+    readonly uuid: UUID;
+    readonly key: Uint8Array<ArrayBuffer>;
 }

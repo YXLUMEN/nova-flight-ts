@@ -10,5 +10,12 @@
   "import": "导入存档",
   "archive_name": "存档名称",
   "confirm": "确认",
-  "cancel": "取消"
+  "cancel": "取消",
+  "name.invalid": "输入不合法, 字符长度必须在 1-120 内, 且不包含 下划线 外的特殊字符",
+  "name.duplicate": "存在同名存档",
+  "internal.database.create": "创建失败: 数据库异常",
+  "internal.database.read": "读取时出现错误",
+  "internal.rename.meta": "未能读取到原始存档",
+  "broken": "未能读取此存档信息, 可能文件已损坏",
+  "deny.import_archive": "目录拒绝访问, 尝试将存档移动至 \"{}\""
 }

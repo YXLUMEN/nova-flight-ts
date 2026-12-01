@@ -39,7 +39,8 @@ export class ServerHandshakeHandler extends ServerCommonHandler {
     }
 
     public onClientHandshake(packet: ClientHandshakeC2SPacket) {
-        // 在这里处理满员,因为后续要加入认证,协议面处理不了
+        // Handle the “capacity reached” issue here,
+        // because authentication will be added later, and it cannot be handled at the protocol level.
         if (this.server.playerManager.isFull()) {
             this.disconnect(ServerHandshakeHandler.PLAYER_FULL);
             return;

@@ -66,6 +66,7 @@ export class ClientConnection extends Connection {
         this.disconnect();
         this.packetListener?.clear();
         this.packetListener = null;
+        // The only exception, client need reuse.
         this.state = ConnectionState.HANDSHAKING;
     }
 }

@@ -45,7 +45,6 @@ export class Log {
     }
 
     public static message(msg: any, options?: string | MessageDialogOptions) {
-        console.log(msg);
         if (isClient) {
             return message(msg, options).catch();
         }

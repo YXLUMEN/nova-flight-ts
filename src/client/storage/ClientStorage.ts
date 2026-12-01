@@ -1,7 +1,11 @@
 import {IndexedDBHelper} from "../../database/IndexedDBHelper.ts";
 
 export class ClientStorage {
-    public static db = new IndexedDBHelper('nova-flight-client', 7, [
+    public static DB = new IndexedDBHelper('nova-flight-client', 8, [
+        {
+            name: 'server_trust',
+            keyPath: 'addr',
+        },
         {
             name: 'server_addr_list',
             keyPath: 'id',
@@ -29,7 +33,7 @@ export class ClientStorage {
     ]);
 
     public static async deleteServer(addr: string, name: string): Promise<void> {
-        const db = await this.db.init();
+        const db = await this.DB.init();
 
         const tx = db.transaction('server_addr_list', 'readwrite');
         const store = tx.objectStore('server_addr_list');

@@ -293,7 +293,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
     }
 
     private async loadPersistentStorage(): Promise<void> {
-        const result = await ClientStorage.db.get<{ id: string; commands: string[] }>(
+        const result = await ClientStorage.DB.get<{ id: string; commands: string[] }>(
             'command_history',
             ClientCommandManager.COMMAND_HISTORY_ID
         );
@@ -307,7 +307,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
     }
 
     private persistentStorage(): void {
-        void ClientStorage.db.update('command_history', {
+        void ClientStorage.DB.update('command_history', {
             id: ClientCommandManager.COMMAND_HISTORY_ID,
             commands: this.usedCommands,
         });
@@ -319,7 +319,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
     }
 
     public async dumpHistory() {
-        const result = await ClientStorage.db.get<any>(
+        const result = await ClientStorage.DB.get<any>(
             'command_history', ClientCommandManager.COMMAND_HISTORY_ID);
         return result.map(v => {
             const cmd = v.commands;
