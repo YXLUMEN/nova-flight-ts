@@ -40,7 +40,6 @@ export class WorldStorage {
             request.onerror = () => resolve(Result.mapErr(request.error));
         });
         const displayName = Error.isError(meta) ? saveName : meta.display_name;
-        console.log(meta);
 
         const metaError = await new Promise<void | Error>((resolve) => {
             const store = tx.objectStore('save_meta');

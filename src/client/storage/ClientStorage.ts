@@ -1,10 +1,17 @@
 import {IndexedDBHelper} from "../../database/IndexedDBHelper.ts";
 
 export class ClientStorage {
-    public static DB = new IndexedDBHelper('nova-flight-client', 8, [
+    public static DB = new IndexedDBHelper('nova-flight-client', 9, [
         {
+            // serverId 为主键,换 IP 不影响信任
             name: 'server_trust',
+            keyPath: 'serverId',
+        },
+        {
+            // 地址-服务器 的目录,用来发现"同一地址换了主人"
+            name: 'server_addr',
             keyPath: 'addr',
+            indexes: [{name: 'server', keyPath: 'serverId'}]
         },
         {
             name: 'server_addr_list',

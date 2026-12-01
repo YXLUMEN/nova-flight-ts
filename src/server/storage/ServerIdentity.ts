@@ -1,5 +1,5 @@
+import type {UUID} from "../../type/types.ts";
 import type {IndexedDBHelper} from "../../database/IndexedDBHelper.ts";
-import {fingerprint} from "../../network/crypto/IdentityAuth.ts";
 
 const STORE = 'identity';
 const RECORD_NAME = 'server_identity';
@@ -11,15 +11,13 @@ const CURVE = {name: 'ECDSA', namedCurve: 'P-256'} as const;
  */
 export class ServerIdentity {
     private record: IdentityRecord = null!;
-    private idFingerprint: Uint8Array<ArrayBuffer> = null!;
+
+    public serverId(): UUID {
+        return this.record.serverId;
+    }
 
     public publicKey(): Uint8Array<ArrayBuffer> {
         return this.record.publicKey;
-    }
-
-    /** 身份公钥的 SHA-256, 参与 HKDF info */
-    public fingerprint(): Uint8Array<ArrayBuffer> {
-        return this.idFingerprint;
     }
 
     public async sign(data: BufferSource): Promise<Uint8Array<ArrayBuffer>> {
@@ -33,8 +31,12 @@ export class ServerIdentity {
 
         const found = (await db.get<IdentityRecord>(STORE, RECORD_NAME)).unwrap();
         if (found) {
+            // 旧记录可能没有 serverId
+            if (!found.serverId) {
+                found.serverId = crypto.randomUUID();
+                (await db.update(STORE, found)).unwrap();
+            }
             this.record = found;
-            this.idFingerprint = await fingerprint(found.publicKey);
             return;
         }
 
@@ -46,18 +48,19 @@ export class ServerIdentity {
         const privateKey = await crypto.subtle.importKey('pkcs8', pkcs8, CURVE, false, ['sign']);
         new Uint8Array(pkcs8).fill(0);
 
-        const record: IdentityRecord = {name: RECORD_NAME, privateKey, publicKey};
+        const record: IdentityRecord = {name: RECORD_NAME, serverId: crypto.randomUUID(), privateKey, publicKey};
         (await db.add(STORE, record)).unwrap();
 
         this.record = record;
-        this.idFingerprint = await fingerprint(record.publicKey);
     }
 }
 
 interface IdentityRecord {
     name: string;
-    /** 不可导出的私钥.存进 IndexedDB 后只能用来签名, 无法被脚本读出字节. */
+    // 服务端稳定标识
+    serverId: UUID;
+    // 不可导出的私钥.存进 IndexedDB 后只能用来签名, 无法被脚本读出字节.
     privateKey: CryptoKey;
-    /** SPKI 编码的公钥, 随握手发给客户端并长期展示. */
+    // SPKI 编码的公钥, 随握手发给客户端并长期展示.
     publicKey: Uint8Array<ArrayBuffer>;
 }

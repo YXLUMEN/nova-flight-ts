@@ -23,7 +23,6 @@ export abstract class NovaFlightServer implements CommandOutput {
     public static instance: NovaFlightServer;
 
     public readonly worldName: string;
-    public readonly serverId: UUID;
 
     public readonly version: number;
     public readonly protocolVersion: number;
@@ -32,7 +31,6 @@ export abstract class NovaFlightServer implements CommandOutput {
     public readonly networkBus: ServerBus;
     public readonly networkManager: ServerNetworkManager;
 
-    public profile: GameProfile | null = null;
     public isMultiPlayer: boolean = false;
     public world: ServerWorld | null = null;
 
@@ -47,8 +45,6 @@ export abstract class NovaFlightServer implements CommandOutput {
     private stopWorld: Consumer<void> | null = null;
 
     protected constructor(worldName: string, bus: ServerBus) {
-        this.serverId = crypto.randomUUID();
-
         this.worldName = worldName;
         this.version = DEFAULT_CONFIG.gameVersion;
         this.protocolVersion = Protocols.VERSION;
@@ -80,8 +76,6 @@ export abstract class NovaFlightServer implements CommandOutput {
         this.stopWorld = () => resolve();
 
         this.world = await this.loadWorld(manager);
-
-        this.profile = new GameProfile(this.networkBus.getSessionId(), this.serverId, this.worldName);
         self.postMessage({w2m: Worker2MainType.SERVER_START});
 
         this.last = performance.now();

@@ -27,14 +27,14 @@ export class ServerProperties {
 
     public static readonly ENCRYPT_CHANNEL = this.item<boolean>(
         'encrypt_channel',
-        false,
+        true,
         SettingPredicates.isBool,
     );
 
     // 需要启动加密通道
     public static readonly PLAYER_VERIFY = this.item<boolean>(
         'player_verify',
-        false,
+        true,
         SettingPredicates.isBool,
     );
 

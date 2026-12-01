@@ -51,7 +51,13 @@ export class IntegratedServer extends NovaFlightServer {
         const secretKey = new Uint8Array(startUp.key);
         const addr = requireNotNull(SocketAddr.from(startUp.addr));
         const encrypt = ServerProperties.ENCRYPT_CHANNEL.get();
-        if (!encrypt) return new ServerNetworkBus(addr, secretKey);
+        if (!encrypt) {
+            if (ServerProperties.PLAYER_VERIFY.get()) {
+                // The account key cannot be transported in plaintext
+                Log.warn('[Server] player_verify is ignored without encrypt_channel; clients join without account verification');
+            }
+            return new ServerNetworkBus(addr, secretKey);
+        }
 
         const identity = new ServerIdentity();
         await identity.load(ServerStorage.DB);
@@ -101,12 +107,12 @@ export class IntegratedServer extends NovaFlightServer {
     }
 
     public override async saveWorld(compound: NbtCompound): Promise<void> {
-        if (!this.profile) {
+        if (!this.world) {
             Log.error('[Server] Save world without server profile.');
             return;
         }
 
-        const result = await WorldStorage.updateWorld(this.profile.name, compound);
+        const result = await WorldStorage.updateWorld(this.worldName, compound);
         if (result.isErr()) {
             Log.error(result.unwrapErr().message);
         }

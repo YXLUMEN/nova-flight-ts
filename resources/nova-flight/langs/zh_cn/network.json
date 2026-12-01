@@ -1,4 +1,6 @@
 {
+  "client.internal": "客户端出现错误",
+  "server.internal": "服务端出现错误",
   "invalid_packet": "无法解析的数据包",
   "packet_too_large": "过大的数据包",
   "disconnect.timeout": "连接超时",
@@ -23,5 +25,7 @@
   "sign.unmatch": "服务器签名不匹配, 继续连接可能不安全",
   "sign.unmatch.title": "签名失败",
   "sign.unmatch.trust": "信任",
-  "sign.unmatch.cancel": "拒绝"
+  "sign.unmatch.reject": "拒绝",
+  "sign.unmatch.rejected": "服务器已被拒绝",
+  "sign.invalid_identity": "非法的服务器签名"
 }
