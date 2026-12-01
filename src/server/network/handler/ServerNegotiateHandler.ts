@@ -22,9 +22,9 @@ import {GCMSession} from "../../../network/crypto/GCMSession.ts";
 import {LoginResult, PlayerLogin} from "../../storage/PlayerLogin.ts";
 import {ServerStorage} from "../../storage/ServerStorage.ts";
 import {GroupKeyS2CPacket} from "../../../network/packet/negotiate/GroupKeyS2CPacket.ts";
-import {RequireLoginS2CPacket} from "../../../network/packet/negotiate/RequireLoginS2CPacket.ts";
 import {NegotiateProtocols} from "../../../network/protocol/NegotiateProtocols.ts";
 import {ServerProperties} from "../../ServerProperties.ts";
+import {ServerSignS2CPacket} from "../../../network/packet/negotiate/ServerSignS2CPacket.ts";
 
 const GEN_KEY_FAIL = 'network.disconnect.fail.session_key';
 const INVALID_KEY: string = 'network.disconnect.login.invalid_key';
@@ -66,7 +66,7 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         this.state = NegotiateState.PENDING_EXPORT;
 
         if (!this.group || !this.ecdh || !this.identity) {
-            // no encrypt, skip
+            // credentials cannot be transported in plaintext
             this.state = NegotiateState.LOGIN;
             this.onClientFinishNegotiate();
             return;
@@ -74,15 +74,10 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
 
         await this.ecdh.generate();
         const pubkey = await this.ecdh.publicKey();
-        const salt = crypto.getRandomValues(new Uint8Array(PubKeyS2CPacket.SALT_LEN));
-        this.salt = salt;
-
-        // Sign the temporary public key of this session with the long-term identity key
-        const identity = this.identity.publicKey();
-        const sig = await this.identity.sign(authMessage(pubkey, salt, identity));
+        this.salt = crypto.getRandomValues(new Uint8Array(PubKeyS2CPacket.SALT_LEN));
 
         this.state = NegotiateState.IMPORT_PEER;
-        this.send(new PubKeyS2CPacket(new Uint8Array(pubkey), salt, identity, sig));
+        this.send(new PubKeyS2CPacket(new Uint8Array(pubkey), this.salt));
     }
 
     public async onClientPubKey(packet: PubKeyC2SPacket) {
@@ -96,8 +91,7 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
 
         const pubkey = await this.ecdh.publicKey();
         const peer = await this.ecdh.importPublicKey(packet.pubKey);
-        const info = await ECDHKeyAgreement.transcriptInfo(
-            pubkey, packet.pubKey, this.identity.fingerprint());
+        const info = await ECDHKeyAgreement.transcriptInfo(pubkey, packet.pubKey);
         const key = await this.ecdh.deriveKey(
             peer,
             this.salt!,
@@ -120,13 +114,26 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         this.state = NegotiateState.SESSION_ENCRYPTED;
         console.log(`Channel "${this.connection.sid}" encrypted`, this.profile.toString());
 
-        if (!ServerProperties.PLAYER_VERIFY.get()) {
-            this.state = NegotiateState.ATTEMPT_LOGIN;
-            void this.finishLogin();
+        const owner = this.identity;
+        if (!owner) {
+            this.disconnect(ServerNegotiateHandler.INVALID_STATE);
             return;
         }
 
-        this.send(RequireLoginS2CPacket.INSTANCE);
+        // The client will send `LoginC2SPacket` only after the signature has been successfully verified.
+        const requireLogin = ServerProperties.PLAYER_VERIFY.get();
+        const serverId = owner.serverId();
+        const identity = owner.publicKey();
+        const sig = await owner.sign(authMessage(serverId, pubkey, packet.pubKey, this.salt!));
+
+        this.send(new ServerSignS2CPacket(serverId, identity, sig, requireLogin));
+
+        // Do not proceed immediately upon login;
+        // on the client side, use `authGate` to block subsequent packets until the signature verification is complete.
+        if (requireLogin) return;
+
+        this.state = NegotiateState.ATTEMPT_LOGIN;
+        void this.finishLogin();
     }
 
     public async onClientLogin(packet: LoginC2SPacket) {

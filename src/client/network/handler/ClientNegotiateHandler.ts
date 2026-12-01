@@ -4,10 +4,9 @@ import type {GroupKeyS2CPacket} from "../../../network/packet/negotiate/GroupKey
 import type {NovaFlightClient} from "../../NovaFlightClient.ts";
 import type {ClientConnection} from "../ClientConnection.ts";
 import type {Payload} from "../../../network/Payload.ts";
-import type {RequireLoginS2CPacket} from "../../../network/packet/negotiate/RequireLoginS2CPacket.ts";
 import type {UUID} from "../../../type/types.ts";
 import {unwrapKey} from "../../../network/crypto/GCMHelper.ts";
-import {fingerprint, fingerprintHex, verifyIdentity} from "../../../network/crypto/IdentityAuth.ts";
+import {verifyIdentity} from "../../../network/crypto/IdentityAuth.ts";
 import {confirm} from "@tauri-apps/plugin-dialog";
 import {fromKey} from "../../page/types.ts";
 import {GCMDecryptImpl} from "../../../network/crypto/GCMDecrypt.ts";
@@ -29,55 +28,35 @@ import {GCMSession} from "../../../network/crypto/GCMSession.ts";
 import {ClientStorage} from "../../storage/ClientStorage.ts";
 import {LoginC2SPacket} from "../../../network/packet/negotiate/LoginC2SPacket.ts";
 import {NegotiateProtocols} from "../../../network/protocol/NegotiateProtocols.ts";
+import type {ServerSignS2CPacket} from "../../../network/packet/negotiate/ServerSignS2CPacket.ts";
 
 export class ClientNegotiateHandler extends ClientCommonHandler {
     private encryptChannel: ClientEncryptChannel | null = null;
     private session: GCMSession | null = null;
     private privateKey: CryptoKey | null = null;
 
+    // 本次握手的双方临时公钥与 salt, 验签时重建 transcript 用
+    private serverPub: Uint8Array<ArrayBuffer> | null = null;
+    private clientPub: Uint8Array<ArrayBuffer> | null = null;
+    private salt: Uint8Array<ArrayBuffer> | null = null;
+    private authGate: Promise<boolean> = Promise.resolve(false);
+
     public constructor(client: NovaFlightClient, connection: ClientConnection) {
         super(client, connection, ConnectionState.NEGOTIATION);
     }
 
     public async onServerPubKey(packet: PubKeyS2CPacket) {
-        const identity = packet.identity;
-
-        // prove that this temporary public key indeed originates from the declared identity
-        if (!await verifyIdentity(packet.pubKey, packet.salt, identity, packet.sig)) {
-            this.rejectIdentity('network.disconnect.login.invalid_identity');
-            return;
-        }
-
-        const addr = this.connection.address.toString();
-        const figHex = await fingerprintHex(identity);
-        const result = await TrustedServer.check(addr, figHex);
-        if (result.isErr()) {
-            Log.error(result.unwrapErr());
-            this.rejectIdentity('network.disconnect.internal');
-            return;
-        }
-
-        if (result.unwrap() === TrustStatus.CHANGED) {
-            const trust = await confirm(fromKey('network.sign.unmatch'), {
-                title: fromKey('network.sign.unmatch.title'),
-                kind: 'warning',
-                okLabel: fromKey('network.sign.unmatch.trust'),
-                cancelLabel: fromKey('network.sign.unmatch.cancel'),
-            });
-            if (!trust) {
-                this.rejectIdentity('network.disconnect.login.unmatch');
-                return;
-            }
-            await TrustedServer.trust(addr, figHex);
-        }
+        if (this.encryptChannel) return;
 
         const generator = new ECDHKeyAgreement();
         await generator.generate();
 
         const pubKey = await generator.publicKey();
+        this.serverPub = packet.pubKey;
+        this.clientPub = new Uint8Array(pubKey);
+        this.salt = packet.salt;
         const peer = await generator.importPublicKey(packet.pubKey);
-        const auth = await fingerprint(identity);
-        const info = await ECDHKeyAgreement.transcriptInfo(packet.pubKey, pubKey, auth);
+        const info = await ECDHKeyAgreement.transcriptInfo(packet.pubKey, pubKey);
         const key = await generator.deriveKey(
             peer,
             packet.salt,
@@ -99,12 +78,71 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
         this.connection.setOutBound(NegotiateProtocols.CLIENT_BOUND);
     }
 
-    private rejectIdentity(reason: string): void {
-        this.connection.disconnect();
-        this.client.leaveAndShow(TranslatableText.of(reason));
+    public onServerSign(packet: ServerSignS2CPacket): void {
+        // when requireLogin is false, server will pass group key.
+        // onGroup must wait this promise, otherwise, it'll respond without confirming.
+        this.authGate = this.authenticate(packet).catch(err => {
+            Log.error(err);
+            this.reject('network.client.internal');
+            return false;
+        });
     }
 
-    public async onRequireLogin(_: RequireLoginS2CPacket) {
+    private async authenticate(packet: ServerSignS2CPacket): Promise<boolean> {
+        const serverPub = this.serverPub;
+        const clientPub = this.clientPub;
+        const salt = this.salt;
+        if (!serverPub || !clientPub || !salt) {
+            this.reject('network.client.internal');
+            return false;
+        }
+
+        const ok = await verifyIdentity(packet.serverId, serverPub, clientPub, salt, packet.identity, packet.sig);
+        if (!ok) {
+            this.reject('network.sign.invalid_identity');
+            return false;
+        }
+
+        const addr = this.connection.address.toString();
+        const identity = packet.identity;
+        const result = await TrustedServer.check(addr, identity, packet.serverId);
+        if (result.isErr()) {
+            Log.error(result.unwrapErr());
+            this.reject('network.client.internal');
+            return false;
+        }
+
+        // The document is issued only after the visa has been verified and a background check has been completed.
+        if (result.unwrap() !== TrustStatus.CHANGED) {
+            if (packet.requireLogin) await this.sendLogin();
+            return true;
+        }
+
+        // endpoint change
+        const trust = await confirm(fromKey('network.sign.unmatch'), {
+            title: fromKey('network.sign.unmatch.title'),
+            kind: 'warning',
+            okLabel: fromKey('network.sign.unmatch.trust'),
+            cancelLabel: fromKey('network.sign.unmatch.reject'),
+        });
+        if (!trust) {
+            this.reject('network.sign.unmatch.rejected');
+            return false;
+        }
+
+        const trusted = await TrustedServer.trust(addr, identity, packet.serverId);
+        if (trusted.isErr()) {
+            Log.error(trusted.unwrapErr());
+            this.reject('network.client.internal');
+            return false;
+        }
+
+        if (packet.requireLogin) await this.sendLogin();
+        return true;
+    }
+
+    private async sendLogin(): Promise<void> {
+        // only send before auth the server.
         const result = await ClientStorage.DB.get<KeyRecord>('account', this.client.clientId);
         const record = result.unwrap();
         if (record) {
@@ -122,8 +160,15 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
     }
 
     public async onGroup(packet: GroupKeyS2CPacket) {
+        // The group key should only appear in verified sessions
+        if (!await this.authGate) {
+            this.reject('network.sign.invalid_identity');
+            return;
+        }
         if (!this.privateKey || !this.encryptChannel) {
-            throw new Error('Session did not init');
+            this.reject('network.client.internal');
+            console.error('Session did not init');
+            return;
         }
 
         const groupKey = await unwrapKey(this.privateKey, packet.iv, packet.wrappered, ['decrypt']);
@@ -146,6 +191,11 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
     public override accept(payload: Payload) {
         if (!payload.inTransition?.()) return;
         super.accept(payload);
+    }
+
+    private reject(reason: string): void {
+        this.connection.disconnect();
+        this.client.leaveAndShow(TranslatableText.of(reason));
     }
 }
 

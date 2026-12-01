@@ -69,7 +69,7 @@ export class IndexedDBHelper {
         return existingIdx.some(n => !desiredIdx.includes(n));
     }
 
-    public async add(storeName: string, data: object, key?: IDBValidKey): Promise<Result<IDBValidKey, Error>> {
+    public async add<T extends object>(storeName: string, data: T, key?: IDBValidKey): Promise<Result<IDBValidKey, Error>> {
         const db = await this.init();
         const {promise, resolve} = Promise.withResolvers<Result<IDBValidKey, Error>>();
 

@@ -2,6 +2,7 @@ import type {ResourceModule} from "./ResourceModule.ts";
 import type {RegistryManager} from "../registry/RegistryManager.ts";
 import type {Identifier} from "../registry/Identifier.ts";
 import {sleep} from "../utils/util.ts";
+import {Log} from "../utils/Log.ts";
 
 export class ResourceManager {
     private static readonly modules: Map<Identifier, ResourceModule> = new Map();
@@ -25,7 +26,7 @@ export class ResourceManager {
         try {
             mod.unload();
         } catch (e) {
-            console.error(`Error while unloading module ${entry}`);
+            Log.error(`Error while unloading module "${entry}"\n  ${e}`);
             return false;
         }
 
@@ -45,7 +46,7 @@ export class ResourceManager {
             try {
                 await module.load(manager);
             } catch (e) {
-                console.error(`Failed to load module ${id}`, e);
+                Log.error(`Failed to load module "${id}"\n  ${e}`);
             }
             completed++;
             callback?.(total, completed, module);
@@ -59,7 +60,7 @@ export class ResourceManager {
         try {
             await mod.reload(manager);
         } catch (e) {
-            console.error(`Failed to load module ${id}`, e);
+            Log.error(`Failed to load module "${id}"\n ${e}`);
         }
     }
 
