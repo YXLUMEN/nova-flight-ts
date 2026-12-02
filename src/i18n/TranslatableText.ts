@@ -23,6 +23,14 @@ export class TranslatableText {
         return this.key;
     }
 
+    /** 仅在构造有参数时生效 */
+    public changeArgs(args: string[]) {
+        if (!this.args) return;
+        this.args.length = 0;
+        this.args.push(...args);
+        this.reload();
+    }
+
     public reload(): void {
         this.lang = '';
     }
@@ -79,5 +87,9 @@ export class TranslatableText {
         if (template === undefined) return this.key;
         if (!this.args) return template;
         return this.format(template);
+    }
+
+    public toJSON() {
+        return {key: this.key, args: this.args};
     }
 }

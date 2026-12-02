@@ -14,10 +14,10 @@ export async function run() {
         invoke('confirm_save_done');
     });
 
-    const ctrl = new AbortController();
+    let ctrl = new AbortController();
     preventEvents(ctrl.signal);
 
-    const pages = new PageSplicer({
+    let pages = new PageSplicer({
         basePath: 'pages',
         concurrency: 16,
         fetchTimeout: 1000,
@@ -25,14 +25,18 @@ export async function run() {
         deferTimeoutBase: 600,
     });
     await pages.bootstrap(document.body);
+    pages = null!;
 
     Protocols.settle();
 
     try {
-        const startup = new ClientStartup(Protocols.VERSION);
+        let startup = new ClientStartup(Protocols.VERSION);
         await startup.load();
         const client = startup.buildClient();
         ctrl.abort();
+
+        startup = null!;
+        ctrl = null!;
 
         close();
         await app.once('save_before_close', async () => {

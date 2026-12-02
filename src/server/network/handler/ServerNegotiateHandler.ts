@@ -9,7 +9,6 @@ import {authMessage} from "../../../network/crypto/IdentityAuth.ts";
 import {GCMScope} from "../../../network/crypto/GCMScope.ts";
 import {ServerCommonHandler} from "./ServerCommonHandler.ts";
 import {ConnectionState} from "../../../network/ConnectionState.ts";
-import {ECDHKeyAgreement} from "../../../network/crypto/ECDHKeyAgreement.ts";
 import {PubKeyS2CPacket} from "../../../network/packet/negotiate/PubKeyS2CPacket.ts";
 import {GameProfile} from "../../entity/GameProfile.ts";
 import {ServerConfigHandler} from "./ServerConfigHandler.ts";
@@ -25,6 +24,8 @@ import {GroupKeyS2CPacket} from "../../../network/packet/negotiate/GroupKeyS2CPa
 import {NegotiateProtocols} from "../../../network/protocol/NegotiateProtocols.ts";
 import {ServerProperties} from "../../ServerProperties.ts";
 import {ServerSignS2CPacket} from "../../../network/packet/negotiate/ServerSignS2CPacket.ts";
+import {X25519KeyAgreement} from "../../../network/crypto/X25519KeyAgreement.ts";
+import {IllegalStateError} from "../../../type/errors.ts";
 
 const GEN_KEY_FAIL = 'network.disconnect.fail.session_key';
 const INVALID_KEY: string = 'network.disconnect.login.invalid_key';
@@ -34,7 +35,7 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
     private readonly profile: GameProfile;
 
     private readonly group: CryptoKey | null = null;
-    private readonly ecdh: ECDHKeyAgreement | null = null;
+    private readonly agreement: X25519KeyAgreement | null = null;
     private readonly identity: ServerIdentity | null = null;
 
     private privateKey: CryptoKey | null = null;
@@ -50,8 +51,8 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         const bus = server.networkBus;
         if (bus instanceof ServerEncryptNetBus) {
             this.group = bus.getGroupKey();
-            if (!this.group) return;
-            this.ecdh = new ECDHKeyAgreement();
+            if (!this.group) throw new IllegalStateError('Encrypt bus without group key');
+            this.agreement = new X25519KeyAgreement();
             this.identity = bus.identity;
         }
     }
@@ -65,15 +66,15 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         if (this.isInvalid(NegotiateState.EXPORT_PUB_KEY)) return;
         this.state = NegotiateState.PENDING_EXPORT;
 
-        if (!this.group || !this.ecdh || !this.identity) {
+        if (!this.group || !this.agreement || !this.identity) {
             // credentials cannot be transported in plaintext
             this.state = NegotiateState.LOGIN;
             this.onClientFinishNegotiate();
             return;
         }
 
-        await this.ecdh.generate();
-        const pubkey = await this.ecdh.publicKey();
+        await this.agreement.generate();
+        const pubkey = await this.agreement.publicKey();
         this.salt = crypto.getRandomValues(new Uint8Array(PubKeyS2CPacket.SALT_LEN));
 
         this.state = NegotiateState.IMPORT_PEER;
@@ -84,15 +85,15 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         if (this.isInvalid(NegotiateState.IMPORT_PEER)) return;
         this.state = NegotiateState.PENDING_IMPORT;
 
-        if (!this.group || !this.ecdh || !this.identity) {
+        if (!this.group || !this.agreement || !this.identity) {
             this.disconnect(GEN_KEY_FAIL);
             return;
         }
 
-        const pubkey = await this.ecdh.publicKey();
-        const peer = await this.ecdh.importPublicKey(packet.pubKey);
-        const info = await ECDHKeyAgreement.transcriptInfo(pubkey, packet.pubKey);
-        const key = await this.ecdh.deriveKey(
+        const pubkey = await this.agreement.publicKey();
+        const peer = await this.agreement.importPublicKey(packet.pubKey);
+        const info = await X25519KeyAgreement.transcriptInfo(pubkey, packet.pubKey);
+        const key = await this.agreement.deriveKey(
             peer,
             this.salt!,
             info,
@@ -219,7 +220,7 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
     }
 
     public override tick() {
-        this.connection.checkActivate(10_000);
+        this.connection.checkActivate(20_000);
     }
 
     public getPhase(): ConnectionState {

@@ -15,7 +15,7 @@ import {EdgeGlowEffect} from "../../../effect/EdgeGlowEffect.ts";
 export class HUD extends UiFramework {
     private readonly font: string = '14px/1.2 system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
     private readonly hudColor: string = '#fff';
-    private readonly healthText = TranslatableText.of('hud.health');
+    private readonly texts: HUDText = new HUDText();
 
     private readonly crosshair: Crosshair = new Crosshair();
     private readonly lockAlert: LockAlert = new LockAlert();
@@ -85,11 +85,11 @@ export class HUD extends UiFramework {
         const uoy = lerp(alpha, luo.y, uo.y);
 
         ctx.translate(uox, uoy);
-        ctx.fillText(`分数: ${this.player.getScore()}`, x, y);
+        ctx.fillText(this.texts.score(this.player.getScore()), x, y);
         y += 20;
 
         if (this.player.isDevMode()) {
-            ctx.fillText('已启用开发者模式,将不再记录成绩', x, y);
+            ctx.fillText(this.texts.debugMode.toString(), x, y);
             y += 20;
         }
         y += 4;
@@ -159,7 +159,7 @@ export class HUD extends UiFramework {
 
         // 文字
         ctx.fillStyle = this.hudColor;
-        ctx.fillText(this.healthText.toString(), x + this.barWidth + 8, y - 1);
+        ctx.fillText(this.texts.health.toString(), x + this.barWidth + 8, y - 1);
     }
 
     public renderMainWeapon(ctx: CanvasRenderingContext2D, tickDelta: number) {
@@ -246,5 +246,20 @@ export class HUD extends UiFramework {
         this.player = null;
         this.inventoryRender?.destroy();
         this.inventoryRender = null;
+    }
+}
+
+class HUDText {
+    public readonly health = TranslatableText.of('hud.health');
+    public readonly debugMode = TranslatableText.of('hud.debug_mode');
+    public readonly scoreTrans = TranslatableText.of('hud.score');
+    private scoreCache = '';
+    private lastScore = 0;
+
+    public score(v: number) {
+        if (this.lastScore === v) return this.scoreCache;
+        this.lastScore = v;
+        this.scoreCache = `${this.scoreTrans.toString()}: ${v}`;
+        return this.scoreCache;
     }
 }

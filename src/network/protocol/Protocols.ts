@@ -1,4 +1,5 @@
 import {hashCode} from "../../utils/hash.ts";
+import {CryptoSuite} from "../crypto/CryptoSuite.ts";
 import {RelayProtocols} from "./RelayProtocols.ts";
 import {HandshakeProtocols} from "./HandshakeProtocols.ts";
 import {ConfigProtocols} from "./ConfigProtocols.ts";
@@ -12,6 +13,7 @@ export class Protocols {
     public static settle() {
         RelayCodeMap.init();
         this.VERSION = hashCode([
+            new CryptoSuite(),
             RelayProtocols.RELAY,
             HandshakeProtocols.SERVER_BOUND,
             HandshakeProtocols.CLIENT_BOUND,
