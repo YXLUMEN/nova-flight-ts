@@ -32,11 +32,11 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: 80vw;
+    width: min(1200px, 80vw);
     height: 60vh;
     margin: 8px 0;
     padding: 16px;
-    border-radius: 8px;
+    border-radius: 6px;
     border: 1px solid var(--server-border);
     background: var(--server-panel);
     overflow-y: auto;
@@ -69,7 +69,7 @@
     align-items: center;
     gap: 16px;
     padding: 10px 14px;
-    border-radius: 8px;
+    border-radius: 6px;
     border: 1px solid transparent;
     background: var(--server-item-bg);
     cursor: pointer;
@@ -122,7 +122,7 @@
 .server-address {
     width: 100%;
     padding: 11px 14px;
-    border-radius: 8px;
+    border-radius: 4px;
     border: 1px solid #252e44;
     background: var(--server-panel);
     color: var(--server-text);

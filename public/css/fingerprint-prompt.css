@@ -1,0 +1,53 @@
+.fp-dialog {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 0.8);
+}
+
+.fp-dialog.hidden {
+    display: none;
+}
+
+.fp-card {
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 92vw);
+    padding: 24px;
+    gap: 18px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--panel);
+}
+
+.fp-card .title {
+    font-size: 28px;
+    font-weight: bold;
+    padding: 0 0 10px;
+}
+
+.fp-label {
+    margin: 0 12px 0 0;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.fp-value {
+    font-family: var(--font-default), monospace;
+    letter-spacing: .08em;
+    word-spacing: .4em;
+    user-select: all;
+    word-break: break-all;
+}
+
+.fp-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.fp-block.hidden {
+    display: none;
+}

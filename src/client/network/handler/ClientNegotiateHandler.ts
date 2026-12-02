@@ -5,15 +5,13 @@ import type {NovaFlightClient} from "../../NovaFlightClient.ts";
 import type {ClientConnection} from "../ClientConnection.ts";
 import type {Payload} from "../../../network/Payload.ts";
 import type {UUID} from "../../../type/types.ts";
+import type {ServerSignS2CPacket} from "../../../network/packet/negotiate/ServerSignS2CPacket.ts";
 import {unwrapKey} from "../../../network/crypto/GCMHelper.ts";
-import {verifyIdentity} from "../../../network/crypto/IdentityAuth.ts";
-import {confirm} from "@tauri-apps/plugin-dialog";
-import {fromKey} from "../../page/types.ts";
+import {fingerprintHex, IdentityAuth} from "../../../network/crypto/IdentityAuth.ts";
 import {GCMDecryptImpl} from "../../../network/crypto/GCMDecrypt.ts";
 import {GCMScope} from "../../../network/crypto/GCMScope.ts";
 import {ClientCommonHandler} from "./ClientCommonHandler.ts";
 import {ConnectionState} from "../../../network/ConnectionState.ts";
-import {ECDHKeyAgreement} from "../../../network/crypto/ECDHKeyAgreement.ts";
 import {TrustedServer, TrustStatus} from "../../storage/TrustedServer.ts";
 import {TranslatableText} from "../../../i18n/TranslatableText.ts";
 import {Log} from "../../../utils/Log.ts";
@@ -28,36 +26,38 @@ import {GCMSession} from "../../../network/crypto/GCMSession.ts";
 import {ClientStorage} from "../../storage/ClientStorage.ts";
 import {LoginC2SPacket} from "../../../network/packet/negotiate/LoginC2SPacket.ts";
 import {NegotiateProtocols} from "../../../network/protocol/NegotiateProtocols.ts";
-import type {ServerSignS2CPacket} from "../../../network/packet/negotiate/ServerSignS2CPacket.ts";
+import {X25519KeyAgreement} from "../../../network/crypto/X25519KeyAgreement.ts";
+import {FingerprintPrompt} from "../../page/compound/FingerprintPrompt.ts";
 
 export class ClientNegotiateHandler extends ClientCommonHandler {
     private encryptChannel: ClientEncryptChannel | null = null;
     private session: GCMSession | null = null;
     private privateKey: CryptoKey | null = null;
 
-    // 本次握手的双方临时公钥与 salt, 验签时重建 transcript 用
-    private serverPub: Uint8Array<ArrayBuffer> | null = null;
-    private clientPub: Uint8Array<ArrayBuffer> | null = null;
-    private salt: Uint8Array<ArrayBuffer> | null = null;
+    private auth: IdentityAuth | null = null;
     private authGate: Promise<boolean> = Promise.resolve(false);
+    private activePrompt: FingerprintPrompt | null = null;
 
     public constructor(client: NovaFlightClient, connection: ClientConnection) {
         super(client, connection, ConnectionState.NEGOTIATION);
     }
 
+    public override onDisconnected() {
+        super.onDisconnected();
+        this.activePrompt?.close();
+        this.activePrompt = null;
+    }
+
     public async onServerPubKey(packet: PubKeyS2CPacket) {
         if (this.encryptChannel) return;
 
-        const generator = new ECDHKeyAgreement();
-        await generator.generate();
+        const agreement = new X25519KeyAgreement();
+        await agreement.generate();
 
-        const pubKey = await generator.publicKey();
-        this.serverPub = packet.pubKey;
-        this.clientPub = new Uint8Array(pubKey);
-        this.salt = packet.salt;
-        const peer = await generator.importPublicKey(packet.pubKey);
-        const info = await ECDHKeyAgreement.transcriptInfo(packet.pubKey, pubKey);
-        const key = await generator.deriveKey(
+        const pubKey = await agreement.publicKey();
+        const peer = await agreement.importPublicKey(packet.pubKey);
+        const info = await X25519KeyAgreement.transcriptInfo(packet.pubKey, pubKey);
+        const key = await agreement.deriveKey(
             peer,
             packet.salt,
             info,
@@ -67,6 +67,7 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
         const nonce = new NonceGenerator(GCMScope.C_SESSION);
         this.session = new GCMSession(key, nonce);
         this.privateKey = key;
+        this.auth = new IdentityAuth(packet.pubKey, pubKey, packet.salt);
 
         // current stage, send is immediately, will not use encrypt channel.
         this.send(new PubKeyC2SPacket(new Uint8Array(pubKey)));
@@ -81,6 +82,7 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
     public onServerSign(packet: ServerSignS2CPacket): void {
         // when requireLogin is false, server will pass group key.
         // onGroup must wait this promise, otherwise, it'll respond without confirming.
+        if (this.activePrompt) return;
         this.authGate = this.authenticate(packet).catch(err => {
             Log.error(err);
             this.reject('network.client.internal');
@@ -89,15 +91,12 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
     }
 
     private async authenticate(packet: ServerSignS2CPacket): Promise<boolean> {
-        const serverPub = this.serverPub;
-        const clientPub = this.clientPub;
-        const salt = this.salt;
-        if (!serverPub || !clientPub || !salt) {
+        if (!this.auth) {
             this.reject('network.client.internal');
             return false;
         }
 
-        const ok = await verifyIdentity(packet.serverId, serverPub, clientPub, salt, packet.identity, packet.sig);
+        const ok = await this.auth.verify(packet.serverId, packet.identity, packet.sig);
         if (!ok) {
             this.reject('network.sign.invalid_identity');
             return false;
@@ -113,20 +112,25 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
         }
 
         // The document is issued only after the visa has been verified and a background check has been completed.
-        if (result.unwrap() !== TrustStatus.CHANGED) {
+        const status = result.unwrap();
+        if (status === TrustStatus.KNOWN) {
+            console.log('[Client] It\'s a trusted server');
             if (packet.requireLogin) await this.sendLogin();
             return true;
         }
 
-        // endpoint change
-        const trust = await confirm(fromKey('network.sign.unmatch'), {
-            title: fromKey('network.sign.unmatch.title'),
-            kind: 'warning',
-            okLabel: fromKey('network.sign.unmatch.trust'),
-            cancelLabel: fromKey('network.sign.unmatch.reject'),
-        });
-        if (!trust) {
-            this.reject('network.sign.unmatch.rejected');
+        // first connect or endpoint change.
+        const prompt = new FingerprintPrompt();
+        this.activePrompt = prompt;
+        this.client.layer.gui.open(prompt);
+
+        const accepted = await prompt.ask(
+            status,
+            addr,
+            await fingerprintHex(identity),
+        );
+        if (!accepted) {
+            this.reject('network.sign.rejected');
             return false;
         }
 

@@ -162,6 +162,10 @@ export class Identifier implements Comparable {
         return `${this.namespace}:${this.path}`;
     }
 
+    public toJSON() {
+        return {namespace: this.namespace, path: this.path};
+    }
+
     public equals(o: unknown): boolean {
         if (this === o) return true;
         return !(o instanceof Identifier) ? false : this.namespace === o.namespace && this.path === o.path;

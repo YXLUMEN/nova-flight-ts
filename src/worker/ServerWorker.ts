@@ -6,6 +6,7 @@ import {message} from "@tauri-apps/plugin-dialog";
 import {writeLog} from "../client/ipc/integrated_server.ts";
 import {Main2WorkerType, Worker2MainType} from "./WorkerMsgType.ts";
 import {Log} from "../utils/Log.ts";
+import {TranslatableText} from "../i18n/TranslatableText.ts";
 
 export class ServerWorker {
     private readonly worker: Worker;
@@ -62,7 +63,7 @@ export class ServerWorker {
                 }
                 // 支持
                 case Worker2MainType.SAVED: {
-                    client.clientCommandManager.addPlainMessage('\x1b[32m游戏已保存');
+                    client.clientCommandManager.addPlainMessage(TranslatableText.of('game.saved').asString());
                     return;
                 }
                 case Worker2MainType.LOG: {
