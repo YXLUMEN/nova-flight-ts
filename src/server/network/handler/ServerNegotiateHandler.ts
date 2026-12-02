@@ -25,6 +25,7 @@ import {NegotiateProtocols} from "../../../network/protocol/NegotiateProtocols.t
 import {ServerProperties} from "../../ServerProperties.ts";
 import {ServerSignS2CPacket} from "../../../network/packet/negotiate/ServerSignS2CPacket.ts";
 import {X25519KeyAgreement} from "../../../network/crypto/X25519KeyAgreement.ts";
+import {IllegalStateError} from "../../../type/errors.ts";
 
 const GEN_KEY_FAIL = 'network.disconnect.fail.session_key';
 const INVALID_KEY: string = 'network.disconnect.login.invalid_key';
@@ -50,7 +51,7 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         const bus = server.networkBus;
         if (bus instanceof ServerEncryptNetBus) {
             this.group = bus.getGroupKey();
-            if (!this.group) return;
+            if (!this.group) throw new IllegalStateError('Encrypt bus without group key');
             this.agreement = new X25519KeyAgreement();
             this.identity = bus.identity;
         }

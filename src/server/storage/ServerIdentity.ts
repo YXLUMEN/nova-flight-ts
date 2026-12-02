@@ -60,7 +60,7 @@ export class ServerIdentity {
     private async createIdentity(serverId: UUID): Promise<IdentityRecord> {
         // 生成可导出的密钥对, 导出 SPKI 公钥和 PKCS#8 私钥, 
         // 随后把私钥重新导入为不可导出, 并立刻清零 PKCS#8 字节.
-        const pair = await crypto.subtle.generateKey(ALGORITHM, true, ['sign', 'verify']) as CryptoKeyPair;
+        const pair = await crypto.subtle.generateKey(ALGORITHM, true, ['sign', 'verify']);
         const publicKey = new Uint8Array(await crypto.subtle.exportKey('spki', pair.publicKey));
         const pkcs8 = await crypto.subtle.exportKey('pkcs8', pair.privateKey);
         const privateKey = await crypto.subtle.importKey('pkcs8', pkcs8, ALGORITHM, false, ['sign']);
