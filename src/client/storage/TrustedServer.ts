@@ -45,16 +45,7 @@ export class TrustedServer {
             return Result.ok(TrustStatus.CHANGED);
         }
 
-        const instance = await db.init();
-        const tx = instance.transaction(['server_trust', 'server_addr'], 'readwrite');
-        const {promise, resolve} = Promise.withResolvers<Result<TrustStatus, Error>>();
-
-        tx.objectStore('server_trust').put({serverId, identity} satisfies TrustRecord);
-        tx.objectStore('server_addr').put({addr, serverId} satisfies AddrRecord);
-
-        tx.oncomplete = () => resolve(Result.ok(TrustStatus.NEW));
-        tx.onerror = () => resolve(Result.err(Result.mapErr(tx.error)));
-        return promise;
+        return Result.ok(TrustStatus.NEW);
     }
 
     /** 玩家确认接受新身份后调用.  */

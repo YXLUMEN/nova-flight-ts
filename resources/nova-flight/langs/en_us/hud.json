@@ -1,4 +1,6 @@
 {
+  "debug_mode": "Developer mode enable, no longer record score",
+  "score": "Score",
   "health": "Health",
   "game_over": "Game Over",
   "summary": "Game duration \"{}\" Score \"{}\" Kill efficiency \"{}\"",
