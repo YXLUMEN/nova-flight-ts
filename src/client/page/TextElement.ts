@@ -24,6 +24,17 @@ export class TextElement {
         }
     }
 
+    public clean() {
+        if (this.attrs === null) {
+            this.element.textContent = '';
+            return;
+        }
+
+        for (const attr of this.attrs) {
+            this.element.removeAttribute(attr);
+        }
+    }
+
     public setText(text: TranslatableText | string) {
         this.text = toTrans(text);
         this.refresh();

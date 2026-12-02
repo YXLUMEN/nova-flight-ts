@@ -6,6 +6,7 @@ import type {UUID} from "../../type/types.ts";
 import type {CommandOutput} from "../../server/command/CommandOutput.ts";
 import {argument, literal} from "../../brigadier/builder/CommandNodeBuilder.ts";
 import {isValidUUID} from "../../utils/uuid_util.ts";
+import {fingerprintHex, formatFingerprint} from "../../network/crypto/IdentityAuth.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
 import {NormalStringArgumentType} from "../argument/NormalStringArgumentType.ts";
 import {CommandUtil} from "../CommandUtil.ts";
@@ -16,6 +17,7 @@ import {BoolArgumentType} from "../argument/BoolArgumentType.ts";
 import {RelayActionBuilder} from "../../server/network/RelayActionBuilder.ts";
 import {Log} from "../../utils/Log.ts";
 import {WorkerFs} from "../../worker/WorkerFs.ts";
+import {ServerEncryptNetBus} from "../../server/network/bus/ServerEncryptNetBus.ts";
 
 export class LoginCommand {
     public static registry<T extends ServerCommandSource>(dispatcher: CommandDispatcher<T>) {
@@ -87,6 +89,21 @@ export class LoginCommand {
                             const buffer = new TextEncoder().encode(records.join('\r\n'));
                             WorkerFs.writeFile('players.txt', buffer.buffer);
                             ctx.source.outPut.sendMessage(`Result over then 16, dump them to "players.txt"`);
+                        })
+                )
+                .then(
+                    literal<T>('fingerprint')
+                        .executes(async ctx => {
+                            if (isClient) return;
+                            const bus = ctx.source.server.networkBus;
+                            if (bus instanceof ServerEncryptNetBus) {
+                                const identity = bus.identity.publicKey();
+                                const hex = await fingerprintHex(identity);
+                                const format = formatFingerprint(hex);
+                                ctx.source.outPut.sendMessage(`Fingerprint of this server is "${format}"`);
+                            } else {
+                                ctx.source.outPut.sendMessage('Channel not encrypted');
+                            }
                         })
                 )
                 .requires(source => {

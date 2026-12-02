@@ -23,4 +23,10 @@ export class BindTextList {
             this.binds[i].refresh();
         }
     }
+
+    public clean() {
+        for (let i = 0; i < this.binds.length; i++) {
+            this.binds[i].clean();
+        }
+    }
 }

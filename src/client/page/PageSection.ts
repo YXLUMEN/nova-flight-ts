@@ -27,7 +27,8 @@ export abstract class PageSection {
     }
 
     public close(): void {
-        this.manager?.close(this);
+        if (this.manager) this.manager.close(this);
+        else this.notifyClosed();
     }
 
     public dispatch(event: Event): boolean {

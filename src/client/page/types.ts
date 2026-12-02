@@ -13,3 +13,7 @@ export function toTrans(text: TranslatableText | string): TranslatableText {
 export function fromKey(key: string): string {
     return TranslatableText.of(key).asString();
 }
+
+export function translate(key: string, ...args: string[]): string {
+    return new TranslatableText(key, args.length === 0 ? null : args).asString();
+}
