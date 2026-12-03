@@ -1,5 +1,6 @@
-use crate::network::infrastructure::relay::{RelayInstance, RelaySecret, RelayState};
-use crate::network::wss::{RELAY_CELL, run_ws_server};
+use crate::network::relay::relay_server::{RELAY_CELL, run_ws_server};
+use crate::network::state::instance::{RelayInstance, RelaySecret};
+use crate::network::state::relay::RelayState;
 use log::debug;
 use std::sync::Arc;
 use tokio::net::TcpListener;

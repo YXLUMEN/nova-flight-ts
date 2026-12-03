@@ -74,7 +74,7 @@ export class LoginCommand {
                             const result = await ServerStorage.DB.getAll<any>('account');
                             if (result.isErr()) {
                                 Log.error(result.unwrapErr());
-                                ctx.source.outPut.sendMessage('Fail to get accounts');
+                                ctx.source.outPut.sendMessage('\x1b[33mFail to get accounts');
                                 return;
                             }
 
@@ -88,7 +88,7 @@ export class LoginCommand {
 
                             const buffer = new TextEncoder().encode(records.join('\r\n'));
                             WorkerFs.writeFile('players.txt', buffer.buffer);
-                            ctx.source.outPut.sendMessage(`Result over then 16, dump them to "players.txt"`);
+                            ctx.source.outPut.sendMessage(`\x1b[32mResult over then 16, dump them to "players.txt"`);
                         })
                 )
                 .then(
@@ -102,7 +102,7 @@ export class LoginCommand {
                                 const format = formatFingerprint(hex);
                                 ctx.source.outPut.sendMessage(`Fingerprint of this server is "${format}"`);
                             } else {
-                                ctx.source.outPut.sendMessage('Channel not encrypted');
+                                ctx.source.outPut.sendMessage('\x1b[33mChannel not encrypted');
                             }
                         })
                 )

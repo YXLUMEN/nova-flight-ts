@@ -1,96 +1,23 @@
-use crate::network::infrastructure::session::{PendingSession, Session, Tx};
+use crate::network::infrastructure::constant::MAX_CONNECTION;
+use crate::network::infrastructure::session::Session;
+use crate::network::state::client_entry::{ActiveClient, PendingClient};
 use ahash::AHashSet;
 use dashmap::iter::{Iter, IterMut};
 use dashmap::mapref::one::RefMut;
 use dashmap::{DashMap, Entry};
 use log::debug;
-use rand::RngCore;
 use std::net::IpAddr;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use tokio::sync::RwLock;
-use tokio::sync::oneshot::{Receiver, Sender, channel};
-
-pub(crate) struct PendingClient {
-    tx: Tx,
-    permit: Option<Sender<()>>,
-    active: Option<Sender<u8>>,
-    close: Option<Sender<()>>,
-}
-
-impl PendingClient {
-    pub fn create(tx: Tx, token: u32) -> (PendingClient, PendingSession) {
-        let (p_tx, p_rx) = channel::<()>();
-        let (a_tx, a_rx) = channel::<u8>();
-        let (c_tx, c_rx) = channel::<()>();
-
-        let client = PendingClient {
-            tx,
-            permit: Some(p_tx),
-            active: Some(a_tx),
-            close: Some(c_tx),
-        };
-        let session = PendingSession {
-            token,
-            permit: p_rx,
-            active: a_rx,
-            close: c_rx,
-        };
-        (client, session)
-    }
-
-    fn permit(&mut self) {
-        if let Some(tx) = self.permit.take() {
-            let _ = tx.send(());
-        }
-    }
-
-    fn active(&mut self, sid: u8) {
-        if let Some(tx) = self.active.take() {
-            let _ = tx.send(sid);
-        }
-    }
-
-    fn close(&mut self) {
-        if let Some(tx) = self.close.take() {
-            let _ = tx.send(());
-        }
-    }
-
-    fn upgrade(self, sid: u8) -> Option<ActiveClient> {
-        assert!(self.permit.is_none(), "upgrade before permit");
-        assert!(self.active.is_none(), "upgrade before active ack");
-
-        if self.close.is_none() {
-            return None;
-        }
-
-        let session = Session::new(self.tx, sid);
-        Some(ActiveClient {
-            session,
-            close: self.close,
-        })
-    }
-}
-
-pub(crate) struct ActiveClient {
-    pub session: Arc<Session>,
-    close: Option<Sender<()>>,
-}
-
-impl ActiveClient {
-    pub fn close(&mut self) {
-        if let Some(tx) = self.close.take() {
-            let _ = tx.send(());
-        }
-    }
-}
 
 pub(crate) struct RelayState {
     server: RwLock<Option<Arc<Session>>>,
     pending_id: AtomicU32,
     pending: DashMap<u32, PendingClient>,
     active: DashMap<u8, ActiveClient>,
+    /// Live connections, handshaking ones included.
+    connections: AtomicUsize,
     banned: RwLock<AHashSet<IpAddr>>,
     shutting_down: AtomicBool,
     opened: AtomicBool,
@@ -106,6 +33,7 @@ impl RelayState {
             banned: RwLock::new(AHashSet::new()),
             shutting_down: AtomicBool::new(false),
             opened: AtomicBool::new(true),
+            connections: AtomicUsize::new(0),
         }
     }
 
@@ -225,6 +153,25 @@ impl RelayState {
         self.opened.store(open, Ordering::Release);
     }
 
+    /// Reserves a connection slot: every live connection, handshaking ones
+    /// included, holds one until it is dropped.
+    pub fn acquire_connection(&self) -> bool {
+        let previous = self.connections.fetch_add(1, Ordering::AcqRel);
+        if previous >= MAX_CONNECTION as usize {
+            self.connections.fetch_sub(1, Ordering::AcqRel);
+            return false;
+        }
+        true
+    }
+
+    pub fn release_connection(&self) {
+        self.connections.fetch_sub(1, Ordering::AcqRel);
+    }
+
+    pub fn connection_len(&self) -> usize {
+        self.connections.load(Ordering::Acquire)
+    }
+
     pub fn schedule_shutdown(&self) {
         self.shutting_down.store(true, Ordering::Release);
     }
@@ -251,52 +198,26 @@ impl RelayState {
     }
 }
 
-pub(crate) type RelaySecret = [u8; 32];
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-pub(crate) struct RelayInstance {
-    pub port: u16,
-    stop: Option<Sender<()>>,
-    secret: Option<RelaySecret>,
-}
+    #[test]
+    fn connection_slots_are_bounded_and_reusable() {
+        let state = RelayState::new();
 
-pub(crate) struct InstanceRecord {
-    pub instance: RelayInstance,
-    pub secret: RelaySecret,
-    pub stop: Receiver<()>,
-}
-
-impl RelayInstance {
-    pub fn create(port: u16) -> InstanceRecord {
-        let (tx, rx) = channel::<()>();
-        let mut secret = [0u8; 32];
-        rand::thread_rng().fill_bytes(&mut secret);
-
-        let instance = RelayInstance {
-            port,
-            stop: Some(tx),
-            secret: Some(secret),
-        };
-        InstanceRecord {
-            instance,
-            stop: rx,
-            secret,
+        for index in 0..MAX_CONNECTION as usize {
+            assert!(state.acquire_connection(), "slot {index} should be free");
         }
-    }
+        assert_eq!(state.connection_len(), MAX_CONNECTION as usize);
 
-    pub(crate) fn secret(&self) -> Option<&RelaySecret> {
-        self.secret.as_ref()
-    }
+        // Saturated: a refused slot must not stay counted.
+        assert!(!state.acquire_connection());
+        assert_eq!(state.connection_len(), MAX_CONNECTION as usize);
 
-    pub(crate) fn burnout_secret(&mut self) {
-        if let Some(mut key) = self.secret.take() {
-            key.fill(0);
-        }
-    }
-
-    pub(crate) fn stop(&mut self) -> bool {
-        self.stop.take().is_some_and(|tx| {
-            let _ = tx.send(());
-            true
-        })
+        // A released slot is handed out again.
+        state.release_connection();
+        assert!(state.acquire_connection());
+        assert_eq!(state.connection_len(), MAX_CONNECTION as usize);
     }
 }

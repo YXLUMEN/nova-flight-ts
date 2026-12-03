@@ -211,12 +211,10 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         config.startConfiguration();
     }
 
-    private isInvalid(state: NegotiateState) {
-        if (state !== this.state) {
-            this.disconnect(ServerNegotiateHandler.INVALID_STATE);
-            return true;
-        }
-        return false;
+    private isInvalid(state: NegotiateState): boolean {
+        if (state === this.state) return false;
+        this.disconnect(ServerNegotiateHandler.INVALID_STATE);
+        return true;
     }
 
     public override tick() {

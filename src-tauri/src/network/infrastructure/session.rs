@@ -1,4 +1,4 @@
-use crate::network::infrastructure::relay::RelayState;
+use crate::network::state::relay::RelayState;
 use bytes::Bytes;
 use std::sync::Arc;
 use std::time::Duration;
@@ -47,6 +47,22 @@ impl PendingSession {
             _ = &mut self.close => false,
             _ =tokio::time::sleep(Duration::from_secs(2)) => false,
         }
+    }
+}
+
+pub(crate) struct ConnectionSlot(Arc<RelayState>);
+
+impl ConnectionSlot {
+    pub fn acquire(state: &Arc<RelayState>) -> Option<Self> {
+        state
+            .acquire_connection()
+            .then(|| ConnectionSlot(Arc::clone(state)))
+    }
+}
+
+impl Drop for ConnectionSlot {
+    fn drop(&mut self) {
+        self.0.release_connection();
     }
 }
 
