@@ -14,16 +14,15 @@ import {ServerNegotiateHandler} from "./ServerNegotiateHandler.ts";
 import {NegotiateProtocols} from "../../../network/protocol/NegotiateProtocols.ts";
 import {ServerAllowNegotiateS2CPacket} from "../../../network/packet/handshake/ServerAllowNegotiateS2CPacket.ts";
 
+const STILL_LOADING: string = 'network.disconnect.still_loading';
+const UNMATCH_PROTOCOL: string = 'network.disconnect.unmach.protocal';
+const UNMATCH_GAME_VERSION: string = 'network.disconnect.unmach.game';
+const INVALID_UUID: string = 'network.disconnect.invalid.uuid';
+const INVALID_SESSION_ID: string = 'network.disconnect.invalid.session_id';
+const PLAYER_FULL: string = 'network.disconnect.player_full';
+const MAX_HANDSHAKE_RETRY = 5;
+
 export class ServerHandshakeHandler extends ServerCommonHandler {
-    private static readonly STILL_LOADING: string = 'network.disconnect.still_loading';
-    private static readonly UNMATCH_PROTOCOL: string = 'network.disconnect.unmach.protocal';
-    private static readonly UNMATCH_GAME_VERSION: string = 'network.disconnect.unmach.game';
-    private static readonly INVALID_UUID: string = 'network.disconnect.invalid.uuid';
-    private static readonly INVALID_SESSION_ID: string = 'network.disconnect.invalid.session_id';
-    private static readonly PLAYER_FULL: string = 'network.disconnect.player_full';
-
-    private static readonly MAX_HANDSHAKE_RETRY = 5;
-
     private readonly protocolVersion: number;
     private readonly gameVersion: number;
 
@@ -42,16 +41,16 @@ export class ServerHandshakeHandler extends ServerCommonHandler {
         // Handle the “capacity reached” issue here,
         // because authentication will be added later, and it cannot be handled at the protocol level.
         if (this.server.playerManager.isFull()) {
-            this.disconnect(ServerHandshakeHandler.PLAYER_FULL);
+            this.disconnect(PLAYER_FULL);
             return;
         }
 
         if (this.attemptUUID !== null) {
             if (this.attemptUUID !== packet.clientId) {
-                this.disconnect(ServerHandshakeHandler.INVALID_UUID);
+                this.disconnect(INVALID_UUID);
                 return;
             }
-            if (++this.retransmitCount > ServerHandshakeHandler.MAX_HANDSHAKE_RETRY) {
+            if (++this.retransmitCount > MAX_HANDSHAKE_RETRY) {
                 this.disconnect(ServerHandshakeHandler.INVALID_STATE);
                 Log.warn(`Client "${this.attemptUUID}" reach max handshake limit`);
             }
@@ -61,13 +60,13 @@ export class ServerHandshakeHandler extends ServerCommonHandler {
         if (this.isInvalid(HandshakeState.HELLO)) return;
 
         if (this.protocolVersion !== packet.protocolVersion) {
-            this.disconnect(ServerHandshakeHandler.UNMATCH_PROTOCOL);
+            this.disconnect(UNMATCH_PROTOCOL);
             return;
         }
 
         if (this.gameVersion !== packet.gameVersion) {
             this.disconnect(
-                ServerHandshakeHandler.UNMATCH_GAME_VERSION,
+                UNMATCH_GAME_VERSION,
                 [String(this.gameVersion), String(packet.gameVersion)]
             );
             return;
@@ -75,7 +74,7 @@ export class ServerHandshakeHandler extends ServerCommonHandler {
 
         if (this.server.world === null) {
             if (this.connection.isHost) return;
-            this.disconnect(ServerHandshakeHandler.STILL_LOADING);
+            this.disconnect(STILL_LOADING);
             return;
         }
 
@@ -89,12 +88,12 @@ export class ServerHandshakeHandler extends ServerCommonHandler {
 
         const sessionId = packet.sessionId;
         if (!Number.isSafeInteger(sessionId) || sessionId !== this.connection.sid) {
-            this.disconnect(ServerHandshakeHandler.INVALID_SESSION_ID);
+            this.disconnect(INVALID_SESSION_ID);
             return;
         }
 
         if (this.attemptUUID !== packet.clientId || !isValidUUID(this.attemptUUID)) {
-            this.disconnect(ServerHandshakeHandler.INVALID_UUID);
+            this.disconnect(INVALID_UUID);
             return;
         }
 
@@ -125,12 +124,10 @@ export class ServerHandshakeHandler extends ServerCommonHandler {
         void negotiate.startNegotiate();
     }
 
-    private isInvalid(state: HandshakeState) {
-        if (this.state !== state) {
-            this.disconnect(ServerHandshakeHandler.INVALID_STATE);
-            return true;
-        }
-        return false;
+    private isInvalid(state: HandshakeState): boolean {
+        if (state === this.state) return false;
+        this.disconnect(ServerHandshakeHandler.INVALID_STATE);
+        return true;
     }
 
     public override tick() {

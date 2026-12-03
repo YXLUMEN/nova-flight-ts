@@ -1,9 +1,9 @@
+use crate::network::infrastructure::constant::MAX_PAYLOAD_LEN;
 use crate::network::infrastructure::header::{C2S, PACKET_TOO_LARGE};
 use crate::network::infrastructure::heartbeat::{HeartBeat, IdleWatch};
 use crate::network::infrastructure::net::send_code;
-use crate::network::infrastructure::protocol::MAX_PAYLOAD_LEN;
-use crate::network::infrastructure::relay::RelayState;
 use crate::network::infrastructure::session::Session;
+use crate::network::state::relay::RelayState;
 use bytes::{Buf, Bytes};
 use futures_util::StreamExt;
 use futures_util::stream::SplitStream;

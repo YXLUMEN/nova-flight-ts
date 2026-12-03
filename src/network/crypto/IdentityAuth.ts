@@ -41,7 +41,7 @@ export async function fingerprint(identity: ByteSource): Promise<Uint8Array<Arra
     return new Uint8Array(await crypto.subtle.digest('SHA-256', identity));
 }
 
-// 用于存储和展示的短指纹. 前 8 字节 hex
+// 用于存储和展示的短指纹. 前 16 字节 hex
 export async function fingerprintHex(identity: ByteSource): Promise<string> {
     const digest = await fingerprint(identity);
     return digest.subarray(0, 16).toHex();

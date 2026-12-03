@@ -7,8 +7,8 @@ pub(crate) use dispatch::dispatch;
 
 use crate::network::infrastructure::header;
 use crate::network::infrastructure::net::{action_fail, send_code, send_message};
-use crate::network::infrastructure::relay::RelayState;
 use crate::network::infrastructure::session::Session;
+use crate::network::state::relay::RelayState;
 use std::future::Future;
 
 pub(crate) struct ActionCtx<'a> {

@@ -1,10 +1,10 @@
+use crate::network::infrastructure::constant::{MAX_EXCLUDES, MAX_PAYLOAD_LEN};
 use crate::network::infrastructure::header::*;
 use crate::network::infrastructure::heartbeat::{HeartBeat, IdleWatch};
 use crate::network::infrastructure::net::*;
-use crate::network::infrastructure::protocol::{MAX_EXCLUDES, MAX_PAYLOAD_LEN};
-use crate::network::infrastructure::relay::RelayState;
 use crate::network::infrastructure::session::Session;
 use crate::network::infrastructure::util::{parse_session_id, read_var_uint};
+use crate::network::state::relay::RelayState;
 use bytes::{BufMut, Bytes, BytesMut};
 use futures_util::StreamExt;
 use futures_util::stream::SplitStream;
@@ -135,7 +135,7 @@ async fn relay_server_message(state: &RelayState, server: &Session, payload: Byt
 
             cursor = remaining;
 
-            // 解析 id
+            // parse id
             let (excludes, rest_payload) = match parse_session_id(cursor, count as usize) {
                 Ok(v) => v,
                 Err(e) => {

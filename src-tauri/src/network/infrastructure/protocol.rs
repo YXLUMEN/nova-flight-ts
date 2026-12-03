@@ -1,16 +1,5 @@
 use bytes::{BufMut, Bytes, BytesMut};
 use std::net::{Ipv4Addr, SocketAddrV4};
-use std::time::Duration;
-
-pub(crate) const WS_BUFFER: usize = 8 * 1024;
-// 6 KB upper bound for a single frame, with 32B pad
-pub(crate) const MAX_PAYLOAD_LEN: usize = 6176;
-// Double the margin
-pub(crate) const WS_MAX_MESSAGE: usize = MAX_PAYLOAD_LEN * 2;
-pub(crate) const MAX_EXCLUDES: u32 = 16; // exclude uuid count
-pub(crate) const MAX_BACKOFF: Duration = Duration::from_secs(5);
-pub(crate) const MAX_SESSION: u8 = 128; // u8 session id space upper bound with margin
-pub(crate) const MAX_CONNECTION: u16 = 1024;
 
 pub(crate) trait Payload {
     const PAYLOAD_TYPE: u8;

@@ -19,7 +19,7 @@ export class X25519KeyAgreement {
         this.pubCache = null;
     }
 
-    /** SPKI 编码的公钥, 直接放进 `PubKeyS2CPacket` / `PubKeyC2SPacket` */
+    /** SPKI 编码的公钥 */
     public async publicKey() {
         if (!this.self) throw new IllegalStateError('Missing key pair');
         return this.pubCache ??= await crypto.subtle.exportKey('spki', this.self.publicKey);
