@@ -12,6 +12,7 @@ import {HandshakeProtocols} from "../../../network/protocol/HandshakeProtocols.t
 import {ClientStartNegotiateC2SPacket} from "../../../network/packet/handshake/ClientStartNegotiateC2SPacket.ts";
 import {ClientNegotiateHandler} from "./ClientNegotiateHandler.ts";
 import {NegotiateProtocols} from "../../../network/protocol/NegotiateProtocols.ts";
+import {Log} from "../../../utils/Log.ts";
 
 export class ClientHandshakeHandler extends ClientCommonHandler {
     private maxSniffTimes = 16;
@@ -55,7 +56,7 @@ export class ClientHandshakeHandler extends ClientCommonHandler {
                 this.send(packet);
             } catch (e) {
                 this.stopSniff();
-                console.error(e);
+                Log.error(e);
                 this.client.leaveAndShow('无法探测服务器');
                 return;
             }

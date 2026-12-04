@@ -20,6 +20,14 @@ export function stopServer(): Promise<boolean> {
     return invoke('stop_server');
 }
 
+export function openOnLan(open: boolean) {
+    return invoke('open_on_lan', {open});
+}
+
+export function isOpen() {
+    return invoke('is_open');
+}
+
 export async function writeLog(level: LogLevel, message: string): Promise<void> {
     try {
         await invoke('plugin:log|log', {level, message});

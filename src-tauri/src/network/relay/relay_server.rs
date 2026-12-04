@@ -1,6 +1,7 @@
+use crate::network::cmd::is_open;
 use crate::network::infrastructure::constant::{
     HANDSHAKE_TIMEOUT, MAX_BACKOFF, MAX_CONNECTION, MAX_SESSION, REGISTER_TIMEOUT,
-    SEND_DRAIN_TIMEOUT, WRITE_CLOSE_TIMEOUT, WS_BUFFER, WS_MAX_MESSAGE,
+    SEND_DRAIN_TIMEOUT, SHUTDOWN_TIMEOUT, WRITE_CLOSE_TIMEOUT, WS_BUFFER, WS_MAX_MESSAGE,
 };
 use crate::network::infrastructure::errors::RegisterError;
 use crate::network::infrastructure::header::{REG_CLIENT, REG_SERVER};
@@ -50,6 +51,7 @@ pub async fn run_ws_server(
                 if state.is_shutdown() {
                     break;
                 }
+
                 if let AcceptResult::Break = accept_tcp(accept_res, &state, &mut ctx).await {
                     break;
                 };
@@ -57,7 +59,7 @@ pub async fn run_ws_server(
         }
     }
 
-    if let Err(_) = timeout(Duration::from_secs(8), async {
+    if let Err(_) = timeout(SHUTDOWN_TIMEOUT, async {
         state.clear_server().await;
         state.clear_clients();
         state.unban_all().await;
@@ -123,7 +125,13 @@ async fn accept_tcp(
                 return AcceptResult::Continue;
             };
 
-            if !state.is_open() {
+            let is_local = address.ip().is_loopback();
+            if !is_open() && !is_local {
+                debug!("Rejected non-local connection from {}", address);
+                return AcceptResult::Continue;
+            }
+
+            if !state.can_accept_connect() {
                 debug!("Rejected non-local connection from {}", address);
                 return AcceptResult::Continue;
             }

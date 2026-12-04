@@ -76,7 +76,7 @@
     transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }
 
-.server-select:hover {
+.server-select.selected, .server-select:hover {
     border-color: #2d3a58;
     background: #1f2540;
     box-shadow: 0 2px 8px rgba(0, 0, 0, .2);

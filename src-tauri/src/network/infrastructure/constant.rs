@@ -26,6 +26,8 @@ pub(crate) const SEND_DRAIN_TIMEOUT: Duration = Duration::from_secs(3);
 /// Deadline for the first binary packet (the register packet).
 pub(crate) const REGISTER_TIMEOUT: Duration = Duration::from_secs(5);
 
+pub(crate) const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(8);
+
 /// u8 session id space upper bound with margin
 pub(crate) const MAX_SESSION: u8 = 64;
 pub(crate) const MAX_CONNECTION: u16 = 256;

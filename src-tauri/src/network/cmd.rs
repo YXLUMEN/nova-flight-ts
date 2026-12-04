@@ -3,8 +3,11 @@ use crate::network::state::instance::{RelayInstance, RelaySecret};
 use crate::network::state::relay::RelayState;
 use log::debug;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::net::TcpListener;
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, OnceCell};
+
+static OPEN_FLAG: OnceCell<AtomicBool> = OnceCell::const_new_with(AtomicBool::new(false));
 
 #[tauri::command]
 pub async fn start_server(port: u16) -> Result<RelaySecret, String> {
@@ -15,6 +18,7 @@ pub async fn start_server(port: u16) -> Result<RelaySecret, String> {
         return Err(format!("Server already listen on \"{}\"", exist.port));
     }
 
+    open_on_lan(false);
     let addr = format!("0.0.0.0:{}", port);
     let listener = TcpListener::bind(&addr)
         .await
@@ -44,4 +48,19 @@ pub async fn stop_server() -> bool {
         t.stop();
     }
     running
+}
+
+#[tauri::command]
+pub fn open_on_lan(open: bool) -> bool {
+    OPEN_FLAG.get().is_some_and(|flag| {
+        flag.store(open, Ordering::SeqCst);
+        true
+    })
+}
+
+#[tauri::command]
+pub fn is_open() -> bool {
+    OPEN_FLAG
+        .get()
+        .is_some_and(|flag| flag.load(Ordering::SeqCst))
 }

@@ -13,7 +13,7 @@ import {Log} from "../../utils/Log.ts";
 export class ServerConnection extends Connection {
     public readonly sid: number;
     public readonly uuid: UUID;
-    public readonly isHost: boolean;
+    public readonly isIntegrated: boolean;
 
     private readonly health: ConnectionHealth;
     private readonly receiveQueue: RingBuffer<Payload> = new RingBuffer(32);
@@ -23,13 +23,13 @@ export class ServerConnection extends Connection {
         addr: SocketAddr,
         sessionId: number,
         uuid: UUID,
-        isHost: boolean,
+        isIntegrated: boolean,
         health: ConnectionHealth,
     ) {
         super(NetworkSide.SERVER, addr);
         this.sid = sessionId;
         this.uuid = uuid;
-        this.isHost = isHost;
+        this.isIntegrated = isIntegrated;
         this.health = health;
     }
 
@@ -111,6 +111,6 @@ export class ServerConnection extends Connection {
     }
 
     public override toString(): string {
-        return `[ServerConnection] SID(${this.sid}), UUID(${this.uuid}), IsLocal(${this.isHost}), State(${this.state})`;
+        return `[ServerConnection] SID(${this.sid}), UUID(${this.uuid}), State(${this.state})`;
     }
 }

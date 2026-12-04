@@ -73,7 +73,7 @@ export class ServerHandshakeHandler extends ServerCommonHandler {
         }
 
         if (this.server.world === null) {
-            if (this.connection.isHost) return;
+            if (this.connection.isIntegrated) return;
             this.disconnect(STILL_LOADING);
             return;
         }
@@ -130,8 +130,16 @@ export class ServerHandshakeHandler extends ServerCommonHandler {
         return true;
     }
 
+    public override broadcast() {
+        throw new Error('Handshake state cannot broadcast');
+    }
+
     public override tick() {
         this.connection.checkActivate(15_000);
+    }
+
+    protected override playerProfile(): GameProfile | null {
+        return this.authProfile;
     }
 
     public getPhase(): ConnectionState {

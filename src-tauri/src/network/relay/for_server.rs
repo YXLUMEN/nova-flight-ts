@@ -5,7 +5,7 @@ use crate::network::infrastructure::protocol::Attached;
 use crate::network::infrastructure::session::{RoleContext, Session, Tx};
 use crate::network::infrastructure::util::constant_time_eq;
 use crate::network::relay::relay_server::{NEXT_SESSION_ID, RELAY_CELL};
-use crate::network::server::{ServerContext, server_relay};
+use crate::network::relay::server::{ServerContext, server_relay};
 use crate::network::state::relay::RelayState;
 use bytes::Bytes;
 use futures_util::stream::SplitStream;

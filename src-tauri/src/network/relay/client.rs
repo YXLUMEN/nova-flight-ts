@@ -104,6 +104,6 @@ async fn relay_client_message(state: &RelayState, session: &Session, payload: By
             );
             HeartBeat::Break
         }
-        _ => HeartBeat::Fresh,
+        _ => HeartBeat::Break,
     }
 }

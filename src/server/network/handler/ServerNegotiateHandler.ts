@@ -217,8 +217,16 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         return true;
     }
 
+    public override broadcast() {
+        throw new Error('Negotiate state cannot broadcast');
+    }
+
     public override tick() {
         this.connection.checkActivate(20_000);
+    }
+
+    protected override playerProfile(): GameProfile | null {
+        return this.profile;
     }
 
     public getPhase(): ConnectionState {

@@ -37,11 +37,12 @@ export class EntityTrackerEntry {
     }
 
     public tick() {
-        if (this.trackingTick % this.tickInterval === 0 || this.entity.needSync || this.entity.getDataTracker().isDirty()) {
+        const entity = this.entity;
+        if (this.trackingTick % this.tickInterval === 0 || entity.needSync || entity.getDataTracker().isDirty()) {
             this.updates++;
 
-            const yawUint8 = encodeYaw(this.entity.getYaw());
-            const entityPos = this.entity.position();
+            const yawUint8 = encodeYaw(entity.getYaw());
+            const entityPos = entity.position();
             const lenDelta = this.posDelta.delta(entityPos).lengthSquared() >= 7.6293945E-6;
 
             let packet: Payload | null = null;
@@ -56,30 +57,30 @@ export class EntityTrackerEntry {
             const posDelta = dx < -32768 || dx > 32768 || dy < -32768 || dy > 32768;
             if (posDelta || this.updates > 400) {
                 this.updates = 0;
-                packet = EntityPositionS2CPacket.create(this.entity);
+                packet = EntityPositionS2CPacket.create(entity);
                 syncPos = true;
                 syncYaw = true;
             } else if (!relativePos || !yawDelta) {
                 if (relativePos) {
-                    packet = new MoveRelative(this.entity.getId(), dx, dy);
+                    packet = new MoveRelative(entity.getId(), dx, dy);
                     syncPos = true;
                 } else if (yawDelta) {
-                    packet = new Rotate(this.entity.getId(), yawUint8);
+                    packet = new Rotate(entity.getId(), yawUint8);
                     syncYaw = true;
                 }
             } else {
-                packet = new RotateAndMoveRelative(this.entity.getId(), dx, dy, yawUint8);
+                packet = new RotateAndMoveRelative(entity.getId(), dx, dy, yawUint8);
                 syncPos = true;
                 syncYaw = true;
             }
 
-            if (this.entity.needSync || this.trackDelta) {
-                const velocity = this.entity.velocityRef;
+            if (entity.needSync || this.trackDelta) {
+                const velocity = entity.velocityRef;
                 const delta = squareDistVec2(velocity, this.velocity);
 
                 if (delta > 1E-7 || delta > 0 && velocity.lengthSquared() === 0) {
                     this.velocity.set(velocity.x, velocity.y);
-                    this.sendSync(EntityVelocityUpdateS2CPacket.createWithVec(this.entity, this.velocity));
+                    this.sendSync(EntityVelocityUpdateS2CPacket.createWithVec(entity, this.velocity));
                 }
             }
 
@@ -96,33 +97,34 @@ export class EntityTrackerEntry {
                 this.lastYawUint8 = yawUint8;
             }
 
-            this.entity.needSync = false;
+            entity.needSync = false;
         }
 
         this.trackingTick++;
-        if (this.entity.velocityModified) {
-            this.entity.velocityModified = false;
-            this.sendSync(EntityVelocityUpdateS2CPacket.create(this.entity));
+        if (entity.velocityModified) {
+            entity.velocityModified = false;
+            this.sendSync(EntityVelocityUpdateS2CPacket.create(entity));
         }
     }
 
     private syncEntityData() {
-        this.entity.updateSyncData();
-        if (this.entity.isRemoved()) {
-            Log.warn(`Fetching packet for removed entity ${this.entity}`)
+        const entity = this.entity;
+        entity.updateSyncData();
+        if (entity.isRemoved()) {
+            Log.warn(`Fetching packet for removed entity ${entity}`)
         }
 
-        const tracker = this.entity.getDataTracker();
+        const tracker = entity.getDataTracker();
         const list = tracker.getDirtyEntries();
         if (list !== null) {
-            this.sendSync(new EntityTrackerUpdateS2CPacket(this.entity.getId(), list));
+            this.sendSync(new EntityTrackerUpdateS2CPacket(entity.getId(), list));
         }
 
-        if (this.entity instanceof LivingEntity) {
-            const pending = this.entity.getAttributes().getPendingSync();
+        if (entity instanceof LivingEntity) {
+            const pending = entity.getAttributes().getPendingSync();
             if (pending.size === 0) return;
 
-            const packet = EntityAttributesS2CPacket.create(this.entity.getId(), pending);
+            const packet = EntityAttributesS2CPacket.create(entity.getId(), pending);
             if (packet.entries.length > 0) this.sendSync(packet);
             pending.clear();
         }

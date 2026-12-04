@@ -236,5 +236,4 @@ export class ClientMultiGameManger extends PageSection {
 interface ServerSelect {
     addr: string;
     name: string;
-    id: number;
 }

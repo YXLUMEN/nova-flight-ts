@@ -4,13 +4,14 @@ import type {Return} from "../../../type/types.ts";
 import type {ServerConnection} from "../ServerConnection.ts";
 import type {PacketListener} from "../../../network/PacketListener.ts";
 import type {ConnectionState} from "../../../network/ConnectionState.ts";
+import type {GameProfile} from "../../entity/GameProfile.ts";
 import {NetworkSide} from "../../../network/NetworkSide.ts";
 import {Log} from "../../../utils/Log.ts";
 import {PongS2CPacket} from "../../../network/packet/s2c/PongS2CPacket.ts";
 import {WebSocketBus} from "../../../network/WebSocketBus.ts";
 
 export abstract class ServerCommonHandler implements PacketListener {
-    public static readonly INTERNAL_ERROR = 'server.internal';
+    public static readonly INTERNAL_ERROR = 'network.server.internal';
     public static readonly LOGOUT = 'network.disconnect.logout';
     public static readonly ILLEGAL_CHARACTER = 'network.disconnect.illegal_character';
     public static readonly INVALID_STATE = 'network.disconnect.invalid.state';
@@ -63,13 +64,12 @@ export abstract class ServerCommonHandler implements PacketListener {
         this.connection.forceDisconnect();
     }
 
-    public shouldRemove(): boolean {
-        return this.connection.shouldRemove();
+    protected isHost() {
+        const profile = this.playerProfile();
+        return profile === null ? false : this.server.isHost(profile);
     }
 
-    protected isHost() {
-        return this.connection.isHost;
-    }
+    protected abstract playerProfile(): GameProfile | null;
 
     public tick() {
     }

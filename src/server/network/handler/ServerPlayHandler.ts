@@ -79,12 +79,12 @@ export class ServerPlayHandler extends ServerCommonHandler {
         }
     }
 
-    private profile(): GameProfile {
+    protected override playerProfile(): GameProfile {
         return this.player.profile();
     }
 
     public override onDisconnected() {
-        const profile = this.profile();
+        const profile = this.playerProfile();
 
         this.broadcast(new GameMessageS2CPacket(`\x1b[32m${profile.name}\x1b[0m leave the game`));
         this.server.playerManager.removePlayer(this.player);
@@ -92,7 +92,7 @@ export class ServerPlayHandler extends ServerCommonHandler {
     }
 
     public onPlayerFinishLogin(_: PlayerFinishLoginC2SPacket) {
-        const uuid: UUID = this.profile().clientId;
+        const uuid: UUID = this.playerProfile().clientId;
         if (!this.server.playerManager.hasPlayer(uuid)) {
             return;
         }
@@ -119,7 +119,7 @@ export class ServerPlayHandler extends ServerCommonHandler {
 
     public onPlayerMove(packet: PlayerMoveC2SPacket) {
         if (this.moveTimes > 5) {
-            console.warn(`[Server] Player ${this.player.profile()} move too fast`);
+            console.warn(`[Server] Player ${this.playerProfile()} move too fast`);
         }
 
         this.playerMove = packet;
@@ -263,7 +263,7 @@ export class ServerPlayHandler extends ServerCommonHandler {
     public onChatMessage(packet: ChatMessageC2SPacket): void {
         const message = packet.msg;
         if (message.length <= 64) {
-            const name = this.profile().name;
+            const name = this.playerProfile().name;
             this.broadcast(new GameMessageS2CPacket(`[${name}] ${message}`));
         }
         this.checkForSpam();
