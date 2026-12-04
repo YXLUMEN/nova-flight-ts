@@ -44,6 +44,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             start_server,
             stop_server,
+            open_on_lan,
+            is_open,
             chose_dir,
             traverse_dir_cmd,
             start_lan_announce,

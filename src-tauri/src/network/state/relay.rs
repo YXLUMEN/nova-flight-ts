@@ -145,11 +145,11 @@ impl RelayState {
         self.active.clear();
     }
 
-    pub fn is_open(&self) -> bool {
+    pub fn can_accept_connect(&self) -> bool {
         self.opened.load(Ordering::Relaxed)
     }
 
-    pub fn set_open(&self, open: bool) {
+    pub fn set_accept(&self, open: bool) {
         self.opened.store(open, Ordering::Release);
     }
 

@@ -84,6 +84,10 @@ export class ServerConfigHandler extends ServerCommonHandler {
         }
     }
 
+    protected override playerProfile(): GameProfile | null {
+        return this.profile;
+    }
+
     public override tick() {
         if (!this.isHost()) {
             this.connection.checkActivate(10_000);

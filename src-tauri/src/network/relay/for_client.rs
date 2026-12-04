@@ -1,10 +1,10 @@
-use crate::network::client::{ClientContext, client_relay};
 use crate::network::infrastructure::errors::RegisterError;
 use crate::network::infrastructure::header::{DUPLICATE_PLAYER, INVALID_REGISTER_PACKET};
 use crate::network::infrastructure::net::{send_code, send_timeout};
 use crate::network::infrastructure::protocol::{Attached, ClientActive, ClientAttached, Detached};
 use crate::network::infrastructure::session::{PendingSession, RoleContext, Tx};
 use crate::network::infrastructure::util::{format_uuid, is_nil_uuid};
+use crate::network::relay::client::{ClientContext, client_relay};
 use crate::network::relay::relay_server::NEXT_SESSION_ID;
 use crate::network::state::client_entry::PendingClient;
 use crate::network::state::relay::RelayState;
@@ -30,6 +30,7 @@ pub(crate) async fn attach_client(
         return Err(RegisterError::InvalidPacket);
     }
 
+    // Additional information, retained for feature
     let mut uuid = [0u8; 16];
     uuid.copy_from_slice(&incoming[1..17]);
     let uuid = uuid;

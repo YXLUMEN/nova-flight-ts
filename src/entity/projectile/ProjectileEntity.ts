@@ -72,12 +72,10 @@ export abstract class ProjectileEntity extends Entity implements Ownable {
     }
 
     protected onEntityHit(_hitResult: EntityHitResult): void {
-        if (this.isClient()) return;
         this.discard();
     }
 
     protected onBlockHit(_hitResult: BlockHitResult): void {
-        if (this.isClient()) return;
         this.discard();
     }
 

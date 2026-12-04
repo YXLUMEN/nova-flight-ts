@@ -5,7 +5,8 @@ import type {ClientBus} from "./network/bus/ClientBus.ts";
 import type {LocalPlayerEntity} from "./entity/LocalPlayerEntity.ts";
 import type {ServerWorker} from "../worker/ServerWorker.ts";
 import type {ClientRecordManager} from "./data/ClientRecordManager.ts";
-import {stopServer} from "./ipc/integrated_server.ts";
+import type {ClientChannel} from "./network/channel/ClientChannel.ts";
+import {openOnLan, stopServer} from "./ipc/integrated_server.ts";
 import {stopLanAnnounce} from "./ipc/lan_discovery.ts";
 import {empty, sleep, timeout} from "../utils/util.ts";
 import {DEFAULT_CONFIG, isDev, RuntimeConfig} from "../configs/RuntimeConfig.ts";
@@ -42,7 +43,6 @@ import {StartScreen} from "./page/compound/StartScreen.ts";
 import {FakeBus} from "./network/bus/FakeBus.ts";
 import {Log} from "../utils/Log.ts";
 import {SocketAddr} from "../network/SocketAddr.ts";
-import type {ClientChannel} from "./network/channel/ClientChannel.ts";
 
 export class NovaFlightClient {
     private static readonly SERVER_SHUTDOWN_TIMEOUT = 8000;
@@ -321,6 +321,7 @@ export class NovaFlightClient {
         }
 
         await sleep(200);
+        await openOnLan(true);
 
         this.world = world;
         this.worldRender.setWorld(world);

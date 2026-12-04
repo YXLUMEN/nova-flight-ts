@@ -56,9 +56,9 @@ export class ServerNetworkManager implements SessionDispatcher {
             try {
                 conn.tick();
             } catch (err) {
-                if (conn.isHost) throw err;
+                if (conn.isIntegrated) throw err;
                 Log.warn(`Failed to handle packet for ${conn.sid}:\n  ${err}`);
-                conn.disconnect('Server error');
+                conn.disconnect('network.server.internal');
             }
         }
         this.health.settle(stalled, gap);
@@ -91,9 +91,8 @@ export class ServerNetworkManager implements SessionDispatcher {
                 return;
             }
 
-            const isHost = addr.isLoopBack() && this.server.isHostUUID(payload.clientId);
             const channel = this.isIntegrated ? new IntegratedChannel(this.bus, sid) : new SessionChannel(this.bus, sid);
-            const connection = new ServerConnection(addr, sid, payload.clientId, isHost, this.health.create());
+            const connection = new ServerConnection(addr, sid, payload.clientId, this.isIntegrated, this.health.create());
             connection.channelActive(channel);
 
             const handshake = new ServerHandshakeHandler(this.server, connection);

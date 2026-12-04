@@ -1,6 +1,6 @@
 import type {CommandDispatcher} from "../../brigadier/CommandDispatcher.ts";
 import type {ClientCommandSource} from "../../client/command/ClientCommandSource.ts";
-import {stopServer} from "../../client/ipc/integrated_server.ts";
+import {isOpen, openOnLan, stopServer} from "../../client/ipc/integrated_server.ts";
 import {argument, literal} from "../../brigadier/builder/CommandNodeBuilder.ts";
 import {validateIpv4} from "../../utils/address_util.ts";
 import {uuidFromString} from "../../utils/uuid_util.ts";
@@ -58,11 +58,27 @@ export class ClientSettingsCommand {
                                     argument<T, boolean>('open', BoolArgumentType.bool())
                                         .executes(ctx => {
                                             const bl = CommandUtil.assert(ctx, 'open', Boolean);
+                                            if (bl && !RuntimeConfig.generalMode) {
+                                                ctx.source.addMessage('Must use general server for opening');
+                                                return;
+                                            }
+                                            openOnLan(bl).then(() => {
+                                                ctx.source.addMessage(bl ? '\x1b[31mCannot open on LAN' : '\x1b[31mCannot close port');
+                                            });
+                                        })
+                                )
+                        )
+                        .then(
+                            literal<T>('general_server')
+                                .then(
+                                    argument<T, boolean>('bool', BoolArgumentType.bool())
+                                        .executes(ctx => {
+                                            const bl = CommandUtil.assert(ctx, 'bool', Boolean);
                                             if (RuntimeConfig.generalMode !== bl) {
                                                 NovaFlightClient.instance().requireStop();
                                             }
                                             RuntimeConfig.generalMode = bl;
-                                            ctx.source.addMessage(bl ? 'World will be open on LAN' : 'Close port');
+                                            ctx.source.addMessage(bl ? 'Will use general server' : 'Use integrated server');
                                         })
                                 )
                         )
@@ -124,10 +140,19 @@ export class ClientSettingsCommand {
                         )
                         .then(
                             literal<T>('open')
-                                .executes(ctx => {
-                                    let message = RuntimeConfig.generalMode ?
+                                .executes(async ctx => {
+                                    const message = await isOpen() ?
                                         `World is open on \x1b[32m"${RuntimeConfig.port}"` :
-                                        `No open on web`;
+                                        `No open on lan`;
+                                    ctx.source.addMessage(message);
+                                })
+                        )
+                        .then(
+                            literal<T>('general_server')
+                                .executes(ctx => {
+                                    const message = RuntimeConfig.generalMode ?
+                                        `Using general server` :
+                                        `Using integrated server`;
                                     ctx.source.addMessage(message);
                                 })
                         )

@@ -90,7 +90,7 @@ impl RelayAction for AcceptConn {
     }
 
     async fn execute(self, ctx: &ActionCtx<'_>) -> Result<(), ActionError> {
-        ctx.state.set_open(self.open);
+        ctx.state.set_accept(self.open);
         Ok(())
     }
 }
