@@ -94,7 +94,7 @@ export class MusicCommand {
                         })
                 )
                 .then(
-                    literal<T>('resum').executes(ctx => {
+                    literal<T>('resume').executes(ctx => {
                         AudioManager.resume();
                         ctx.source.addMessage(`Music resume`);
                     })

@@ -427,7 +427,11 @@ export class ClientCommandManager extends CommandManager implements EventListene
                     this.commandPanel.addPlainMessage(this.unconsumed(parseResults));
                     return;
                 }
-                cmd(context);
+
+                const result = cmd(context) as unknown;
+                if (result instanceof Promise) {
+                    result.catch(err => this.commandPanel.addPlainMessage(`\x1b[31m${err?.message ?? err}`));
+                }
                 return;
             }
 

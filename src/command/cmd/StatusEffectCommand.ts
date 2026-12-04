@@ -50,6 +50,7 @@ export class StatusEffectCommand {
                                 )
                         )
                 )
+                .requires(source => source.hasPermissionLevel(6))
         );
     }
 
