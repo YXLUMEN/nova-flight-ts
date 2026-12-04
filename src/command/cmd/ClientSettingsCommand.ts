@@ -62,7 +62,8 @@ export class ClientSettingsCommand {
                                                 ctx.source.addMessage('Must use general server for opening');
                                                 return;
                                             }
-                                            openOnLan(bl).then(() => {
+                                            openOnLan(bl).then(success => {
+                                                if (success) return;
                                                 ctx.source.addMessage(bl ? '\x1b[31mCannot open on LAN' : '\x1b[31mCannot close port');
                                             });
                                         })

@@ -31,7 +31,12 @@ export abstract class CommandManager {
             if (parseResults.reader.canRead()) {
                 throw Error(this.unconsumed(parseResults));
             }
-            cmd(context);
+
+            const result = cmd(context) as unknown;
+            if (result instanceof Promise) {
+                const output = parseResults.context.source.outPut;
+                result.catch(err => output.sendMessage(`\x1b[31m${err?.message ?? err}`));
+            }
         } catch (err) {
             console.error(`Failed to execute command for command "${command}": ${err}`);
 
