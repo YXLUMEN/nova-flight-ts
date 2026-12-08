@@ -2,9 +2,7 @@ import {Entity} from "./Entity.ts";
 import type {EntityType} from "./EntityType.ts";
 import {World} from "../world/World.ts";
 import type {Ownable} from "./Ownable.ts";
-import type {ServerWorld} from "../server/ServerWorld.ts";
 import {randInt} from "../utils/math/math.ts";
-import type {UUID} from "../type/types.ts";
 import {EntitySpawnS2CPacket} from "../network/packet/s2c/EntitySpawnS2CPacket.ts";
 import {ParticleEffects} from "../effect/particle/ParticleEffects.ts";
 import {isClient} from "../configs/RuntimeConfig.ts";
@@ -14,11 +12,10 @@ export class DecoyEntity extends Entity implements Ownable {
 
     private readonly life = randInt(120, 160);
     private owner: Entity | null = null;
-    private ownerUuid: UUID | null = null;
 
     public constructor(type: EntityType<DecoyEntity>, world: World, owner: Entity | null = null) {
         super(type, world);
-        this.setOwner(owner);
+        this.owner = owner;
         DecoyEntity.Entities.add(this);
     }
 
@@ -53,22 +50,7 @@ export class DecoyEntity extends Entity implements Ownable {
     }
 
     public getOwner(): Entity | null {
-        if (this.owner && !this.owner.isRemoved()) {
-            return this.owner;
-        }
-        const world = this.getWorld();
-        if (this.ownerUuid && !world.isClient) {
-            this.owner = (world as ServerWorld).getEntity(this.ownerUuid);
-            return this.owner;
-        }
-        return null;
-    }
-
-    public setOwner(entity: Entity | null): void {
-        if (entity) {
-            this.ownerUuid = entity.getUUID();
-            this.owner = entity;
-        }
+        return this.owner;
     }
 
     protected override getMapOffsetX(): number {
@@ -94,8 +76,7 @@ export class DecoyEntity extends Entity implements Ownable {
     public override onSpawnPacket(packet: EntitySpawnS2CPacket) {
         super.onSpawnPacket(packet);
         this.setVelocity(packet.velocityX, packet.velocityY);
-        const owner = this.getWorld().getEntityById(packet.entityData);
-        if (owner) this.setOwner(owner);
+        this.owner = this.getWorld().getEntityById(packet.entityData);
     }
 
     public override onDataTrackerUpdate(): void {

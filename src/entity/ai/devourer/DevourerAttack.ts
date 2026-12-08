@@ -134,7 +134,7 @@ export class DevourerAttack {
         const endX = tx - offset;
         const endY = World.MAP_HEIGHT + 80;
 
-        spawnFancyLaser(world, startX, startY, endX, endY, '#ff1100', 5, 0.8);
+        spawnFancyLaser(world, startX, startY, endX, endY, '#ff1100', 5, 16);
         world.schedule(0.85, () => {
             const damageSource = world.getDamageSources()
                 .laser(this.entity)
@@ -153,7 +153,7 @@ export class DevourerAttack {
                 }
             }
 
-            spawnLaser(world, startX, startY, endX, endY, '#39008a', 24, 0.3);
+            spawnLaser(world, startX, startY, endX, endY, '#39008a', 24, 6);
             world.sendPacket(new ScreenShakeS2CPacket(0.4, 1));
             world.playSound(null, SoundEvents.ARC_BURST, 1, 0.8);
         });
@@ -179,7 +179,7 @@ export class DevourerAttack {
         }
 
         for (const [sx, sy, ex, ey] of lines) {
-            spawnFancyLaser(world, sx, sy, ex, ey, '#ff1100', 2, 0.8);
+            spawnFancyLaser(world, sx, sy, ex, ey, '#ff1100', 2, 16);
         }
 
         world.schedule(0.85, () => {
@@ -199,7 +199,7 @@ export class DevourerAttack {
             }
 
             for (const [sx, sy, ex, ey] of lines) {
-                spawnLaser(world, sx, sy, ex, ey, '#372aff', 5, 0.3);
+                spawnLaser(world, sx, sy, ex, ey, '#372aff', 5, 6);
             }
 
             world.sendPacket(new ScreenShakeS2CPacket(0.4, 1));

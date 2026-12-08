@@ -16,7 +16,7 @@ export class LaserBeamEffect implements VisualEffect {
     protected static write(writer: BinaryWriter, value: LaserBeamEffect) {
         PacketCodecs.COLOR_HEX.encode(writer, value.color);
         writer.writeVarUint(value.baseWidth);
-        writer.writeFloat(value.life);
+        writer.writeVarUint(value.life);
         PacketCodecs.VECTOR2D.encode(writer, value.start);
         PacketCodecs.VECTOR2D.encode(writer, value.end);
     }
@@ -25,7 +25,7 @@ export class LaserBeamEffect implements VisualEffect {
         const laser = new LaserBeamEffect(
             PacketCodecs.COLOR_HEX.decode(reader),
             reader.readVarUint(),
-            reader.readFloat(),
+            reader.readVarUint(),
         );
         laser.reset(PacketCodecs.VECTOR2D.decode(reader), PacketCodecs.VECTOR2D.decode(reader));
         return laser;
@@ -43,18 +43,18 @@ export class LaserBeamEffect implements VisualEffect {
     protected age = 0;
     protected pulseTime = 0;
 
-    public constructor(color: string, baseWidth: number = 1, life = 0.15) {
+    public constructor(color: string, baseWidth: number = 1, life: number = 3) {
         this.baseWidth = baseWidth;
         this.color = color;
-        this.life = life;
+        this.life = life || 1;
     }
 
     public getType(): VisualEffectType<LaserBeamEffect> {
         return VisualEffectTypes.LASER_BEAM;
     }
 
-    public tick(dt: number) {
-        this.age += dt;
+    public tick() {
+        this.age++;
         this.pulseTime++;
     }
 

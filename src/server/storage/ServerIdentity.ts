@@ -3,13 +3,9 @@ import type {IndexedDBHelper} from "../../database/IndexedDBHelper.ts";
 import {SIGN_ALGORITHM} from "../../network/crypto/CryptoSuite.ts";
 
 const STORE = 'identity';
-const RECORD_NAME = 'server_identity';
+const RECORD_KEY = 'server_identity';
 const ALGORITHM = {name: SIGN_ALGORITHM} as const;
 
-/**
- * Node 服务端, 需要把这里改成存 PKCS#8 字节
- * (Node 的 IndexedDB 实现通常不支持克隆 CryptoKey).
- */
 export class ServerIdentity {
     private record: IdentityRecord = null!;
 
@@ -29,7 +25,7 @@ export class ServerIdentity {
     public async load(db: IndexedDBHelper): Promise<void> {
         if (this.record) return;
 
-        const found = (await db.get<IdentityRecord>(STORE, RECORD_NAME)).unwrap();
+        const found = (await db.get<IdentityRecord>(STORE, RECORD_KEY)).unwrap();
         if (!found) {
             await this.rotate(db, crypto.randomUUID());
             return;
@@ -46,6 +42,7 @@ export class ServerIdentity {
     }
 
     private async rotate(db: IndexedDBHelper, serverId: UUID) {
+        // Node 的 IndexedDB 实现通常不支持克隆 CryptoKey
         const rotated = await this.createIdentity(serverId);
         (await db.update(STORE, rotated)).unwrap();
         this.record = rotated;
@@ -57,7 +54,7 @@ export class ServerIdentity {
         const privateKey = pair.privateKey;
 
         return {
-            name: RECORD_NAME,
+            name: RECORD_KEY,
             serverId,
             algorithm: SIGN_ALGORITHM,
             privateKey,

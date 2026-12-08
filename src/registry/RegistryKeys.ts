@@ -1,5 +1,3 @@
-import {Identifier} from "./Identifier.ts";
-import {RegistryKey} from "./RegistryKey.ts";
 import type {Registry} from "./Registry.ts";
 import type {DamageType} from "../entity/damage/DamageType.ts";
 import type {EntityType} from "../entity/EntityType.ts";
@@ -10,9 +8,11 @@ import type {Item} from "../item/Item.ts";
 import type {DataComponentType} from "../component/DataComponentType.ts";
 import type {VisualEffectType} from "../effect/VisualEffectType.ts";
 import type {Tech} from "../world/tech/Tech.ts";
-import type {WorldEventType} from "../world/events/WorldEventType.ts";
 import type {Block} from "../block/Block.ts";
 import type {ParticleEffectType} from "../effect/particle/ParticleEffectType.ts";
+import type {MutationType} from "../world/element/MutationType.ts";
+import {Identifier} from "./Identifier.ts";
+import {RegistryKey} from "./RegistryKey.ts";
 
 export class RegistryKeys {
     public static readonly DAMAGE_TYPE: RegistryKey<Registry<DamageType>> = this.of("damage_type");
@@ -25,9 +25,9 @@ export class RegistryKeys {
     public static readonly DATA_COMPONENT_TYPE: RegistryKey<Registry<DataComponentType<any>>> = this.of("data_component_type");
     public static readonly VISUAL_EFFECT_TYPE: RegistryKey<Registry<VisualEffectType<any>>> = this.of("visual_effect");
     public static readonly TECH: RegistryKey<Registry<Tech>> = this.of("tech");
-    public static readonly WORLD_EVENT: RegistryKey<Registry<WorldEventType<any>>> = this.of("world_event");
     public static readonly BLOCK: RegistryKey<Registry<Block>> = this.of("block");
     public static readonly PARTICLES: RegistryKey<Registry<ParticleEffectType>> = this.of("particle");
+    public static readonly MUTATION: RegistryKey<Registry<MutationType<any>>> = this.of('mutation');
 
     private static of<T>(id: string): RegistryKey<T> {
         return RegistryKey.ofRegistry(Identifier.ofVanilla(id));

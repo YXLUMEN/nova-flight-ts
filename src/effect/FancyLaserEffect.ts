@@ -13,7 +13,7 @@ export class FancyLaserEffect extends LaserBeamEffect {
         const laser = new FancyLaserEffect(
             PacketCodecs.COLOR_HEX.decode(reader),
             reader.readVarUint(),
-            reader.readFloat(),
+            reader.readVarUint(),
         );
         laser.reset(PacketCodecs.VECTOR2D.decode(reader), PacketCodecs.VECTOR2D.decode(reader));
         return laser;
@@ -30,7 +30,7 @@ export class FancyLaserEffect extends LaserBeamEffect {
         ctx.globalAlpha = 0.25 + a * 0.75;
         ctx.strokeStyle = this.color;
         ctx.shadowColor = this.color;
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 8;
         ctx.lineWidth = this.baseWidth + 4 * (0.5 + a * 0.5);
         ctx.beginPath();
         ctx.moveTo(this.start.x, this.start.y);

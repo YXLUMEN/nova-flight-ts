@@ -13,12 +13,14 @@ import {ArcEffect} from "./ArcEffect.ts";
 import {PacketCodecs} from "../network/codec/PacketCodecs.ts";
 import {FancyLaserEffect} from "./FancyLaserEffect.ts";
 import {TeleportEffect} from "./TeleportEffect.ts";
+import {FancyEmpBurst} from "./FancyEmpBurst.ts";
 
 export class VisualEffectTypes {
     public static readonly NONE: VisualEffectType<any> = VisualEffectType.create(PacketCodecs.NEVER);
 
     public static EDGE_GLOW: VisualEffectType<EdgeGlowEffect>;
     public static EMP_BURST: VisualEffectType<EMPBurst>;
+    public static FANCY_EMP_BURST: VisualEffectType<FancyEmpBurst>;
     public static LASER_BEAM: VisualEffectType<LaserBeamEffect>;
     public static RADIAL_RING: VisualEffectType<RadialRing>;
     public static SCREEN_FLASH: VisualEffectType<ScreenFlash>;
@@ -30,6 +32,7 @@ export class VisualEffectTypes {
     public static init() {
         this.EDGE_GLOW = this.registry('edge_glow', VisualEffectType.create(EdgeGlowEffect.PACKET_CODEC));
         this.EMP_BURST = this.registry('emp_burst', VisualEffectType.create(EMPBurst.PACKET_CODEC));
+        this.FANCY_EMP_BURST = this.registry('fancy_emp_burst', VisualEffectType.create(FancyEmpBurst.PACKET_CODEC));
         this.LASER_BEAM = this.registry('laser_beam', VisualEffectType.create(LaserBeamEffect.PACKET_CODEC));
         this.RADIAL_RING = this.registry('radial_ring', VisualEffectType.create(RadialRing.PACKET_CODEC));
         this.SCREEN_FLASH = this.registry('screen_flight', VisualEffectType.create(ScreenFlash.PACKET_CODEC));

@@ -16,9 +16,9 @@ export class Registries {
     public static readonly DATA_COMPONENT_TYPE = this.simpleCreate(RegistryKeys.DATA_COMPONENT_TYPE);
     public static readonly VISUAL_EFFECT_TYPE = this.simpleCreate(RegistryKeys.VISUAL_EFFECT_TYPE);
     public static readonly TECH = this.simpleCreate(RegistryKeys.TECH);
-    public static readonly WORLD_EVENT = this.simpleCreate(RegistryKeys.WORLD_EVENT);
     public static readonly BLOCK = this.simpleCreate(RegistryKeys.BLOCK);
     public static readonly PARTICLES = this.simpleCreate(RegistryKeys.PARTICLES);
+    public static readonly MUTATION = this.simpleCreate(RegistryKeys.MUTATION);
 
     private static simpleCreate<T>(key: RegistryKey<Registry<T>>): Registry<T> {
         return this.create(key, new Registry(key));

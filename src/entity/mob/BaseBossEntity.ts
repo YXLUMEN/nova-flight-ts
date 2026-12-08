@@ -193,7 +193,7 @@ export class BaseBossEntity extends BossEntity {
             x, y,
             '#ff2828',
             5,
-            0.75
+            15
         );
 
         world.schedule(0.8, () => {
@@ -214,7 +214,7 @@ export class BaseBossEntity extends BossEntity {
                 }
             }
 
-            spawnLaser(world, start.x, start.y, x, y, '#d91b1b', 12, 0.5);
+            spawnLaser(world, start.x, start.y, x, y, '#d91b1b', 12, 10);
             world.sendPacket(new ScreenShakeS2CPacket(0.4, 1));
             world.playSound(null, SoundEvents.LASER_FIRE_BEAM, 1, 0.8);
         })

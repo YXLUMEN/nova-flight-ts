@@ -46,6 +46,11 @@ export abstract class Result<T, E> {
 
     public abstract inspectErr(consume: Consumer<E>): this;
 
+    public any(consume: Consumer<boolean>): this {
+        consume(this.isOk());
+        return this;
+    }
+
     public abstract ok(): Optional<T>;
 }
 

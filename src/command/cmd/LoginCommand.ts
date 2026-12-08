@@ -4,10 +4,12 @@ import type {EntitySelector} from "../EntitySelector.ts";
 import type {ServerPlayerEntity} from "../../server/entity/ServerPlayerEntity.ts";
 import type {UUID} from "../../type/types.ts";
 import type {CommandOutput} from "../../server/command/CommandOutput.ts";
+import type {CommandContext} from "../../brigadier/context/CommandContext.ts";
 import {argument, literal} from "../../brigadier/builder/CommandNodeBuilder.ts";
 import {isValidUUID} from "../../utils/uuid_util.ts";
 import {fingerprintHex, formatFingerprint} from "../../network/crypto/IdentityAuth.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
+import {workerIPC} from "../../worker/itc/WorkerRequest.ts";
 import {NormalStringArgumentType} from "../argument/NormalStringArgumentType.ts";
 import {CommandUtil} from "../CommandUtil.ts";
 import {PlayerLogin} from "../../server/storage/PlayerLogin.ts";
@@ -16,8 +18,8 @@ import {EntitySelectorArgumentType} from "../argument/EntitySelectorArgumentType
 import {BoolArgumentType} from "../argument/BoolArgumentType.ts";
 import {RelayActionBuilder} from "../../server/network/RelayActionBuilder.ts";
 import {Log} from "../../utils/Log.ts";
-import {WorkerFs} from "../../worker/WorkerFs.ts";
 import {ServerEncryptNetBus} from "../../server/network/bus/ServerEncryptNetBus.ts";
+import {BaseDirectory} from "@tauri-apps/api/path";
 
 export class LoginCommand {
     public static registry<T extends ServerCommandSource>(dispatcher: CommandDispatcher<T>) {
@@ -82,12 +84,17 @@ export class LoginCommand {
                                 .unwrap()
                                 .map(r => String(r.uuid));
                             if (records.length <= 16) {
-                                ctx.source.outPut.sendMessage(records.join(' '));
+                                ctx.source.outPut.sendMessage(records.join('\n'));
                                 return;
                             }
 
-                            const buffer = new TextEncoder().encode(records.join('\r\n'));
-                            WorkerFs.writeFile('players.txt', buffer.buffer);
+                            const buffer = new TextEncoder().encode(records.join('\r\n')).buffer;
+                            await workerIPC.require('write_file', {
+                                path: 'players.txt',
+                                data: buffer,
+                                baseDir: BaseDirectory.AppLocalData,
+                                options: {create: true},
+                            }, {transfer: [buffer], silent: true});
                             ctx.source.outPut.sendMessage(`\x1b[32mResult over then 16, dump them to "players.txt"`);
                         })
                 )
@@ -95,15 +102,13 @@ export class LoginCommand {
                     literal<T>('fingerprint')
                         .executes(async ctx => {
                             if (isClient) return;
-                            const bus = ctx.source.server.networkBus;
-                            if (bus instanceof ServerEncryptNetBus) {
-                                const identity = bus.identity.publicKey();
-                                const hex = await fingerprintHex(identity);
-                                const format = formatFingerprint(hex);
-                                ctx.source.outPut.sendMessage(`Fingerprint of this server is "${format}"`);
-                            } else {
-                                ctx.source.outPut.sendMessage('\x1b[33mChannel not encrypted');
-                            }
+                            const bus = LoginCommand.getBus(ctx);
+                            if (!bus) return;
+
+                            const identity = bus.identity.publicKey();
+                            const hex = await fingerprintHex(identity);
+                            const format = formatFingerprint(hex);
+                            ctx.source.outPut.sendMessage(`Fingerprint of this server is "${format}"`);
                         })
                 )
                 .requires(source => {
@@ -119,5 +124,14 @@ export class LoginCommand {
             return;
         }
         output.sendMessage(`UnRegistry "${uuid}"`);
+    }
+
+    private static getBus<T extends ServerCommandSource>(ctx: CommandContext<T>) {
+        const bus = ctx.source.server.networkBus;
+        if (bus instanceof ServerEncryptNetBus) {
+            return bus;
+        }
+        ctx.source.outPut.sendMessage('\x1b[33mChannel not encrypted');
+        return null;
     }
 }

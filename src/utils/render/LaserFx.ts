@@ -16,8 +16,8 @@ export function spawnLaser(
     endX: number,
     endY: number,
     color = '#fff',
-    width ?: number,
-    life ?: number
+    width?: number,
+    life?: number
 ) {
     const effect = new LaserBeamEffect(color, width, life);
     effect.set(startX, startY, endX, endY);
@@ -28,7 +28,7 @@ export function spawnLaser(
     (world as ServerWorld).spawnVisual(null, effect);
 }
 
-export function spawnFancyLaserByVec(world: World, start: Vec2, end: Vec2, color = '#fff', width ?: number, life?: number) {
+export function spawnFancyLaserByVec(world: World, start: Vec2, end: Vec2, color = '#fff', width?: number, life?: number) {
     spawnFancyLaser(world, start.x, start.y, end.x, end.y, color, width, life);
 }
 

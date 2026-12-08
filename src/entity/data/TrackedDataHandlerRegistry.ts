@@ -18,17 +18,19 @@ export class TrackedDataHandlerRegistry {
     );
 
     private static create<T>(codec: PacketCodec<T>): TrackedDataHandler<T> {
-        const handler: TrackedDataHandler<T> = {
-            codec(): PacketCodec<T> {
+        const handler: TrackedDataHandler<T> = new class implements TrackedDataHandler<T> {
+            public codec(): PacketCodec<T> {
                 return codec;
-            },
-            createData(id: number): TrackedData<T> {
+            }
+
+            public createData(id: number): TrackedData<T> {
                 return new TrackedData(id, this);
-            },
-            copy(data: T): T {
+            }
+
+            public copy(data: T): T {
                 return data;
             }
-        };
+        }
 
         const index = this.DATA_ID_HANDLERS.length;
         this.DATA_ID_HANDLERS[index] = handler;

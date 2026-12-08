@@ -6,8 +6,6 @@ import type {EntityHitResult} from "../../world/collision/EntityHitResult.ts";
 import type {BlockHitResult} from "../../world/collision/BlockHitResult.ts";
 import type {DamageSource} from "../damage/DamageSource.ts";
 import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
-import type {ServerWorld} from "../../server/ServerWorld.ts";
-import type {UUID} from "../../type/types.ts";
 import type {DataTrackerBuilder, DataTrackerSerializedEntry} from "../data/DataTracker.ts";
 import {Entity} from "../Entity.ts";
 import {World} from "../../world/World.ts";
@@ -15,11 +13,11 @@ import {EntitySpawnS2CPacket} from "../../network/packet/s2c/EntitySpawnS2CPacke
 import {ProjectRaycastUtil} from "../../world/collision/ProjectRaycastUtil.ts";
 import {ExtraCodec} from "../../serialization/ExtraCodec.ts";
 import {Codecs} from "../../serialization/Codecs.ts";
+import OwnCompound from "../compound/OwnCompound.ts";
 
 export abstract class ProjectileEntity extends Entity implements Ownable {
+    private readonly own: OwnCompound;
     private damage: number = 0;
-    private ownerUuid: UUID | null = null;
-    private owner: Entity | null = null;
 
     protected constructor(
         type: EntityType<ProjectileEntity>,
@@ -30,7 +28,7 @@ export abstract class ProjectileEntity extends Entity implements Ownable {
         super(type, world);
 
         this.damage = damage;
-        this.setOwner(owner);
+        this.own = new OwnCompound(owner);
     }
 
     public override tick() {
@@ -87,23 +85,12 @@ export abstract class ProjectileEntity extends Entity implements Ownable {
         return this.damage;
     }
 
-    public setOwner(entity: Entity | null): void {
-        if (entity) {
-            this.ownerUuid = entity.getUUID();
-            this.owner = entity;
-        }
+    public getOwner(): Entity | null {
+        return this.own.getOwner(this.getWorld());
     }
 
-    public getOwner(): Entity | null {
-        if (this.owner && !this.owner.isRemoved()) {
-            return this.owner;
-        }
-        const world = this.getWorld() as ServerWorld;
-        if (this.ownerUuid && !world.isClient) {
-            this.owner = world.getEntity(this.ownerUuid);
-            return this.owner;
-        }
-        return null;
+    public setOwner(entity: Entity | null) {
+        this.own.setOwner(entity);
     }
 
     public override setVelocity(x: number, y: number) {
@@ -127,7 +114,7 @@ export abstract class ProjectileEntity extends Entity implements Ownable {
         super.onSpawnPacket(packet);
         this.setVelocity(packet.velocityX, packet.velocityY);
         const owner = this.getWorld().getEntityById(packet.entityData);
-        if (owner) this.setOwner(owner);
+        this.setOwner(owner);
     }
 
     public override createSpawnPacket(): EntitySpawnS2CPacket {
@@ -137,10 +124,8 @@ export abstract class ProjectileEntity extends Entity implements Ownable {
 
     public override writeNBT(nbt: NbtCompound): NbtCompound {
         super.writeNBT(nbt);
-        if (this.ownerUuid) {
-            nbt.store('owner', ExtraCodec.UUID, this.ownerUuid);
-        }
 
+        this.own.writeNBT(nbt);
         nbt.setFloat('damage', this.damage);
         nbt.store('colors', ExtraCodec.ENTITY_COLOR, this.color);
         return nbt;
@@ -149,7 +134,7 @@ export abstract class ProjectileEntity extends Entity implements Ownable {
     public override readNBT(nbt: NbtCompound) {
         super.readNBT(nbt);
 
-        this.ownerUuid = nbt.read('owner', ExtraCodec.UUID).getOrNull();
+        this.own.readNBT(nbt);
         nbt.read('damage', Codecs.NUMBER).ifPresent(v => this.damage = v);
         nbt.read('colors', ExtraCodec.ENTITY_COLOR).ifPresent(v => this.color = v);
     }
@@ -158,10 +143,6 @@ export abstract class ProjectileEntity extends Entity implements Ownable {
     }
 
     public onTrackedDataSet(_data: TrackedData<any>): void {
-    }
-
-    protected isOwner(entity: Entity) {
-        return entity.getUUID() === this.ownerUuid;
     }
 
     protected defineSyncedData(_builder: DataTrackerBuilder): void {

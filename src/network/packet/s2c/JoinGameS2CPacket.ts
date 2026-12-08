@@ -12,7 +12,7 @@ export class JoinGameS2CPacket implements Payload {
         val => val.playerEntityId,
         PacketCodecs.STRING,
         val => val.worldName,
-        JoinGameS2CPacket.new
+        JoinGameS2CPacket.new,
     );
 
     public readonly playerEntityId: number;

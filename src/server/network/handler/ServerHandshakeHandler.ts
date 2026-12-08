@@ -4,6 +4,7 @@ import type {ClientProfileC2SPacket} from "../../../network/packet/handshake/Cli
 import type {ClientStartNegotiateC2SPacket} from "../../../network/packet/handshake/ClientStartNegotiateC2SPacket.ts";
 import type {UUID} from "../../../type/types.ts";
 import {isValidUUID} from "../../../utils/uuid_util.ts";
+import {isValidPlayerName} from "../../../utils/Strings.ts";
 import {ClientHandshakeC2SPacket} from "../../../network/packet/handshake/ClientHandshakeC2SPacket.ts";
 import {ServerCommonHandler} from "./ServerCommonHandler.ts";
 import {GameProfile} from "../../entity/GameProfile.ts";
@@ -19,6 +20,7 @@ const UNMATCH_PROTOCOL: string = 'network.disconnect.unmach.protocal';
 const UNMATCH_GAME_VERSION: string = 'network.disconnect.unmach.game';
 const INVALID_UUID: string = 'network.disconnect.invalid.uuid';
 const INVALID_SESSION_ID: string = 'network.disconnect.invalid.session_id';
+const INVALID_PLAYER_NAME: string = 'network.disconnect.invalid.name';
 const PLAYER_FULL: string = 'network.disconnect.player_full';
 const MAX_HANDSHAKE_RETRY = 5;
 
@@ -94,6 +96,11 @@ export class ServerHandshakeHandler extends ServerCommonHandler {
 
         if (this.attemptUUID !== packet.clientId || !isValidUUID(this.attemptUUID)) {
             this.disconnect(INVALID_UUID);
+            return;
+        }
+
+        if (!isValidPlayerName(packet.playerName)) {
+            this.disconnect(INVALID_PLAYER_NAME);
             return;
         }
 

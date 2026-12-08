@@ -35,7 +35,7 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
     private privateKey: CryptoKey | null = null;
 
     private auth: IdentityAuth | null = null;
-    private authGate: Promise<boolean> = Promise.resolve(false);
+    private authGate: Promise<boolean> | null = null;
     private activePrompt: FingerprintPrompt | null = null;
 
     public constructor(client: NovaFlightClient, connection: ClientConnection) {
@@ -82,7 +82,7 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
     public onServerSign(packet: ServerSignS2CPacket): void {
         // when requireLogin is false, server will pass group key.
         // onGroup must wait this promise, otherwise, it'll respond without confirming.
-        if (this.activePrompt) return;
+        if (this.authGate) return;
         this.authGate = this.authenticate(packet).catch(err => {
             Log.error(err);
             this.reject('network.client.internal');
