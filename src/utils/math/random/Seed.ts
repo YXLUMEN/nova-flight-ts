@@ -1,10 +1,14 @@
-export class Seed {
-    // 2^32, 用于把 number 拆成高低 32 bit
-    private static readonly TWO32 = 0x100000000;
-    private static readonly MASK16 = 0xFFFF;
-    // splitmix32 增量
-    private static readonly GOLDEN32 = 0x9E3779B9;
+// 2^32 / 2^64，用于把 number 拆成 3 个 32-bit 字
+const TWO32 = 0x100000000;
+const TWO64 = 0x10000000000000000;
 
+// bigint 入参只保留低 96 bit
+const MASK96 = (1n << 96n) - 1n;
+
+// splitmix32 增量
+const GOLDEN32 = 0x9E3779B9;
+
+export class Seed {
     private readonly w0: number;
     private readonly w1: number;
     private readonly w2: number;
@@ -20,30 +24,27 @@ export class Seed {
                 throw new Error(`Numeric seed must be non-negative: ${seed}`);
             }
             this.w0 = seed >>> 0;
-            this.w1 = Math.floor(seed / Seed.TWO32) >>> 0;
-            this.w2 = Math.floor(seed / (Seed.TWO32 * Seed.TWO32)) & Seed.MASK16;
+            this.w1 = Math.floor(seed / TWO32) >>> 0;
+            this.w2 = Math.floor(seed / TWO64) >>> 0;
         } else if (typeof seed === 'bigint') {
             if (seed < 0n) {
                 throw new Error(`Numeric seed must be non-negative: ${seed}`);
             }
-            // 只保留低 80 bit
-            const masked = seed & ((1n << 80n) - 1n);
+
+            const masked = seed & MASK96;
             this.w0 = Number(masked & 0xFFFFFFFFn);
             this.w1 = Number((masked >> 32n) & 0xFFFFFFFFn);
-            this.w2 = Number((masked >> 64n) & 0xFFFFn);
+            this.w2 = Number(masked >> 64n);
         } else if (seed instanceof Uint32Array) {
-            if (seed.length !== 3) throw new Error('Seed array length must be 3');
+            if (seed.length !== 3) {
+                throw new Error(`Seed array length must be 3, got ${seed.length}`);
+            }
             this.w0 = seed[0];
             this.w1 = seed[1];
             this.w2 = seed[2];
         } else {
-            throw new Error(`Seed expects a number or bigint, got ${typeof seed}`);
+            throw new Error(`Seed expects a number, bigint or Uint32Array, got ${typeof seed}`);
         }
-    }
-
-    /** 返回 16 个 0–31 的数值（熵的 5-bit 视图） */
-    public getValues(): number[] {
-        return Seed.split5(this.w0, this.w1, this.w2);
     }
 
     /** 原始 80 bit 熵 */
@@ -69,20 +70,22 @@ export class Seed {
     }
 
     /**
-     * 将 80-bit 熵展开为 n 个 uint32.
-     * - 每个输出字都独立混合整份 80 bit 熵（因此熵不会被压缩到 32 bit）
-     * - stream 用于从同一份熵分流；不同 (种子, stream) 组合统计无关
-     * - 相邻数字种子（1, 2, 3）同样互不相关
+     * 将 96-bit 熵展开为 n 个 u32.
+     * - 每个输出字都独立混合整份 96 bit 熵
+     * - stream 用于从同一份熵分流; 不同 (种子, stream) 组合统计无关
+     * - 相邻数字种子同样互不相关
      */
     public expand(count: number, stream: number = 0): Uint32Array {
         if (!Number.isInteger(count) || count < 0) {
             throw new Error(`count must be a non-negative integer, got ${count}`);
         }
 
-        const {w0, w1, w2} = this;
+        const w0 = this.w0;
+        const w1 = this.w1;
+        const w2 = this.w2;
         const out = new Uint32Array(count);
 
-        let h = Seed.mix32(Seed.GOLDEN32 ^ (stream >>> 0));
+        let h = Seed.mix32(GOLDEN32 ^ (stream >>> 0));
         for (let i = 0; i < count; i++) {
             h = Seed.mix32((h + i) | 0);
             let z = Seed.mix32(h ^ w0);
@@ -100,23 +103,6 @@ export class Seed {
         return x ^ (x >>> 16);
     }
 
-    /** 把 3 × uint32 切成 16 个 5-bit 值(跨字边界处理) */
-    private static split5(w0: number, w1: number, w2: number): number[] {
-        const words = [w0, w1, w2];
-        const out: number[] = [];
-        for (let i = 0; i < 16; i++) {
-            const bitPos = i * 5;
-            const wi = bitPos >>> 5;
-            const off = bitPos & 31;
-            let v = words[wi] >>> off;
-            if (off > 27) {
-                v |= words[wi + 1] << (32 - off);
-            }
-            out.push(v & 31);
-        }
-        return out;
-    }
-
     public static generate(): Seed {
         const rv = new Uint32Array(3);
         crypto.getRandomValues(rv);
@@ -126,9 +112,9 @@ export class Seed {
     public static fromString(text: string): Seed {
         const bytes = new TextEncoder().encode(text);
         // 三个不同的初值分别喂给三路状态, 避免对称性
-        let h0 = Seed.GOLDEN32;
-        let h1 = Seed.GOLDEN32 ^ Seed.MASK16;
-        let h2 = Seed.GOLDEN32 ^ 0xD6E8FEB8;
+        let h0 = GOLDEN32;
+        let h1 = GOLDEN32 ^ 0xFFFF;
+        let h2 = GOLDEN32 ^ 0xD6E8FEB8;
         for (let i = 0; i < bytes.length; i++) {
             const b = bytes[i];
             h0 = Seed.mix32((h0 + b + i) | 0);
