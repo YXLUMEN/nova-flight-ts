@@ -1,31 +1,33 @@
 import type {ConnectionContext} from "../client/network/ConnectionContext.ts";
 import type {Consumer} from "../type/types.ts";
 import type {StartServer} from "../type/startup.ts";
-import {LogLevel} from "@tauri-apps/plugin-log";
-import {message} from "@tauri-apps/plugin-dialog";
-import {writeLog} from "../client/ipc/integrated_server.ts";
 import {Main2WorkerType, Worker2MainType} from "./WorkerMsgType.ts";
 import {Log} from "../utils/Log.ts";
 import {TranslatableText} from "../i18n/TranslatableText.ts";
+import {IpcResponser} from "./itc/IpcResponser.ts";
+import {RegistryResponses} from "./itc/RegistryResponses.ts";
 
 export class ServerWorker {
     private readonly worker: Worker;
+    private readonly responser: IpcResponser;
 
     private pendingStop: Promise<any> | null = null;
     private state: WorkerState = WorkerState.UNINITIALIZED;
 
     public constructor(worker: Worker) {
         this.worker = worker;
+        this.responser = new IpcResponser(worker);
     }
 
     public start(ctx: ConnectionContext, connectToServer: Consumer<void>, startUp: StartServer) {
         if (!this.changeState(WorkerState.SPAWNING)) return;
 
         const worker = this.worker;
-        const workerFs = ctx.workerFs();
         const client = ctx.client;
         const stopWorld = ctx.stop;
         client.recordManager.setWorker(worker);
+
+        RegistryResponses.registry(this.responser);
 
         worker.onmessage = event => {
             const w2m = event.data.w2m as Worker2MainType;
@@ -66,29 +68,6 @@ export class ServerWorker {
                     client.clientCommandManager.addPlainMessage(TranslatableText.of('game.saved').asString());
                     return;
                 }
-                case Worker2MainType.LOG: {
-                    const level = event.data.level;
-                    if (level === 'info') void writeLog(LogLevel.Info, event.data.message);
-                    else if (level === 'warn') void writeLog(LogLevel.Warn, event.data.message);
-                    else if (level === 'error') void writeLog(LogLevel.Error, event.data.message);
-                    return;
-                }
-                case Worker2MainType.POPUP: {
-                    void message(event.data.message, event.data.options);
-                    return;
-                }
-                case Worker2MainType.READ_FILE: {
-                    void workerFs.readFile(event.data, worker);
-                    return;
-                }
-                case Worker2MainType.WRITE_FILE: {
-                    void workerFs.writeFile(event.data);
-                    return;
-                }
-                case Worker2MainType.FETCH: {
-                    void workerFs.fetch(event.data, worker);
-                    return;
-                }
             }
         };
 
@@ -100,7 +79,7 @@ export class ServerWorker {
 
             Log.error(err);
             client.leaveAndShow(msg);
-        }
+        };
     }
 
     public halt(): Promise<any> {
@@ -124,6 +103,7 @@ export class ServerWorker {
             worker.terminate();
             worker.onmessage = null;
             worker.onerror = null;
+            void this.responser.dispose();
             resolve(reason);
         };
 

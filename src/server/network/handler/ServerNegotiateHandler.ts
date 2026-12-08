@@ -4,6 +4,7 @@ import type {PubKeyC2SPacket} from "../../../network/packet/negotiate/PubKeyC2SP
 import type {ClientStartConfigC2SPacket} from "../../../network/packet/negotiate/ClientStartConfigC2SPacket.ts";
 import type {LoginC2SPacket} from "../../../network/packet/negotiate/LoginC2SPacket.ts";
 import type {ServerIdentity} from "../../storage/ServerIdentity.ts";
+import type {UUID} from "../../../type/types.ts";
 import {wrapKey} from "../../../network/crypto/GCMHelper.ts";
 import {authMessage} from "../../../network/crypto/IdentityAuth.ts";
 import {GCMScope} from "../../../network/crypto/GCMScope.ts";
@@ -115,15 +116,10 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         this.state = NegotiateState.SESSION_ENCRYPTED;
         console.log(`Channel "${this.connection.sid}" encrypted`, this.profile.toString());
 
-        const owner = this.identity;
-        if (!owner) {
-            this.disconnect(ServerNegotiateHandler.INVALID_STATE);
-            return;
-        }
-
         // The client will send `LoginC2SPacket` only after the signature has been successfully verified.
         const requireLogin = ServerProperties.PLAYER_VERIFY.get();
-        const serverId = owner.serverId();
+        const owner = this.identity;
+        const serverId: UUID = owner.serverId();
         const identity = owner.publicKey();
         const sig = await owner.sign(authMessage(serverId, pubkey, packet.pubKey, this.salt!));
 

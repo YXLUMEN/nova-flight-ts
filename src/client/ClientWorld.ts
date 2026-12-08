@@ -8,10 +8,11 @@ import type {ExplosionConfigs} from "../world/element/explosion/ExplosionConfigs
 import type {WorldRenderer} from "./render/WorldRenderer.ts";
 import type {ParticleEffectType} from "../effect/particle/ParticleEffectType.ts";
 import type {Vec2} from "../utils/math/Vec2.ts";
-import type {ClientConnection} from "./network/ClientConnection.ts";
 import type {Payload} from "../network/Payload.ts";
 import type {HexColor} from "../type/types.ts";
 import type {Explosion} from "../world/element/explosion/Explosion.ts";
+import type {WorldMutation} from "../world/element/WorldMutation.ts";
+import type {Seed} from "../utils/math/random/Seed.ts";
 import {DEFAULT_CONFIG} from "../configs/RuntimeConfig.ts";
 import {World} from "../world/World.ts";
 import {ClientEntityManager} from "../world/entity/ClientEntityManager.ts";
@@ -26,6 +27,7 @@ import {PlayerEntity} from "../entity/player/PlayerEntity.ts";
 
 export class ClientWorld extends World {
     public readonly worldName: string;
+    public readonly seed: Seed;
     public readonly worldSound = new SoundSystem();
 
     private readonly client: NovaFlightClient = NovaFlightClient.instance();
@@ -37,11 +39,12 @@ export class ClientWorld extends World {
 
     private phaseScore = 0;
 
-    public constructor(registryManager: RegistryManager, worldRender: WorldRenderer, worldName: string) {
+    public constructor(registryManager: RegistryManager, worldRender: WorldRenderer, worldName: string, seed: Seed) {
         super(registryManager, true);
 
         this.worldRender = worldRender;
         this.worldName = worldName;
+        this.seed = seed;
         this.entityManager = new ClientEntityManager(this.ClientEntityHandler);
     }
 
@@ -104,10 +107,6 @@ export class ClientWorld extends World {
         setTimeout(() => {
             this.client.onGameOver();
         }, 2500);
-    }
-
-    public getConnection(): ClientConnection {
-        return this.client.connection;
     }
 
     public sendPacket(payload: Payload): void {
@@ -186,6 +185,10 @@ export class ClientWorld extends World {
 
     public override addEffect(_: Entity | null, effect: VisualEffect) {
         this.worldRender.addEffect(effect);
+    }
+
+    public override applyElement(element: WorldMutation) {
+        element.applyClient(this);
     }
 
     public override createExplosion(

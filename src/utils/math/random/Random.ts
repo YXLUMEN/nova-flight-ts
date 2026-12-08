@@ -19,7 +19,7 @@ export abstract class Random {
     public nextBool(probability: number = 0.5): boolean {
         // NaN 报错
         if (!(probability >= 0)) {
-            throw new Error(`probability must be a number in [0, 1], got ${probability}`);
+            throw new RangeError(`probability must be a number in [0, 1], got ${probability}`);
         }
         if (probability <= 0) return false;
         if (probability >= 1) return true;
@@ -28,7 +28,7 @@ export abstract class Random {
 
     public nextIntBelow(bound: number): number {
         if (!Number.isInteger(bound) || bound <= 0 || bound > 0x100000000) {
-            throw new Error(`bound must be an integer in [1, 2^32], got ${bound}`);
+            throw new TypeError(`bound must be an integer in [1, 2^32], got ${bound}`);
         }
         // 拒绝采样:丢弃落在 [limit, 2^32) 的值, 使 limit 能被 bound 整除
         const limit = 0x100000000 - (0x100000000 % bound);
@@ -41,16 +41,30 @@ export abstract class Random {
 
     public nextInt(min: number, max: number): number {
         if (!Number.isInteger(min) || !Number.isInteger(max)) {
-            throw new Error(`nextInt bounds must be integers, got (${min}, ${max})`);
+            throw new TypeError(`nextInt bounds must be integers, got (${min}, ${max})`);
         }
         if (max < min) {
-            throw new Error(`nextInt requires min <= max, got (${min}, ${max})`);
+            throw new RangeError(`nextInt requires min <= max, got (${min}, ${max})`);
         }
         const span = max - min;
         if (span >= 0x100000000) {
-            throw new Error(`nextInt span must be < 2^32, got (${min}, ${max})`);
+            throw new RangeError(`nextInt span must be < 2^32, got (${min}, ${max})`);
         }
         return min + this.nextIntBelow(span + 1);
+    }
+
+    public range(min: number, max: number) {
+        if (max < min) {
+            throw new RangeError(`nextInt requires min <= max, got (${min}, ${max})`);
+        }
+        return min + this.nextDouble() * (max - min);
+    }
+
+    public rangeFloat(min: number, max: number) {
+        if (max < min) {
+            throw new RangeError(`nextInt requires min <= max, got (${min}, ${max})`);
+        }
+        return min + this.nextFloat() * (max - min);
     }
 
     public pick<T>(arr: readonly T[]): T {

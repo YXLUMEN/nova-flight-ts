@@ -117,13 +117,29 @@ export class Seed {
         return out;
     }
 
-    /** 随机数字种子(80 bit CSPRNG 熵; 此处会有一次 BigInt 拼接) */
     public static generate(): Seed {
         const rv = new Uint32Array(3);
         crypto.getRandomValues(rv);
-        const w2 = rv[2] & Seed.MASK16;
-        return new Seed(
-            BigInt(rv[0]) | (BigInt(rv[1]) << 32n) | (BigInt(w2) << 64n)
-        );
+        return new Seed(rv);
+    }
+
+    public static fromString(text: string): Seed {
+        const bytes = new TextEncoder().encode(text);
+        // 三个不同的初值分别喂给三路状态, 避免对称性
+        let h0 = Seed.GOLDEN32;
+        let h1 = Seed.GOLDEN32 ^ Seed.MASK16;
+        let h2 = Seed.GOLDEN32 ^ 0xD6E8FEB8;
+        for (let i = 0; i < bytes.length; i++) {
+            const b = bytes[i];
+            h0 = Seed.mix32((h0 + b + i) | 0);
+            h1 = Seed.mix32((h1 ^ h0) + b);
+            h2 = Seed.mix32((h2 + h1) ^ b);
+        }
+        // 最终混合并混入长度, 确保首尾字节都影响全部输出字
+        const w = new Uint32Array(3);
+        w[0] = Seed.mix32(h0 ^ bytes.length);
+        w[1] = Seed.mix32(h1 ^ ((bytes.length << 1) | 0));
+        w[2] = Seed.mix32(h2 ^ Math.imul(bytes.length, 0x9E3779B1));
+        return new Seed(w);
     }
 }

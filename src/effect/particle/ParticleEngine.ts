@@ -4,20 +4,24 @@ import type {HexColor} from "../../type/types.ts";
 import type {Vec2} from "../../utils/math/Vec2.ts";
 import type {ClientWorld} from "../../client/ClientWorld.ts";
 import type {ParticleSystem} from "./ParticleSystem.ts";
-import {rand, randInt} from "../../utils/math/math.ts";
+import type {Random} from "../../utils/math/random/Random.ts";
 import {encodeColorHex} from "../../utils/net_util.ts";
 import {ParticlePool} from "./ParticlePool.ts";
 import {ParticleShape} from "./ParticleShape.ts";
 import {ParticleEmitter} from "./ParticleEmitter.ts";
+import {RandomBuiltin} from "../../utils/math/random/RandomBuiltin.ts";
+import {RandomXor32} from "../../utils/math/random/RandomXor32.ts";
 
 export class ParticleEngine {
     private readonly pool: ParticlePool;
     private readonly emitters: ParticleEmitter[] = [];
 
+    private random: Random;
     private world: ClientWorld | null = null;
 
-    public constructor(capacity?: number) {
+    public constructor(capacity?: number, random?: Random) {
         this.pool = new ParticlePool(capacity);
+        this.random = random ?? new RandomBuiltin();
     }
 
     public createEmitterAtEntity(entity: Entity, particle: ParticleEffectType, life?: number): void {
@@ -45,21 +49,22 @@ export class ParticleEngine {
         const shape = type.shape;
         const rotatable = shape !== ParticleShape.CIRCLE;
         const traitCount = type.traits === null ? 0 : type.traits.length;
+        const random = this.random;
 
         for (let k = 0; k < max; k++) {
-            const speed = rand(type.speedMin, type.speedMax);
-            const angle = baseAngle + rand(type.spreadMin, type.spreadMax);
+            const speed = random.rangeFloat(type.speedMin, type.speedMax);
+            const angle = baseAngle + random.rangeFloat(type.spreadMin, type.spreadMax);
 
             const i = pool.spawnResolve(
                 x, y,
                 Math.cos(angle) * speed, Math.sin(angle) * speed,
-                randInt(type.lifeMin, type.lifeMax),
-                rand(type.sizeMin, type.sizeMax),
+                random.nextInt(type.lifeMin, type.lifeMax),
+                random.rangeFloat(type.sizeMin, type.sizeMax),
                 shape,
                 type.colorFrom, type.colorTo,
                 type.acc,
                 type.recession,
-                rotatable ? rand(type.rotMin, type.rotMax) : 0,
+                rotatable ? random.rangeFloat(type.rotMin, type.rotMax) : 0,
             );
             if (i < 0) continue;
 
@@ -118,6 +123,7 @@ export class ParticleEngine {
 
     public setWorld(world: ClientWorld | null): void {
         this.world = world;
+        if (world) this.random = new RandomXor32(world.seed, 10);
         this.reset();
     }
 

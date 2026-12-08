@@ -43,6 +43,8 @@ import {EntityPredicates} from "../world/predicate/EntityPredicates.ts";
 import {ExplosionEvent} from "../event/events/ExplosionEvent.ts";
 import {GameOver} from "../event/events/game/GameOver.ts";
 import {RandomXor} from "../utils/math/random/RandomXor.ts";
+import type {WorldMutation} from "../world/element/WorldMutation.ts";
+import {WorldMutationS2CPacket} from "../network/packet/s2c/WorldMutationS2CPacket.ts";
 
 export class ServerWorld extends World implements NbtSerializable {
     private readonly server: NovaFlightServer;
@@ -249,6 +251,11 @@ export class ServerWorld extends World implements NbtSerializable {
     }
 
     public override addEffect(): void {
+    }
+
+    public override applyElement(element: WorldMutation) {
+        element.apply(this);
+        this.sendPacket(new WorldMutationS2CPacket(element));
     }
 
     public spawnVisual(source: Entity | null, effect: VisualEffect): void {

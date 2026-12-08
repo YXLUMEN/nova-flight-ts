@@ -17,7 +17,7 @@ export class IonDisruptor extends LaserPulseItem {
     }
 
     protected override onHit(world: ServerWorld, start: Vec2, end: Vec2, attacker: Entity): void {
-        spawnLaserByVec(world, start, end, '#66e0ff', this.laserWidth(), 0.18);
+        spawnLaserByVec(world, start, end, '#66e0ff', this.laserWidth(), 4);
 
         const yaw = attacker.getYaw();
         world.spawnParticle(ParticleEffects.POWER_FULL_BLOW, end, 6, yaw + Math.PI);

@@ -1,17 +1,23 @@
 import type {OptionStorage} from "../../database/settings/OptionStorage.ts";
-import {WorkerFs} from "../../worker/WorkerFs.ts";
+import {workerIPC} from "../../worker/itc/WorkerRequest.ts";
 import {Log} from "../../utils/Log.ts";
+import {BaseDirectory} from "@tauri-apps/api/path";
 
 export class ServerOptionStorage implements OptionStorage {
     private readonly path: string;
 
     public constructor(path: string) {
-        this.path = path
+        this.path = path;
     }
 
     public async load(): Promise<string | null> {
         try {
-            const buffer = await WorkerFs.readFile(this.path);
+            const result = await workerIPC.require('read_file', {
+                path: this.path,
+                baseDir: BaseDirectory.AppLocalData,
+            });
+
+            const buffer = result.unwrap();
             if (!buffer) return null;
             return new TextDecoder('utf-8', {fatal: true}).decode(buffer);
         } catch (err) {
@@ -20,14 +26,13 @@ export class ServerOptionStorage implements OptionStorage {
         }
     }
 
-    public save(json: string): Promise<void> {
-        try {
-            const buffer = new TextEncoder().encode(json);
-            WorkerFs.writeFile(this.path, buffer.buffer);
-        } catch (err) {
-            Log.error(err);
-        }
-
-        return Promise.resolve();
+    public async save(json: string): Promise<void> {
+        const buffer = new TextEncoder().encode(json).buffer;
+        await workerIPC.require('write_file', {
+            path: this.path,
+            data: buffer,
+            baseDir: BaseDirectory.AppLocalData,
+            options: {create: true},
+        }, {transfer: [buffer], silent: true});
     }
 }

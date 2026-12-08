@@ -10,6 +10,7 @@ import {EntitySelectorOptions} from "../command/EntitySelectorOptions.ts";
 import {NbtTypes} from "../nbt/NbtTypes.ts";
 import {Techs} from "../world/tech/Techs.ts";
 import {VisualEffectTypes} from "../effect/VisualEffectTypes.ts";
+import {Mutations} from "../world/element/Mutations.ts";
 
 export class RegistryManager {
     private root: Registry<Registry<unknown>> = null!;
@@ -26,6 +27,7 @@ export class RegistryManager {
         await DamageTypes.init(record);
         EntityTypes.init();
         VisualEffectTypes.init();
+        Mutations.init();
         EntitySelectorOptions.init();
     }
 

@@ -77,6 +77,8 @@ import {CommandExecutionC2SPacket} from "../../../network/packet/c2s/CommandExec
 import {PlayerFinishLoginC2SPacket} from "../../../network/packet/c2s/PlayerFinishLoginC2SPacket.ts";
 import {AcceptTeleportC2SPacket} from "../../../network/packet/c2s/AcceptTeleportC2SPacket.ts";
 import {StageEnter} from "../../../event/events/stage/StageEnter.ts";
+import type {WorldMutationS2CPacket} from "../../../network/packet/s2c/WorldMutationS2CPacket.ts";
+import {Seed} from "../../../utils/math/random/Seed.ts";
 
 export class ClientPlayHandler extends ClientCommonHandler {
     private readonly commandDispatcher: CommandDispatcher<ClientCommandSource>;
@@ -99,10 +101,12 @@ export class ClientPlayHandler extends ClientCommonHandler {
     }
 
     public async onGameJoin(packet: JoinGameS2CPacket) {
+        const seed = Seed.fromString(packet.worldName);
         this.world = new ClientWorld(
             this.client.registryManager,
             this.client.worldRender,
             packet.worldName,
+            seed
         );
         await this.client.joinGame(this.world);
         if (this.client.player === null) {
@@ -539,7 +543,7 @@ export class ClientPlayHandler extends ClientCommonHandler {
                 beamFx.kill();
             }
 
-            const newBeamFx = new LaserBeamEffect(packet.color, packet.width, 0.5);
+            const newBeamFx = new LaserBeamEffect(packet.color, packet.width, 10);
             newBeamFx.reset(packet.start, packet.end);
             manager.set(packet.laserId, newBeamFx);
             this.world!.addEffect(null, newBeamFx);
@@ -590,6 +594,10 @@ export class ClientPlayHandler extends ClientCommonHandler {
             notice.close();
             notice.setBackground('#000');
         });
+    }
+
+    public onMutation(packet: WorldMutationS2CPacket) {
+        this.world?.applyElement(packet.mutation);
     }
 
     public onStageChange(packet: StageChangeS2CPacket): void {

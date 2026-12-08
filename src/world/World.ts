@@ -115,9 +115,7 @@ export abstract class World {
 
     public abstract addEffect(source: Entity | null, effect: VisualEffect): void;
 
-    public applyElement(element: WorldMutation) {
-        element.apply(this);
-    }
+    public abstract applyElement(element: WorldMutation): void;
 
     public createExplosion(
         source: Entity | null,

@@ -31,7 +31,6 @@ import {ClientInputEvents} from "./input/ClientInputEvents.ts";
 import {ClientCommandSource} from "./command/ClientCommandSource.ts";
 import {ClientPlayHandler} from "./network/handler/ClientPlayHandler.ts";
 import {TickRateManager} from "../world/TickRateManager.ts";
-import {ClientWorkerFS} from "./ClientWorkerFS.ts";
 import {ClientConnector} from "./network/ClientConnector.ts";
 import {GameStart} from "../event/events/game/GameStart.ts";
 import {ClientDefaultEvents} from "./ClientDefaultEvents.ts";
@@ -64,7 +63,6 @@ export class NovaFlightClient {
     public readonly networkHandler: ClientPlayHandler;
     public readonly commandSource: ClientCommandSource;
 
-    private readonly workerFs: ClientWorkerFS = new ClientWorkerFS();
     private worker: ServerWorker | null = null;
     private isIntegrated = false;
 
@@ -443,10 +441,6 @@ export class NovaFlightClient {
         public setWorker(worker: ServerWorker | null) {
             if (worker === null) this.client.worker?.halt();
             this.client.worker = worker;
-        }
-
-        public workerFs(): ClientWorkerFS {
-            return this.client.workerFs;
         }
     }
 }

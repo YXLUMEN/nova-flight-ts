@@ -11,7 +11,7 @@
  * 换实现就会失败 —— 这正是回归测试想要的效果，而不是概率性 flaky。
  */
 
-import {assert, describe, it} from "vitest";
+import {assert, describe, expect, it} from "vitest";
 import {Seed} from "../src/utils/math/random/Seed.ts";
 import {describeDiff, type DiffStats, diffWords} from "./support/randomFixtures.ts";
 
@@ -51,6 +51,11 @@ describe("Seed · 构造与参数校验", () => {
     it("bigint 种子按原值保留（超过 2^53 也精确）", () => {
         const seed = 2n ** 60n + 7n;
         assert.strictEqual(new Seed(seed).toBigInt(), seed);
+    });
+
+    it('uint32 种子保留', () => {
+        const seed = new Uint32Array([1, 2, 3]);
+        expect(seed).toStrictEqual(new Seed(seed).toWords());
     });
 
     it("超过 80 bit 的种子只保留低 80 bit", () => {

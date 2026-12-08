@@ -51,7 +51,6 @@ import {ScreenShakeS2CPacket} from "../packet/s2c/ScreenShakeS2CPacket.ts";
 import {ServerShutdownS2CPacket} from "../packet/s2c/ServerShutdownS2CPacket.ts";
 import {SetPlayerInventoryS2CPacket} from "../packet/s2c/SetPlayerInventoryPacket.ts";
 import {SoundEventS2CPacket} from "../packet/s2c/SoundEventS2CPacket.ts";
-import {SpawnWorldEventS2CPacket} from "../packet/s2c/SpawnWorldEventS2CPacket.ts";
 import {StageChangeS2CPacket} from "../packet/s2c/StageChangeS2CPacket.ts";
 import {StopSoundS2CPacket} from "../packet/s2c/StopSoundS2CPacket.ts";
 import {TickChangeS2CPacket} from "../packet/s2c/TickChangeS2CPacket.ts";
@@ -73,6 +72,7 @@ import {PlayerResetTechC2SPacket} from "../packet/c2s/PlayerResetTechC2SPacket.t
 import {PlayerSwitchSlotC2SPacket} from "../packet/c2s/PlayerSwitchSlotC2SPacket.ts";
 import {PlayerUnlockTechC2SPacket} from "../packet/c2s/PlayerUnlockTechC2SPacket.ts";
 import {RequestTeleportC2SPacket} from "../packet/c2s/RequestTeleportC2SPacket.ts";
+import {WorldMutationS2CPacket} from "../packet/s2c/WorldMutationS2CPacket.ts";
 
 export class PlayProtocol {
     public static readonly SERVER_BOUND = ProtocolInfoBuilder.serverBound(
@@ -135,11 +135,11 @@ export class PlayProtocol {
             .add(ServerShutdownS2CPacket.ID, ServerShutdownS2CPacket.CODEC)
             .add(SetPlayerInventoryS2CPacket.ID, SetPlayerInventoryS2CPacket.CODEC)
             .add(SoundEventS2CPacket.ID, SoundEventS2CPacket.CODEC)
-            .add(SpawnWorldEventS2CPacket.ID, SpawnWorldEventS2CPacket.CODEC)
             .add(StageChangeS2CPacket.ID, StageChangeS2CPacket.CODEC)
             .add(StopSoundS2CPacket.ID, StopSoundS2CPacket.CODEC)
             .add(TickChangeS2CPacket.ID, TickChangeS2CPacket.CODEC)
             .add(TranslatableTextS2CPacket.ID, TranslatableTextS2CPacket.CODEC)
+            .add(WorldMutationS2CPacket.ID, WorldMutationS2CPacket.CODEC)
     );
 
     public static readonly CLIENT_BOUND = ProtocolInfoBuilder.clientBound(

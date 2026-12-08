@@ -3,8 +3,8 @@ import type {World} from "../../World.ts";
 import type {Entity} from "../../../entity/Entity.ts";
 import type {DamageSource} from "../../../entity/damage/DamageSource.ts";
 import type {BlockChange} from "../../section/BlockChange.ts";
-import type {WorldMutation} from "../WorldMutation.ts";
 import {squareDist, squareDistVec2, TAU} from "../../../utils/math/math.ts";
+import {isClient} from "../../../configs/RuntimeConfig.ts";
 import {Vec2} from "../../../utils/math/Vec2.ts";
 import {ProjectileEntity} from "../../../entity/projectile/ProjectileEntity.ts";
 import {LivingEntity} from "../../../entity/LivingEntity.ts";
@@ -18,9 +18,8 @@ import {SoundEvents} from "../../../sound/SoundEvents.ts";
 import {StatusEffectInstance} from "../../../entity/effect/StatusEffectInstance.ts";
 import {ParticleEffects} from "../../../effect/particle/ParticleEffects.ts";
 import {RadialRing} from "../../../effect/RadialRing.ts";
-import {isClient} from "../../../configs/RuntimeConfig.ts";
 
-export class Explosion implements WorldMutation {
+export class Explosion {
     public static readonly DEFAULT_CONFIGS = new ExplosionConfigs();
     public static readonly DEFAULT_VISUAL = new ExplosionVisual();
 

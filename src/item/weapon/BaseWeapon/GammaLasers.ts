@@ -17,7 +17,7 @@ export class GammaLasers extends LaserPulseItem {
     }
 
     protected override onHit(world: ServerWorld, start: Vec2, end: Vec2, attacker: Entity): void {
-        spawnLaserByVec(world, start, end, '#ffca59', this.laserWidth(), 0.2);
+        spawnLaserByVec(world, start, end, '#ffca59', this.laserWidth(), 4);
 
         const yaw = attacker.getYaw();
         world.spawnParticle(ParticleEffects.POWER_FULL_BLOW, end, 8, yaw + Math.PI);

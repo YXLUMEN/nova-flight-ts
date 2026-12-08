@@ -99,7 +99,7 @@ export class ParticleLance extends BaseWeapon {
             }
         }
 
-        spawnLaser(world, start.x, start.y, end.x, end.y, this.getUiColor(), 4, 0.2);
+        spawnLaser(world, start.x, start.y, end.x, end.y, this.getUiColor(), 4, 4);
         world.playSound(null, SoundEvents.LASER_FIRE_BEAM_MID, 0.6);
         if (!hitBlock.missed) world.spawnRawParticle(
             end.x, end.y,
@@ -146,7 +146,7 @@ export class ParticleLance extends BaseWeapon {
             world.addRawParticle(
                 startX, startY,
                 dirX * speed, dirY * speed,
-                randInt(8, 12), rand(2, 3),
+                randInt(4, 8), rand(2, 3),
                 colorFrom, colorTo,
                 0,
                 0.97

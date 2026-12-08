@@ -35,3 +35,12 @@ export function createTranslationKey(type: string, id: Identifier | null) {
         `${type}.unregistered` :
         `${type}.${id.getNamespace()}.${id.getPath().replace('/', '.')}`
 }
+
+export function isValidPlayerName(name: string) {
+    if (name.length > 16) return false;
+    for (let i = 0; i < name.length; i++) {
+        const code = name.charCodeAt(i);
+        if (code <= 32 || code >= 127) return false;
+    }
+    return true;
+}

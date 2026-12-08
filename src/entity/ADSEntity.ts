@@ -4,6 +4,7 @@ import type {TrackedData} from "./data/TrackedData.ts";
 import type {EntityType} from "./EntityType.ts";
 import type {ServerWorld} from "../server/ServerWorld.ts";
 import type {DataTrackerBuilder, DataTrackerSerializedEntry} from "./data/DataTracker.ts";
+import type {NbtCompound} from "../nbt/element/NbtCompound.ts";
 import {squareDistVec2} from "../utils/math/math.ts";
 import {spawnFancyLaserByVec} from "../utils/render/LaserFx.ts";
 import {Entity} from "./Entity.ts";
@@ -12,14 +13,16 @@ import {BallisticsUtils} from "../utils/math/BallisticsUtils.ts";
 import {EntityPredicates} from "../world/predicate/EntityPredicates.ts";
 import {ProjectileEntity} from "./projectile/ProjectileEntity.ts";
 import {ParticleEffects} from "../effect/particle/ParticleEffects.ts";
+import OwnCompound from "./compound/OwnCompound.ts";
 
 export class ADSEntity extends Entity implements Ownable {
     private static readonly RADIUS = 256 * 256;
-    private readonly owner: LivingEntity | null;
+    public readonly own: OwnCompound;
 
     public constructor(type: EntityType<ADSEntity>, world: World, owner: LivingEntity | null = null) {
         super(type, world);
-        this.owner = owner;
+        this.own = new OwnCompound(owner);
+        this.own.setOwner(owner);
     }
 
     public override tick() {
@@ -49,7 +52,7 @@ export class ADSEntity extends Entity implements Ownable {
     }
 
     public getOwner(): Entity | null {
-        return this.owner;
+        return this.own.getOwner(this.getWorld());
     }
 
     public onDataTrackerUpdate(_entries: DataTrackerSerializedEntry<any>[]): void {
@@ -59,5 +62,16 @@ export class ADSEntity extends Entity implements Ownable {
     }
 
     protected defineSyncedData(_builder: DataTrackerBuilder): void {
+    }
+
+    public override writeNBT(nbt: NbtCompound): NbtCompound {
+        super.writeNBT(nbt);
+        this.own.writeNBT(nbt);
+        return nbt;
+    }
+
+    public override readNBT(nbt: NbtCompound) {
+        super.readNBT(nbt);
+        this.own.readNBT(nbt);
     }
 }

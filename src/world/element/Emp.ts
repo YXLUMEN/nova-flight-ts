@@ -1,6 +1,9 @@
 import type {WorldMutation} from "./WorldMutation.ts";
-import {Entity} from "../../entity/Entity.ts";
-import type {World} from "../World.ts";
+import type {ServerWorld} from "../../server/ServerWorld.ts";
+import type {Entity} from "../../entity/Entity.ts";
+import type {PacketCodec} from "../../network/codec/PacketCodec.ts";
+import type {ClientWorld} from "../../client/ClientWorld.ts";
+import type {MutationType} from "./MutationType.ts";
 import {AABB} from "../../utils/math/AABB.ts";
 import {EntityPredicates} from "../predicate/EntityPredicates.ts";
 import {ProjectileEntity} from "../../entity/projectile/ProjectileEntity.ts";
@@ -8,11 +11,22 @@ import {LivingEntity} from "../../entity/LivingEntity.ts";
 import {StatusEffectInstance} from "../../entity/effect/StatusEffectInstance.ts";
 import {StatusEffects} from "../../entity/effect/StatusEffects.ts";
 import {SoundEvents} from "../../sound/SoundEvents.ts";
-import type {ServerWorld} from "../../server/ServerWorld.ts";
 import {Vec2} from "../../utils/math/Vec2.ts";
-import {EMPBurst} from "../../effect/EMPBurst.ts";
+import {PacketCodecs} from "../../network/codec/PacketCodecs.ts";
+import {Mutations} from "./Mutations.ts";
+import {FancyEmpBurst} from "../../effect/FancyEmpBurst.ts";
 
 export class Emp implements WorldMutation {
+    public static readonly CODEC: PacketCodec<Emp> = PacketCodecs.adapt3(
+        PacketCodecs.DOUBLE,
+        val => val.x,
+        PacketCodecs.DOUBLE,
+        val => val.y,
+        PacketCodecs.VAR_UINT,
+        val => val.radius,
+        (v1, v2, v3) => new Emp(null, v1, v2, v3)
+    );
+
     private readonly attacker: Entity | null;
     private readonly x: number;
     private readonly y: number;
@@ -51,7 +65,11 @@ export class Emp implements WorldMutation {
         );
     }
 
-    public apply(world: World) {
+    public type(): MutationType<Emp> {
+        return Mutations.EMP;
+    }
+
+    public apply(world: ServerWorld) {
         const box = AABB.fromCenter(this.x, this.y, this.radius, this.radius);
         const search = world.searchOtherEntities(
             this.attacker,
@@ -70,10 +88,10 @@ export class Emp implements WorldMutation {
                 entity.takeDamage(source, this.damage);
             }
         }
+    }
 
-        world.playSound(null, SoundEvents.EMP_BURST, 0.8);
-        if (!world.isClient) {
-            (world as ServerWorld).spawnVisual(null, new EMPBurst(new Vec2(this.x, this.y), this.radius));
-        }
+    public applyClient(world: ClientWorld) {
+        world.playSound(this.attacker, SoundEvents.EMP_BURST, 0.8);
+        world.addEffect(this.attacker, new FancyEmpBurst(new Vec2(this.x, this.y), this.radius));
     }
 }

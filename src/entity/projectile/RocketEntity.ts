@@ -4,6 +4,7 @@ import type {DamageSource} from "../damage/DamageSource.ts";
 import type {EntityHitResult} from "../../world/collision/EntityHitResult.ts";
 import type {BlockHitResult} from "../../world/collision/BlockHitResult.ts";
 import {clamp} from "../../utils/math/math.ts";
+import {isClient} from "../../configs/RuntimeConfig.ts";
 import {World} from "../../world/World.ts";
 import {ProjectileEntity} from "./ProjectileEntity.ts";
 import {ExplosionVisual} from "../../world/element/explosion/ExplosionVisual.ts";
@@ -16,26 +17,26 @@ export class RocketEntity extends ProjectileEntity {
     protected behaviour: ExplosionConfigs | undefined;
     protected explodeColor = "#e3e3e3";
 
-    private readonly maxHealth: number;
-    private health: number;
+    private readonly maxDurability: number;
+    private durability: number;
 
     public constructor(
         type: EntityType<RocketEntity>,
         world: World,
         owner: Entity | null,
         damage: number = 8,
-        health: number = 10,
+        durability: number = 10,
         behaviour?: ExplosionConfigs
     ) {
         super(type, world, owner, damage);
 
-        this.maxHealth = health;
-        this.health = health;
+        this.maxDurability = durability;
+        this.durability = durability;
         this.behaviour = behaviour;
     }
 
     protected override onEntityHit(hitResult: EntityHitResult): void {
-        if (this.isClient()) return;
+        if (isClient) return;
 
         const damage = this.getHitDamage();
         const sources = this.getWorld().getDamageSources();
@@ -48,13 +49,13 @@ export class RocketEntity extends ProjectileEntity {
     protected override onBlockHit(hitResult: BlockHitResult) {
         super.onBlockHit(hitResult);
 
-        if (this.isClient()) return;
+        if (isClient) return;
         this.explode();
     }
 
     public override onIntercept(damage: number, source: DamageSource): void {
-        this.health = clamp(this.health - damage, 0, this.maxHealth);
-        if (this.health === 0) {
+        this.durability = clamp(this.durability - damage, 0, this.maxDurability);
+        if (this.durability === 0) {
             this.explosionDamage = 0;
             this.explode();
             super.onIntercept(damage, source);
