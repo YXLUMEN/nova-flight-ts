@@ -26,6 +26,7 @@ import {HistoricalScore} from "../statistics/HistoricalScore.ts";
 import {GameOver} from "../event/events/game/GameOver.ts";
 import {PlayerEntity} from "../entity/player/PlayerEntity.ts";
 import {RandomXor32} from "../utils/math/random/RandomXor32.ts";
+import {SeedScope} from "../world/SeedScope.ts";
 
 export class ClientWorld extends World {
     public readonly worldName: string;
@@ -47,7 +48,7 @@ export class ClientWorld extends World {
         this.worldRender = worldRender;
         this.worldName = worldName;
         this.entityManager = new ClientEntityManager(this.ClientEntityHandler);
-        this.visualRandom = new RandomXor32(seed, 11);
+        this.visualRandom = new RandomXor32(seed, SeedScope.VISUAL);
     }
 
     public getClient() {

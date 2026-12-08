@@ -11,6 +11,7 @@ import {ParticleShape} from "./ParticleShape.ts";
 import {ParticleEmitter} from "./ParticleEmitter.ts";
 import {RandomBuiltin} from "../../utils/math/random/RandomBuiltin.ts";
 import {RandomXor32} from "../../utils/math/random/RandomXor32.ts";
+import {SeedScope} from "../../world/SeedScope.ts";
 
 export class ParticleEngine {
     private readonly pool: ParticlePool;
@@ -123,7 +124,7 @@ export class ParticleEngine {
 
     public setWorld(world: ClientWorld | null): void {
         this.world = world;
-        if (world) this.random = new RandomXor32(world.seed, 10);
+        if (world) this.random = new RandomXor32(world.seed, SeedScope.PARTICLE);
         this.reset();
     }
 

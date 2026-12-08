@@ -141,7 +141,7 @@ export class ParticleLance extends BaseWeapon {
             const dirX = Math.cos(angle);
             const dirY = Math.sin(angle);
 
-            const speed = -randInt(5, 10.5);
+            const speed = -randInt(5, 11);
 
             world.addRawParticle(
                 startX, startY,

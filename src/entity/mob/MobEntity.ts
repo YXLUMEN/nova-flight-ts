@@ -1,21 +1,20 @@
-import {LivingEntity} from "../LivingEntity.ts";
-import {World} from "../../world/World.ts";
+import type {Entity} from "../Entity.ts";
 import type {DamageSource} from "../damage/DamageSource.ts";
 import type {EntityType} from "../EntityType.ts";
-import {EntityAttributes} from "../attribute/EntityAttributes.ts";
+import type {EntityAi} from "../ai/EntityAi.ts";
 import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import type {DataTrackerSerializedEntry} from "../data/DataTracker.ts";
-import {EntitySpawnS2CPacket} from "../../network/packet/s2c/EntitySpawnS2CPacket.ts";
 import type {ServerWorld} from "../../server/ServerWorld.ts";
+import {LivingEntity} from "../LivingEntity.ts";
+import {World} from "../../world/World.ts";
+import {EntityAttributes} from "../attribute/EntityAttributes.ts";
 import {NbtTypeId} from "../../nbt/NbtType.ts";
 import {MutVec2} from "../../utils/math/MutVec2.ts";
 import {BlockCollision} from "../../world/collision/BlockCollision.ts";
 import {ParticleEffects} from "../../effect/particle/ParticleEffects.ts";
-import type {EntityAi} from "../ai/EntityAi.ts";
 import {MobAI} from "../ai/MobAI.ts";
 import {MobKilled} from "../../event/events/entity/MobKilled.ts";
 import {MobDamage} from "../../event/events/entity/MobDamage.ts";
-import type {Entity} from "../Entity.ts";
 
 export abstract class MobEntity extends LivingEntity {
     public verticalMovementDir = 1;
@@ -90,11 +89,6 @@ export abstract class MobEntity extends LivingEntity {
 
     public override canMoveVoluntarily(): boolean {
         return super.canMoveVoluntarily() && !this.AI.isDisabled();
-    }
-
-    public override onSpawnPacket(packet: EntitySpawnS2CPacket) {
-        super.onSpawnPacket(packet);
-        this.AI.setSeed(this.getId());
     }
 
     public isRangedAttacker(): boolean {

@@ -21,7 +21,6 @@
 
 import {Random} from "../src/utils/math/random/Random.ts";
 import {RandomXor} from "../src/utils/math/random/RandomXor.ts";
-import {SimpleRandom} from "../src/utils/math/random/SimpleRandom.ts";
 import {GaussianRandom} from "../src/utils/math/random/GaussianRandom.ts";
 import {Seed} from "../src/utils/math/random/Seed.ts";
 import {chiSquare, popcountDiff} from "../test/support/randomFixtures.ts";
@@ -250,7 +249,6 @@ let nsXor = 0;
     const xor = new RandomXor(SEED, 0);
     const xor32 = new RandomXor32(SEED, 0);
     const mulberry = new RandomMulberry(SEED, 0);
-    const simple = new SimpleRandom(0x9E3779B9);
     const builtin = new RandomBuiltin();
 
     const cases: Case[] = [
@@ -262,11 +260,6 @@ let nsXor = 0;
         {
             label: "RandomMulberry .next()", loop: n => {
                 for (let i = 0; i < n; i++) acc ^= mulberry.next();
-            }
-        },
-        {
-            label: "SimpleRandom .next()", loop: n => {
-                for (let i = 0; i < n; i++) acc ^= simple.next();
             }
         },
         {
@@ -787,7 +780,6 @@ sink.section("6. 真实负载: 一帧 / 一 tick 里随机占多少",
         {label: "RandomXor32", make: () => new RandomXor32(SEED, 1)},
         {label: "RandomMulberry", make: () => new RandomMulberry(SEED, 1)},
         {label: "RandomBuiltin", make: () => new RandomBuiltin()},
-        {label: "SimpleRandom", make: () => new SimpleRandom(0x9E3779B9)},
     ];
     let baseNs = 0;
     const variantRows: Cell[][] = variants.map(({label, make}) => {

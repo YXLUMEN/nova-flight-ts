@@ -1,8 +1,8 @@
-import {randInt, shuffleArray} from "../math.ts";
+import {shuffleArray} from "../math.ts";
 import {Random} from "./Random.ts";
 
 export class RandomBuiltin extends Random {
-    public next(): number {
+    public override next(): number {
         return (Math.random() * 0x100000000) >>> 0;
     }
 
@@ -14,15 +14,11 @@ export class RandomBuiltin extends Random {
         return Math.random();
     }
 
-    public override nextBool(probability: number = 0.5): boolean {
-        return Math.random() < probability;
-    }
-
-    public override nextInt(min: number, max: number): number {
-        if (max < min) {
-            throw new Error(`nextInt requires min <= max, got (${min}, ${max})`);
+    public override nextIntBelow(bound: number): number {
+        if (!Number.isInteger(bound) || bound <= 0 || bound > 0x100000000) {
+            throw new TypeError(`bound must be an integer in [1, 2^32], got ${bound}`);
         }
-        return randInt(min, max);
+        return Math.floor(Math.random() * bound);
     }
 
     public override pick<T>(arr: readonly T[]): T {
