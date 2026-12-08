@@ -119,10 +119,11 @@ export abstract class NovaFlightServer implements CommandOutput {
             let step = 0;
             const maxStep = this.tickManager.getMaxStep();
             const perTick = this.tickManager.spt();
+            const fixed = this.tickManager.fixed();
 
             while (this.accumulator >= perTick && step < maxStep) {
                 this.networkManager!.tick();
-                if (!this.pause) world.tick(perTick);
+                if (!this.pause) world.tick(fixed);
                 this.accumulator -= perTick;
                 step++;
             }

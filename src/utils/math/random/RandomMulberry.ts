@@ -4,9 +4,10 @@ import {Random} from "./Random.ts";
 export class RandomMulberry extends Random {
     private state: number;
 
-    public constructor(seed: Seed, stream: number = 0) {
+    public constructor(seed: Seed | number, stream: number = 0) {
         super();
-        this.state = seed.expand(1, stream)[0] | 0;
+        const state = typeof seed === 'number' ? seed : seed.expand(1, stream)[0];
+        this.state = state >>> 0;
     }
 
     public next(): number {

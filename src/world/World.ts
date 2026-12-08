@@ -14,6 +14,7 @@ import type {ExplosionConfigs} from "./element/explosion/ExplosionConfigs.ts";
 import type {Vec2} from "../utils/math/Vec2.ts";
 import type {ParticleEffectType} from "../effect/particle/ParticleEffectType.ts";
 import type {WorldMutation} from "./element/WorldMutation.ts";
+import type {Seed} from "../utils/math/random/Seed.ts";
 import {any} from "../utils/util.ts";
 import {clamp} from "../utils/math/math.ts";
 import {appEvent, type EventBus} from "../event/EventBus.ts";
@@ -30,6 +31,7 @@ import {DifficultChange} from "../event/events/stage/DifficultChange.ts";
 import {GameEnd} from "../event/events/game/GameEnd.ts";
 import {Log} from "../utils/Log.ts";
 
+
 export abstract class World {
     public static readonly MAP_WIDTH = 1760;
     public static readonly MAP_HEIGHT = 1120;
@@ -40,6 +42,7 @@ export abstract class World {
 
     protected readonly blockMap: BitBlockMap = new BitBlockMap(World.MAP_WIDTH, World.MAP_HEIGHT);
     public readonly events: EventBus = appEvent;
+    public readonly seed: Seed;
     public empBurst: number = 0
 
     public readonly isClient: boolean;
@@ -51,11 +54,12 @@ export abstract class World {
     private readonly damageSources: DamageSources;
     private readonly scheduleTask: ScheduleTask;
 
-    protected constructor(registryManager: RegistryManager, isClient: boolean) {
+    protected constructor(registryManager: RegistryManager, isClient: boolean, seed: Seed) {
         this.isClient = isClient;
         this.registryManager = registryManager;
         this.scheduleTask = new ScheduleTask();
         this.damageSources = new DamageSources(registryManager);
+        this.seed = seed;
     }
 
     public isOver(): boolean {

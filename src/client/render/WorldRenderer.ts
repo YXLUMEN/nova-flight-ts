@@ -88,7 +88,7 @@ export class WorldRenderer {
         }, 30_000);
     }
 
-    public tick(dt: number) {
+    public tick(dt: number, fixed: number) {
         const camera = this.client.window.camera;
         if (this.client.player) {
             camera.tick(this.client.player.positionRef, dt);
@@ -96,7 +96,7 @@ export class WorldRenderer {
 
         for (let i = this.effects.length - 1; i >= 0; i--) {
             const effect = this.effects[i];
-            effect.tick(dt);
+            effect.tick(dt, fixed);
             if (effect.isAlive()) continue;
             effect.kill();
             this.effects[i] = this.effects[this.effects.length - 1];

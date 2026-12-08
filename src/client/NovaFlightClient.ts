@@ -204,8 +204,9 @@ export class NovaFlightClient {
             let step = 0;
             const maxStep = this.tickManager.getMaxStep();
             const perTick = this.tickManager.spt();
+            const fixed = this.tickManager.fixed();
             while (this.accumulator >= perTick && step < maxStep) {
-                this.tick(perTick);
+                this.tick(perTick, fixed);
                 this.accumulator -= perTick;
                 step++;
             }
@@ -232,14 +233,14 @@ export class NovaFlightClient {
         }
     }
 
-    private tick(preTick: number): void {
+    private tick(preTick: number, fixed: number): void {
         this.connection.tick();
 
         const dt = this.pause ? 1 : preTick;
         this.window.hud.tick(dt);
         if (this.world && !this.pause) {
-            this.worldRender.tick(dt);
-            this.world.tick(dt);
+            this.worldRender.tick(dt, fixed);
+            this.world.tick(fixed);
         }
         this.input.updateEndFrame();
     }

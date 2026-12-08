@@ -1,6 +1,7 @@
-import {StatusEffect, StatusEffectCategory} from "./StatusEffect.ts";
 import type {LivingEntity} from "../LivingEntity.ts";
+import type {ClientWorld} from "../../client/ClientWorld.ts";
 import {TAU} from "../../utils/math/math.ts";
+import {StatusEffect, StatusEffectCategory} from "./StatusEffect.ts";
 
 export class EMCStatus extends StatusEffect {
     public constructor() {
@@ -8,17 +9,19 @@ export class EMCStatus extends StatusEffect {
     }
 
     public override clientVisual(entity: LivingEntity) {
-        const angle = Math.random() * TAU;
-        const pos = entity.positionRef;
-        const speed = 5 + Math.random() * 2.5;
+        const world = entity.getWorld() as ClientWorld;
 
-        entity.getWorld().addRawParticle(
+        const pos = entity.positionRef;
+        const angle = world.visualRandom.nextFloat() * TAU;
+        const speed = 5 + world.visualRandom.nextFloat() * 2.5;
+
+        world.addRawParticle(
             pos.x + Math.cos(angle) * 16,
             pos.y + Math.sin(angle) * 16,
             Math.cos(angle) * speed,
             Math.sin(angle) * speed,
             6, 1.5,
-            '#2a83ab'
+            '#6fd8ff'
         );
         return true;
     }

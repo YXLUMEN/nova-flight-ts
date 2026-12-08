@@ -4,6 +4,7 @@ import type {Entity} from "../../entity/Entity.ts";
 import type {PacketCodec} from "../../network/codec/PacketCodec.ts";
 import type {ClientWorld} from "../../client/ClientWorld.ts";
 import type {MutationType} from "./MutationType.ts";
+import {FancyEmpBurst} from "../../effect/FancyEmpBurst.ts";
 import {AABB} from "../../utils/math/AABB.ts";
 import {EntityPredicates} from "../predicate/EntityPredicates.ts";
 import {ProjectileEntity} from "../../entity/projectile/ProjectileEntity.ts";
@@ -14,7 +15,6 @@ import {SoundEvents} from "../../sound/SoundEvents.ts";
 import {Vec2} from "../../utils/math/Vec2.ts";
 import {PacketCodecs} from "../../network/codec/PacketCodecs.ts";
 import {Mutations} from "./Mutations.ts";
-import {FancyEmpBurst} from "../../effect/FancyEmpBurst.ts";
 
 export class Emp implements WorldMutation {
     public static readonly CODEC: PacketCodec<Emp> = PacketCodecs.adapt3(
@@ -92,6 +92,10 @@ export class Emp implements WorldMutation {
 
     public applyClient(world: ClientWorld) {
         world.playSound(this.attacker, SoundEvents.EMP_BURST, 0.8);
-        world.addEffect(this.attacker, new FancyEmpBurst(new Vec2(this.x, this.y), this.radius));
+        world.addEffect(this.attacker, new FancyEmpBurst(
+            new Vec2(this.x, this.y),
+            this.radius,
+            world.visualRandom.next(),
+        ));
     }
 }

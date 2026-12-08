@@ -48,7 +48,6 @@ import {WorldMutationS2CPacket} from "../network/packet/s2c/WorldMutationS2CPack
 
 export class ServerWorld extends World implements NbtSerializable {
     private readonly server: NovaFlightServer;
-    public readonly seed: Seed;
 
     public stage: Stage;
     private phase: number = 0;
@@ -58,10 +57,9 @@ export class ServerWorld extends World implements NbtSerializable {
     private readonly trackedEntities: Map<number, EntityTrackerEntry> = new Map();
 
     public constructor(registryManager: RegistryManager, server: NovaFlightServer, seed: Seed) {
-        super(registryManager, false);
+        super(registryManager, false, seed);
 
         this.server = server;
-        this.seed = seed;
         this.entityManager = new ServerEntityManager(this.ServerEntityHandler);
         this.stage = new Stage(DEFAULT_PHASES, new RandomXor(seed, 1));
         this.serverTickEntity = this.serverTickEntity.bind(this);

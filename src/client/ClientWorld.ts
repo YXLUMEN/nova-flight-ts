@@ -13,6 +13,7 @@ import type {HexColor} from "../type/types.ts";
 import type {Explosion} from "../world/element/explosion/Explosion.ts";
 import type {WorldMutation} from "../world/element/WorldMutation.ts";
 import type {Seed} from "../utils/math/random/Seed.ts";
+import type {Random} from "../utils/math/random/Random.ts";
 import {DEFAULT_CONFIG} from "../configs/RuntimeConfig.ts";
 import {World} from "../world/World.ts";
 import {ClientEntityManager} from "../world/entity/ClientEntityManager.ts";
@@ -24,11 +25,12 @@ import {MobEntity} from "../entity/mob/MobEntity.ts";
 import {HistoricalScore} from "../statistics/HistoricalScore.ts";
 import {GameOver} from "../event/events/game/GameOver.ts";
 import {PlayerEntity} from "../entity/player/PlayerEntity.ts";
+import {RandomXor32} from "../utils/math/random/RandomXor32.ts";
 
 export class ClientWorld extends World {
     public readonly worldName: string;
-    public readonly seed: Seed;
     public readonly worldSound = new SoundSystem();
+    public readonly visualRandom: Random;
 
     private readonly client: NovaFlightClient = NovaFlightClient.instance();
     private readonly worldRender: WorldRenderer;
@@ -40,12 +42,12 @@ export class ClientWorld extends World {
     private phaseScore = 0;
 
     public constructor(registryManager: RegistryManager, worldRender: WorldRenderer, worldName: string, seed: Seed) {
-        super(registryManager, true);
+        super(registryManager, true, seed);
 
         this.worldRender = worldRender;
         this.worldName = worldName;
-        this.seed = seed;
         this.entityManager = new ClientEntityManager(this.ClientEntityHandler);
+        this.visualRandom = new RandomXor32(seed, 11);
     }
 
     public getClient() {
