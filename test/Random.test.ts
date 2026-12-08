@@ -1,10 +1,10 @@
 /**
- * Random / RandomXor / RandomLcg 单元测试（vitest）
+ * Random / RandomXor / RandomLcg 单元测试 (vitest)
  *
- * 结构：通用语义（nextFloat / nextDouble / nextInt / nextIntBelow / nextBool / pick /
- * shuffleInplace / split / 生日碰撞 / 一阶转移 / 确定性）对 Xor 与 Lcg 两个实现各跑一遍；
+ * 结构: 通用语义 (nextFloat / nextDouble / nextInt / nextIntBelow / nextBool / pick /
+ * shuffleInplace / split / 生日碰撞 / 一阶转移 / 确定性) 对 Xor 与 Lcg 两个实现各跑一遍;
  *
- * 说明：所有阈值都建立在固定种子(20261001)的确定性输出上，因此断言本身是确定性的。
+ * 说明: 所有阈值都建立在固定种子(20261001)的确定性输出上, 因此断言本身是确定性的.
  */
 
 import {assert, describe, it} from "vitest";
@@ -14,6 +14,7 @@ import {RandomXor} from "../src/utils/math/random/RandomXor.ts";
 import {RandomMulberry} from "../src/utils/math/random/RandomMulberry.ts";
 import {chiSquare, describeDiff, diffWords, meanOf} from "./support/randomFixtures.ts";
 import {RandomXor32} from "../src/utils/math/random/RandomXor32.ts";
+import {RandomBuiltin} from "../src/utils/math/random/RandomBuiltin.ts";
 
 type Factory = (seed: Seed, stream?: number) => Random;
 
@@ -28,6 +29,7 @@ const IMPLS: readonly Impl[] = [
     {label: 'RngXor128', make: (seed, stream = 0) => new RandomXor(seed, stream)},
     {label: 'RngMulberry', make: (seed, stream = 0) => new RandomMulberry(seed, stream)},
     {label: 'RngXor32', make: (seed, stream = 0) => new RandomXor32(seed, stream)},
+    {label: 'RandomBuiltin', make: () => new RandomBuiltin()},
 ];
 
 const SEED = new Seed(seed);
@@ -44,7 +46,7 @@ function sequence(r: Random): string {
     ].join('|');
 }
 
-/** 连续抽 count 次 nextIntBelow(bound)，返回各取值的频数 */
+/** 连续抽 count 次 nextIntBelow(bound), 返回各取值的频数 */
 function tally(r: Random, bound: number, count: number): number[] {
     const observed = new Array<number>(bound).fill(0);
     for (let i = 0; i < count; i++) observed[r.nextIntBelow(bound)]++;
@@ -66,9 +68,9 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
 
     it('nextFloat 均值 ≈ 0.5', () => {
         const r = rng();
-        // 均值必须取自同一实例的连续输出，否则测的不是同一个流
+        // 均值必须取自同一实例的连续输出, 否则测的不是同一个流
         const mean = meanOf(100_000, () => r.nextFloat());
-        console.log(`mean=${mean.toFixed(6)}`);
+        // console.log(`mean=${mean.toFixed(6)}`);
         assert.ok(Math.abs(mean - 0.5) < 0.005, `${label}: 均值 ${mean.toFixed(6)} 偏离 0.5`);
     });
 
@@ -88,7 +90,7 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
             if (value >= 0.5) high++;
         }
         const mean = sum / samples;
-        console.log(`mean=${mean.toFixed(6)} high=${high}/${samples}`);
+        // console.log(`mean=${mean.toFixed(6)} high=${high}/${samples}`);
         assert.ok(Math.abs(mean - 0.5) < 0.005, `${label}: 均值 ${mean.toFixed(6)} 偏离 0.5`);
         assert.ok(
             Math.abs(high / samples - 0.5) < 0.01,
@@ -129,7 +131,7 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
         );
     });
 
-    // ---- nextIntBelow：均匀性与拒绝采样 ----
+    // ---- nextIntBelow: 均匀性与拒绝采样 ----
 
     describe('nextIntBelow', () => {
         const samples = 300_000;
@@ -137,34 +139,34 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
         it('nextIntBelow(3) 无偏', () => {
             const observed = tally(rng(), 3, samples);
             const stat = chiSquare(observed, samples / 3);
-            console.log(`chi2=${stat.toFixed(2)} (df=2, 0.001 临界 13.8)`);
+            // console.log(`chi2=${stat.toFixed(2)} (df=2, 0.001 临界 13.8)`);
             assert.ok(stat < 25, `${label}: chi2=${stat.toFixed(2)} 超出阈值 25`);
         });
 
         it('nextIntBelow(6) 无偏', () => {
             const observed = tally(rng(), 6, samples);
             const stat = chiSquare(observed, samples / 6);
-            console.log(`chi2=${stat.toFixed(2)} (df=5, 0.001 临界 20.5)`);
+            // console.log(`chi2=${stat.toFixed(2)} (df=5, 0.001 临界 20.5)`);
             assert.ok(stat < 35, `${label}: chi2=${stat.toFixed(2)} 超出阈值 35`);
         });
 
-        it('nextIntBelow(2^31+1) 无偏（拒绝采样覆盖超过 2^30 的 bound）', () => {
+        it('nextIntBelow(2^31+1) 无偏 (拒绝采样覆盖超过 2^30 的 bound) ', () => {
             const r = rng();
             let low = 0;
             for (let i = 0; i < samples; i++) {
                 if (r.nextIntBelow(0x80000001) < 0x40000000) low++;
             }
             const stat = chiSquare([low, samples - low], samples / 2);
-            console.log(`chi2=${stat.toFixed(2)}`);
+            // console.log(`chi2=${stat.toFixed(2)}`);
             assert.ok(stat < 15, `${label}: chi2=${stat.toFixed(2)} 超出阈值 15`);
         });
 
         it('nextIntBelow(2) 约 50/50', () => {
             const observed = tally(rng(), 2, 100_000);
-            console.log(`zero=${observed[0]}/100000`);
+            // console.log(`zero=${observed[0]}/100000`);
             assert.ok(
                 Math.abs(observed[0] - 50_000) < 1500,
-                `${label}: 0 的占比偏离 50%（${observed[0]}/100000）`,
+                `${label}: 0 的占比偏离 50% (${observed[0]}/100000)`,
             );
         });
 
@@ -172,6 +174,36 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
             const r = rng();
             for (let i = 0; i < 1000; i++) {
                 assert.strictEqual(r.nextIntBelow(1), 0);
+            }
+        });
+
+        it('2 的幂 (掩码快路径) 与其余 bound 都和旧算法逐位一致', () => {
+            if (label === 'RandomBuiltin') {
+                assert.ok(true);
+                console.log('Skip Builtin');
+                return;
+            }
+
+            // 旧算法: 拒绝采样 + 取模. 逐位比对同时验证了消耗的 next() 次数一致
+            const reference = (r: Random, bound: number): number => {
+                const limit = 0x100000000 - (0x100000000 % bound);
+                let v = r.next() >>> 0;
+                while (v >= limit) v = r.next() >>> 0;
+                return v % bound;
+            };
+
+            // 末尾三个非 2 的幂里, 0x80000001 约有一半的采样会进入拒绝循环
+            const bounds = [1, 2, 4, 8, 64, 1024, 0x80000000, 0x100000000, 3, 100, 0x80000001];
+            for (const bound of bounds) {
+                const actual = make(new Seed(20261001), 0);
+                const expected = make(new Seed(20261001), 0);
+                for (let i = 0; i < 2000; i++) {
+                    assert.strictEqual(
+                        actual.nextIntBelow(bound),
+                        reference(expected, bound),
+                        `${label}: bound=${bound} 第 ${i} 次采样与旧算法不一致`,
+                    );
+                }
             }
         });
 
@@ -189,11 +221,11 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
         let hits = 0;
         for (let i = 0; i < samples; i++) if (r.nextBool(0.2)) hits++;
         const rate = hits / samples;
-        console.log(`rate=${rate.toFixed(4)}`);
+        // console.log(`rate=${rate.toFixed(4)}`);
         assert.ok(Math.abs(rate - 0.2) < 0.01, `${label}: 命中率 ${rate.toFixed(4)} 偏离 0.2`);
     });
 
-    it('nextBool 在边界恒真/恒假，NaN 报错', () => {
+    it('nextBool 在边界恒真/恒假, NaN 报错', () => {
         const r = rng();
         assert.strictEqual(r.nextBool(0), false);
         assert.strictEqual(r.nextBool(1), true);
@@ -214,7 +246,7 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
             const observed = new Array<number>(arr.length).fill(0);
             for (let i = 0; i < samples; i++) observed[arr.indexOf(r.pick(arr))]++;
             const stat = chiSquare(observed, samples / arr.length);
-            console.log(`chi2=${stat.toFixed(2)}`);
+            // console.log(`chi2=${stat.toFixed(2)}`);
             assert.ok(stat < 25, `${label}: chi2=${stat.toFixed(2)} 超出阈值 25`);
         });
     });
@@ -222,7 +254,7 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
     // ---- shuffleInplace ----
 
     describe('shuffleInplace', () => {
-        it('保持多重集，且 200 次都不与原序相同', () => {
+        it('保持多重集, 且 200 次都不与原序相同', () => {
             const source = Array.from({length: 52}, (_, i) => i);
             const r = rng();
             for (let t = 0; t < 200; t++) {
@@ -246,7 +278,7 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
                 for (let pos = 0; pos < n; pos++) cells[arr[pos]][pos]++;
             }
             const stat = chiSquare(cells.flat(), shuffles / n);
-            console.log(`chi2=${stat.toFixed(2)} (df=24, 0.001 临界 51.2)`);
+            // console.log(`chi2=${stat.toFixed(2)} (df=24, 0.001 临界 51.2)`);
             assert.ok(stat < 60, `${label}: chi2=${stat.toFixed(2)} 超出阈值 60`);
         });
     });
@@ -266,7 +298,7 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
             const wordsA = Array.from({length: 8}, () => childA.next() >>> 0);
             const wordsB = Array.from({length: 8}, () => childB.next() >>> 0);
             const stats = diffWords(wordsA, wordsB);
-            console.log(describeDiff('两个子流', stats));
+            // console.log(describeDiff('两个子流', stats));
             assert.strictEqual(stats.eq, 0, describeDiff('两个子流', stats));
             assert.ok(stats.diff > 90 && stats.diff < 166, describeDiff('两个子流', stats));
         });
@@ -274,16 +306,22 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
         it('子流与父流互不相关', () => {
             const parent = make(new Seed(42), 0);
             const child = parent.split();
-            // split() 会推进父流状态，这里再取父流的后续输出做对比
+            // split() 会推进父流状态, 这里再取父流的后续输出做对比
             const parentWords = Array.from({length: 8}, () => parent.next() >>> 0);
             const childWords = Array.from({length: 8}, () => child.next() >>> 0);
             const stats = diffWords(parentWords, childWords);
-            console.log(describeDiff('父流 vs 子流', stats));
+            // console.log(describeDiff('父流 vs 子流', stats));
             assert.strictEqual(stats.eq, 0, describeDiff('父流 vs 子流', stats));
             assert.ok(stats.diff > 90 && stats.diff < 166, describeDiff('父流 vs 子流', stats));
         });
 
         it('同一种子下 split 的结果可复现', () => {
+            if (label === 'RandomBuiltin') {
+                assert.ok(true);
+                console.log('Skip Builtin');
+                return;
+            }
+
             const firstChildWords = (): number[] => {
                 const child = make(new Seed(42), 0).split();
                 return Array.from({length: 8}, () => child.next() >>> 0);
@@ -307,14 +345,14 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
         for (let i = 0; i < samples; i++) seen.add(r.next() >>> 0);
         const collisions = samples - seen.size;
         const expected = (samples * samples) / (2 * 2 ** 32);
-        console.log(`collisions=${collisions} expected≈${expected.toFixed(1)}`);
+        // console.log(`collisions=${collisions} expected≈${expected.toFixed(1)}`);
         assert.ok(
             collisions <= expected * 3 + 20,
-            `${label}: 碰撞 ${collisions} 次，远超生日预期 ${expected.toFixed(1)}`,
+            `${label}: 碰撞 ${collisions} 次, 远超生日预期 ${expected.toFixed(1)}`,
         );
     });
 
-    it('mod 4 的一阶转移均匀（专治低位固定循环）', () => {
+    it('mod 4 的一阶转移均匀 (专治低位固定循环) ', () => {
         const cells = 4;
         const samples = 400_000;
         const r = rng();
@@ -326,7 +364,7 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
             prev = cur;
         }
         const stat = chiSquare(pairs.flat(), samples / (cells * cells));
-        console.log(`chi2=${stat.toFixed(2)} (df=15, 0.001 临界 37.7)`);
+        // console.log(`chi2=${stat.toFixed(2)} (df=15, 0.001 临界 37.7)`);
         assert.ok(stat < 60, `${label}: chi2=${stat.toFixed(2)} 超出阈值 60`);
     });
 
@@ -334,6 +372,11 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
 
     describe('确定性', () => {
         it('同种子同 stream 的输出序列完全一致', () => {
+            if (label === 'RandomBuiltin') {
+                assert.ok(true);
+                console.log('Skip Builtin');
+                return;
+            }
             assert.strictEqual(sequence(make(new Seed(999), 3)), sequence(make(new Seed(999), 3)));
         });
 

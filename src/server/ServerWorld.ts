@@ -45,6 +45,7 @@ import {GameOver} from "../event/events/game/GameOver.ts";
 import {RandomXor} from "../utils/math/random/RandomXor.ts";
 import type {WorldMutation} from "../world/element/WorldMutation.ts";
 import {WorldMutationS2CPacket} from "../network/packet/s2c/WorldMutationS2CPacket.ts";
+import {SeedScope} from "../world/SeedScope.ts";
 
 export class ServerWorld extends World implements NbtSerializable {
     private readonly server: NovaFlightServer;
@@ -61,7 +62,7 @@ export class ServerWorld extends World implements NbtSerializable {
 
         this.server = server;
         this.entityManager = new ServerEntityManager(this.ServerEntityHandler);
-        this.stage = new Stage(DEFAULT_PHASES, new RandomXor(seed, 1));
+        this.stage = new Stage(DEFAULT_PHASES, new RandomXor(seed, SeedScope.STAGE_SPAWN));
         this.serverTickEntity = this.serverTickEntity.bind(this);
     }
 
@@ -206,7 +207,7 @@ export class ServerWorld extends World implements NbtSerializable {
 
     public setStage(phases: PhaseConfig[]) {
         this.stage.detach();
-        this.stage = new Stage(phases, new RandomXor(this.seed, 1));
+        this.stage = new Stage(phases, new RandomXor(this.seed, SeedScope.STAGE_SPAWN));
     }
 
     public getPhase(): number {

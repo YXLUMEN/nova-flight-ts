@@ -1,11 +1,11 @@
-// 2^32 / 2^64，用于把 number 拆成 3 个 32-bit 字
+// 2^32 / 2^64, Used to split number into 3 32-bit words
 const TWO32 = 0x100000000;
 const TWO64 = 0x10000000000000000;
 
-// bigint 入参只保留低 96 bit
+// Only retained lower 96 bits of bigint
 const MASK96 = (1n << 96n) - 1n;
 
-// splitmix32 增量
+// splitmix32 increment
 const GOLDEN32 = 0x9E3779B9;
 
 export class Seed {
@@ -47,7 +47,7 @@ export class Seed {
         }
     }
 
-    /** 原始 80 bit 熵 */
+    /** raw 96 bit */
     public toBigInt(): bigint {
         return BigInt(this.w0) | (BigInt(this.w1) << 32n) | (BigInt(this.w2) << 64n);
     }
@@ -60,7 +60,6 @@ export class Seed {
         return out;
     }
 
-    /** 十进制表示 */
     public toString(): string {
         return this.toBigInt().toString(10);
     }
@@ -75,7 +74,7 @@ export class Seed {
      * - stream 用于从同一份熵分流; 不同 (种子, stream) 组合统计无关
      * - 相邻数字种子同样互不相关
      */
-    public expand(count: number, stream: number = 0): Uint32Array {
+    public expand(count: number, stream: number = 0): Uint32Array<ArrayBuffer> {
         if (!Number.isInteger(count) || count < 0) {
             throw new Error(`count must be a non-negative integer, got ${count}`);
         }
@@ -96,7 +95,7 @@ export class Seed {
         return out;
     }
 
-    /** murmur3 fmix32: 32-bit 雪崩混合 */
+    /** murmur3 fmix32: 32-bit mixing */
     private static mix32(x: number): number {
         x = Math.imul(x ^ (x >>> 16), 0x85EBCA6B);
         x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35);

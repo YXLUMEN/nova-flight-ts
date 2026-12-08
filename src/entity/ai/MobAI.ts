@@ -3,12 +3,13 @@ import type {Vec2} from "../../utils/math/Vec2.ts";
 import type {EntityAi} from "./EntityAi.ts";
 import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import type {Entity} from "../Entity.ts";
+import type {Random} from "../../utils/math/random/Random.ts";
 import {getNearestEntityByVec} from "../../utils/math/collide.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
 import {MutVec2} from "../../utils/math/MutVec2.ts";
 import {EntityAttributes} from "../attribute/EntityAttributes.ts";
-import {SimpleRandom} from "../../utils/math/random/SimpleRandom.ts";
 import {EntityPredicates} from "../../world/predicate/EntityPredicates.ts";
+import {RandomXor32} from "../../utils/math/random/RandomXor32.ts";
 
 export const enum AiBehavior {
     Idle,
@@ -23,7 +24,7 @@ export class MobAI implements EntityAi {
 
     private readonly entity: MobEntity;
     private readonly dir = new MutVec2(1, 0);
-    private readonly random: SimpleRandom;
+    private readonly random: Random;
 
     private readonly targetPos = MutVec2.zero();
     private target: Entity | null = null;
@@ -35,7 +36,7 @@ export class MobAI implements EntityAi {
 
     public constructor(entity: MobEntity) {
         this.entity = entity;
-        this.random = new SimpleRandom(entity.getId());
+        this.random = new RandomXor32(entity.getId());
     }
 
     public tick(): void {
@@ -102,10 +103,6 @@ export class MobAI implements EntityAi {
         } else {
             this.setBehavior(AiBehavior.Chase);
         }
-    }
-
-    public setSeed(seed: number): void {
-        this.random.setState(seed);
     }
 
     public isDisabled(): boolean {

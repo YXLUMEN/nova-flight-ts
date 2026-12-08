@@ -12,8 +12,8 @@ export function randInt(min: number, max: number) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-export function shortUUID(len: number): string {
-    return Math.random().toString(len).slice(2, 10);
+export function shortUUID(length: number): string {
+    return Array.from({length}, () => Math.floor(Math.random() * 16).toString(16)).join('');
 }
 
 export function squareDistVec2(a: Vec2, b: Vec2) {

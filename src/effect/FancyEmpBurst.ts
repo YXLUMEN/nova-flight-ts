@@ -448,33 +448,33 @@ export class FancyEmpBurst implements VisualEffect {
 
     private initClient() {
         const random = new RandomMulberry(this.seed);
-        const rng = random.nextFloat.bind(random);
+        const rnd = random.nextFloat.bind(random);
 
         const boltCount = this.radius < 140 ? 8 : this.radius < 320 ? 10 : 12;
         const maxBranches = this.radius > 700 ? 1 : 2;
 
         for (let i = 0; i < boltCount; i++) {
-            const branchCount = maxBranches === 1 ? 1 : 1 + (rng() < 0.6 ? 1 : 0);
+            const branchCount = maxBranches === 1 ? 1 : 1 + (rnd() < 0.6 ? 1 : 0);
             const branches: BoltBranch[] = [];
 
             for (let k = 0; k < branchCount; k++) {
                 branches.push({
-                    at: 0.45 + rng() * 0.30,
-                    spread: (rng() < 0.5 ? -1 : 1) * (0.28 + rng() * 0.45),
-                    len: 0.28 + rng() * 0.30,
-                    seed: rng() * 1000,
+                    at: 0.45 + rnd() * 0.30,
+                    spread: (rnd() < 0.5 ? -1 : 1) * (0.28 + rnd() * 0.45),
+                    len: 0.28 + rnd() * 0.30,
+                    seed: rnd() * 1000,
                 });
             }
 
             this.bolts.push({
-                angle: (i / boltCount) * TAU + (rng() - 0.5) * 0.55,
-                delay: 0.015 + rng() * 0.085,
-                travel: 0.10 + rng() * 0.08,
-                life: 0.34 + rng() * 0.22,
-                jitter: 0.65 + rng() * 0.9,
-                width: 0.7 + rng() * 0.55,
-                seed: rng() * 1000,
-                curve: (rng() < 0.5 ? -1 : 1) * (0.3 + rng() * 0.9),
+                angle: (i / boltCount) * TAU + (rnd() - 0.5) * 0.55,
+                delay: 0.015 + rnd() * 0.085,
+                travel: 0.10 + rnd() * 0.08,
+                life: 0.34 + rnd() * 0.22,
+                jitter: 0.65 + rnd() * 0.9,
+                width: 0.7 + rnd() * 0.55,
+                seed: rnd() * 1000,
+                curve: (rnd() < 0.5 ? -1 : 1) * (0.3 + rnd() * 0.9),
                 branches,
                 pts: [],
             });
@@ -483,45 +483,45 @@ export class FancyEmpBurst implements VisualEffect {
         const crawlerCount = this.radius < 80 ? 5 : 9;
         for (let i = 0; i < crawlerCount; i++) {
             this.crawlers.push({
-                a: rng() * TAU,
-                span: 0.14 + rng() * 0.22,
-                speed: 0.35 + rng() * 0.8,
-                seed: rng() * 1000,
+                a: rnd() * TAU,
+                span: 0.14 + rnd() * 0.22,
+                speed: 0.35 + rnd() * 0.8,
+                seed: rnd() * 1000,
             });
         }
 
         const ionCount = this.radius > 700 ? 20 : 40;
         for (let i = 0; i < ionCount; i++) {
             this.ions.push({
-                a: rng() * TAU,
-                v: 0.35 + rng() * 0.85,
-                size: 0.9 + rng() * 1.9,
-                delay: 0.03 + rng() * 0.14,
-                life: 0.30 + rng() * 0.45,
-                seed: rng() * 1000,
-                dir: rng() < 0.5 ? -1 : 1,
+                a: rnd() * TAU,
+                v: 0.35 + rnd() * 0.85,
+                size: 0.9 + rnd() * 1.9,
+                delay: 0.03 + rnd() * 0.14,
+                life: 0.30 + rnd() * 0.45,
+                seed: rnd() * 1000,
+                dir: rnd() < 0.5 ? -1 : 1,
             });
         }
 
         for (let i = 0; i < 16; i++) {
             this.streaks.push({
-                a: rng() * TAU,
-                delay: 0.04 + rng() * 0.16,
-                life: 0.16 + rng() * 0.20,
-                speed: 1.6 + rng() * 3.4,
-                len: 0.05 + rng() * 0.09,
-                width: 1 + rng() * 1.2,
+                a: rnd() * TAU,
+                delay: 0.04 + rnd() * 0.16,
+                life: 0.16 + rnd() * 0.20,
+                speed: 1.6 + rnd() * 3.4,
+                len: 0.05 + rnd() * 0.09,
+                width: 1 + rnd() * 1.2,
             });
         }
 
         const residualCount = this.radius < 80 ? 3 : 7;
         for (let i = 0; i < residualCount; i++) {
             this.residuals.push({
-                a: rng() * TAU,
-                len: 0.30 + rng() * 0.55,
-                seed: rng() * 1000,
-                delay: 0.40 + rng() * 0.28,
-                life: 0.07 + rng() * 0.09,
+                a: rnd() * TAU,
+                len: 0.30 + rnd() * 0.55,
+                seed: rnd() * 1000,
+                delay: 0.40 + rnd() * 0.28,
+                life: 0.07 + rnd() * 0.09,
             });
         }
     }

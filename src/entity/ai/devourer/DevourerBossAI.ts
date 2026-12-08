@@ -151,9 +151,6 @@ export class DevourerBossAI implements EntityAi {
     public decision(): void {
     }
 
-    public setSeed(): void {
-    }
-
     public isDisabled(): boolean {
         return this.disabled;
     }

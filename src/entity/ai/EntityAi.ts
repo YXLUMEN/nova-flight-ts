@@ -5,8 +5,6 @@ export interface EntityAi extends NbtSerializable {
 
     decision(): void;
 
-    setSeed(seed: number): void;
-
     isDisabled(): boolean;
 
     setDisabled(disabled: boolean): void;

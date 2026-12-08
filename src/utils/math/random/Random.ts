@@ -1,23 +1,23 @@
 import {Seed} from "./Seed.ts";
 
 export abstract class Random {
-    /** 下一个 uint32（0 – 2^32-1） */
+    /** next u32 (0 – 2^32-1) */
     public abstract next(): number;
 
     public nextFloat(): number {
         return (this.next() >>> 0) / 0x100000000;
     }
 
-    /** 均匀 [0,1), 53 bit 精度 */
+    /** Uniform [0,1), 53-bit precision */
     public nextDouble(): number {
-        // hi 取 27 bit、lo 取 26 bit, 合计 53 bit；权重必须是 2^26。
+        // hi takes 27 bits, lo takes 26 bits, totaling 53 bits; the weight must be 2^26
         const hi = this.next() >>> 0;
         const lo = this.next() >>> 0;
         return ((hi >>> 5) * 0x4000000 + (lo >>> 6)) / 0x20000000000000;
     }
 
     public nextBool(probability: number = 0.5): boolean {
-        // NaN 报错
+        // throw when NaN
         if (!(probability >= 0)) {
             throw new RangeError(`probability must be a number in [0, 1], got ${probability}`);
         }
@@ -30,7 +30,13 @@ export abstract class Random {
         if (!Number.isInteger(bound) || bound <= 0 || bound > 0x100000000) {
             throw new TypeError(`bound must be an integer in [1, 2^32], got ${bound}`);
         }
-        // 拒绝采样:丢弃落在 [limit, 2^32) 的值, 使 limit 能被 bound 整除
+
+        // 2^n quick path, 2^n-1 slowdown ~4%
+        if ((bound & (bound - 1)) === 0) {
+            return ((this.next() >>> 0) & (bound - 1)) >>> 0;
+        }
+
+        // Discard values falling within the range of [limit, 2^32) so that limit is divisible by bound
         const limit = 0x100000000 - (0x100000000 % bound);
         let v = this.next() >>> 0;
         while (v >= limit) {
@@ -41,28 +47,28 @@ export abstract class Random {
 
     public nextInt(min: number, max: number): number {
         if (!Number.isInteger(min) || !Number.isInteger(max)) {
-            throw new TypeError(`nextInt bounds must be integers, got (${min}, ${max})`);
+            throw new TypeError(`bounds must be integers, got (${min}, ${max})`);
         }
         if (max < min) {
-            throw new RangeError(`nextInt requires min <= max, got (${min}, ${max})`);
+            throw new RangeError(`requires min <= max, got (${min}, ${max})`);
         }
         const span = max - min;
         if (span >= 0x100000000) {
-            throw new RangeError(`nextInt span must be < 2^32, got (${min}, ${max})`);
+            throw new RangeError(`span must be < 2^32, got (${min}, ${max})`);
         }
         return min + this.nextIntBelow(span + 1);
     }
 
     public range(min: number, max: number) {
         if (max < min) {
-            throw new RangeError(`nextInt requires min <= max, got (${min}, ${max})`);
+            throw new RangeError(`requires min <= max, got (${min}, ${max})`);
         }
         return min + this.nextDouble() * (max - min);
     }
 
     public rangeFloat(min: number, max: number) {
         if (max < min) {
-            throw new RangeError(`nextInt requires min <= max, got (${min}, ${max})`);
+            throw new RangeError(`requires min <= max, got (${min}, ${max})`);
         }
         return min + this.nextFloat() * (max - min);
     }
@@ -90,7 +96,7 @@ export abstract class Random {
         return result;
     }
 
-    /** Fisher–Yates 就地洗牌, 无取模偏差 */
+    /** Fisher–Yates inplace shuffle, no modulo bias*/
     public shuffleInplace<T>(arr: T[]): T[] {
         for (let i = arr.length - 1; i > 0; i--) {
             const j = this.nextIntBelow(i + 1);
@@ -101,21 +107,16 @@ export abstract class Random {
         return arr;
     }
 
-    /**
-     * 从当前流派生出一个同类型、统计无关的子生成器。
-     * 注意: 会推进父流状态, 因此连续两次 split() 得到的子流不同。
-     */
+    /** Generate a sub-generator of the same type but unrelated to statistics from the current genre. */
     public split(): this {
-        // 取 3 次输出（每次混合两次 next(), 降低弱低位子类的残留相关性）
-        const words = [0, 0, 0];
+        // Take 3 outputs to reduce the residual correlation of weak low-bit subclasses
+        const words = new Uint32Array(3);
         for (let i = 0; i < words.length; i++) {
             const a = this.next() >>> 0;
             const b = this.next() >>> 0;
             words[i] = (Math.imul(a ^ (a >>> 16), 0x85EBCA6B) ^ b) >>> 0;
         }
-        const seed = new Seed(
-            BigInt(words[0]) | (BigInt(words[1]) << 32n) | (BigInt(words[2]) << 64n)
-        );
+        const seed = new Seed(words);
         const Ctor = this.constructor as new (seed: Seed, stream?: number) => this;
         return new Ctor(seed, 0);
     }

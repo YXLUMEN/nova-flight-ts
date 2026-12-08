@@ -13,9 +13,6 @@ export class EmptyAi implements EntityAi {
     public decision(): void {
     }
 
-    public setSeed(): void {
-    }
-
     public isDisabled(): boolean {
         return true;
     }
