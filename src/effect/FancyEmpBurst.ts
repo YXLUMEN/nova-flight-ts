@@ -1,23 +1,21 @@
 import type {VisualEffect} from "./VisualEffect.ts";
 import type {VisualEffectType} from "./VisualEffectType.ts";
 import type {Vec2} from "../utils/math/Vec2.ts";
-import type {PacketCodec} from "../network/codec/PacketCodec.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
 import type {SpriteCtx} from "../client/render/cache/LRURenderCache.ts";
-import {clamp, easeOutCubic, easeOutQuad, lerp, mulberry32, noise1, smoothstep, TAU} from "../utils/math/math.ts";
+import {clamp, easeOutCubic, easeOutQuad, lerp, noise1, smoothstep, TAU} from "../utils/math/math.ts";
 import {isRangeInView} from "../utils/render/render.ts";
 import {buildSprite} from "../client/render/cache/RenderCache.ts";
 import {isClient, isServer} from "../configs/RuntimeConfig.ts";
 import {appEvent} from "../event/EventBus.ts";
-import {PacketCodecs} from "../network/codec/PacketCodecs.ts";
 import {VisualEffectTypes} from "./VisualEffectTypes.ts";
 import {AABB} from "../utils/math/AABB.ts";
 import {MemoryLRU} from "../utils/collection/MemoryLRU.ts";
+import {RandomMulberry} from "../utils/math/random/RandomMulberry.ts";
 
-const LIFE = 17;
+const LIFE = 0.82;
 const WAVE_START = 0.04;
 const WAVE_DUR = 0.44;
-const MAX_TARGETS = 8;
 
 const COLOR_DEEP = '#2b6bff';
 const COLOR_MID = '#6fd8ff';
@@ -25,163 +23,54 @@ const COLOR_CORE = '#f2feff';
 const COLOR_SPARK = '#d8f7ff';
 
 export class FancyEmpBurst implements VisualEffect {
-    public static readonly PACKET_CODEC: PacketCodec<FancyEmpBurst> = PacketCodecs.of(
-        (writer, value) => {
-            PacketCodecs.VECTOR2D.encode(writer, value.pos);
-            writer.writeUint16(value.radius);
-            writer.writeUint32(value.seed);
-            writer.writeVarUint(value.targets.length);
-            for (const target of value.targets) {
-                const angle = ((target.angle % TAU) + TAU) % TAU;
-                writer.writeInt8(Math.round(angle / TAU * 255) & 0xFF);
-                writer.writeUint16(Math.min(0xFFFF, Math.round(target.dist)));
-            }
-        },
-        reader => {
-            const pos = PacketCodecs.VECTOR2D.decode(reader);
-            const radius = reader.readUint16();
-            const seed = reader.readUint32();
-            const count = reader.readVarUint();
-            const targets: EMPBurstTarget[] = [];
-
-            for (let i = 0; i < count; i++) {
-                const angle = reader.readUint8() / 255 * TAU;
-                const dist = reader.readUint16();
-                if (i < MAX_TARGETS) targets.push({angle, dist});
-            }
-
-            return new FancyEmpBurst(pos, radius, seed, targets);
-        }
-    );
-
     private static BAKE_CACHE: MemoryLRU<BakeLayer, ImageBitmap>;
 
     public readonly pos: Vec2;
     public readonly radius: number;
     public readonly seed: number;
-    public readonly targets: readonly EMPBurstTarget[];
 
-    private readonly segCount: number;
+    private readonly segCount: number = 0;
+
     private readonly bolts: Bolt[] = null!;
     private readonly crawlers: Crawler[] = null!;
     private readonly ions: Ion[] = null!;
     private readonly streaks: Streak[] = null!;
     private readonly residuals: Residual[] = null!;
 
-    private readonly coreSeed: number = 0;
-    private prevAge = 0;
-    private age = 0;
+    private prevT = 0;
+    private t = 0;
 
     public constructor(
         pos: Vec2,
         radius: number,
         seed: number = FancyEmpBurst.randomSeed(),
-        targets: readonly EMPBurstTarget[] = [],
     ) {
         this.pos = pos;
         this.radius = clamp(Math.round(radius), 1, 0xFFFF);
         this.seed = seed >>> 0;
-        this.targets = targets.slice(0, MAX_TARGETS);
-        this.segCount = Math.max(10, Math.min(22, Math.round(this.radius / 12)));
-
         if (isServer) return;
+
+        this.segCount = Math.max(10, Math.min(22, Math.round(this.radius / 12)));
         this.bolts = [];
         this.crawlers = [];
         this.ions = [];
         this.streaks = [];
         this.residuals = [];
 
-        const rnd = mulberry32(this.seed);
-        this.coreSeed = rnd() * 100;
-
-        const boltCount = this.radius < 140 ? 8 : this.radius < 320 ? 10 : 12;
-        const maxBranches = this.radius > 700 ? 1 : 2;
-
-        for (let i = 0; i < boltCount; i++) {
-            const branchCount = maxBranches === 1 ? 1 : 1 + (rnd() < 0.6 ? 1 : 0);
-            const branches: BoltBranch[] = [];
-
-            for (let k = 0; k < branchCount; k++) {
-                branches.push({
-                    at: 0.45 + rnd() * 0.30,
-                    spread: (rnd() < 0.5 ? -1 : 1) * (0.28 + rnd() * 0.45),
-                    len: 0.28 + rnd() * 0.30,
-                    seed: rnd() * 1000,
-                });
-            }
-
-            this.bolts.push({
-                angle: (i / boltCount) * TAU + (rnd() - 0.5) * 0.55,
-                delay: 0.015 + rnd() * 0.085,
-                travel: 0.10 + rnd() * 0.08,
-                life: 0.34 + rnd() * 0.22,
-                jitter: 0.65 + rnd() * 0.9,
-                width: 0.7 + rnd() * 0.55,
-                seed: rnd() * 1000,
-                curve: (rnd() < 0.5 ? -1 : 1) * (0.3 + rnd() * 0.9),
-                branches,
-                pts: [],
-            });
-        }
-
-        const crawlerCount = this.radius < 80 ? 5 : 9;
-        for (let i = 0; i < crawlerCount; i++) {
-            this.crawlers.push({
-                a: rnd() * TAU,
-                span: 0.14 + rnd() * 0.22,
-                speed: 0.35 + rnd() * 0.8,
-                seed: rnd() * 1000,
-            });
-        }
-
-        const ionCount = this.radius > 700 ? 20 : 40;
-        for (let i = 0; i < ionCount; i++) {
-            this.ions.push({
-                a: rnd() * TAU,
-                v: 0.35 + rnd() * 0.85,
-                size: 0.9 + rnd() * 1.9,
-                delay: 0.03 + rnd() * 0.14,
-                life: 0.30 + rnd() * 0.45,
-                seed: rnd() * 1000,
-                dir: rnd() < 0.5 ? -1 : 1,
-            });
-        }
-
-        for (let i = 0; i < 16; i++) {
-            this.streaks.push({
-                a: rnd() * TAU,
-                delay: 0.04 + rnd() * 0.16,
-                life: 0.16 + rnd() * 0.20,
-                speed: 1.6 + rnd() * 3.4,
-                len: 0.05 + rnd() * 0.09,
-                width: 1 + rnd() * 1.2,
-            });
-        }
-
-        const residualCount = this.radius < 80 ? 3 : 7;
-        for (let i = 0; i < residualCount; i++) {
-            this.residuals.push({
-                a: rnd() * TAU,
-                len: 0.30 + rnd() * 0.55,
-                seed: rnd() * 1000,
-                delay: 0.40 + rnd() * 0.28,
-                life: 0.07 + rnd() * 0.09,
-            });
-        }
+        this.initClient();
     }
 
     public getType(): VisualEffectType<FancyEmpBurst> {
-        return VisualEffectTypes.FANCY_EMP_BURST;
+        return VisualEffectTypes.NONE;
     }
 
-    public tick(): void {
-        this.prevAge = this.age++;
+    public tick(_: number, fixed: number): void {
+        this.prevT = this.t;
+        this.t += fixed;
     }
 
     public render(ctx: CanvasRenderingContext2D, tickDelta: number): void {
-        const age = lerp(tickDelta, this.prevAge, this.age);
-        if (age < 0 || age > LIFE) return;
-        const t = age / LIFE;
+        const t = lerp(tickDelta, this.prevT, this.t);
 
         const R = this.radius;
         const waveP = clamp((t - WAVE_START) / WAVE_DUR, 0, 1);
@@ -198,10 +87,9 @@ export class FancyEmpBurst implements VisualEffect {
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.translate(this.pos.x, this.pos.y);
-        ctx.setLineDash([]);
 
         this.renderCore(ctx, R, ringR, charge, blast, fade, endFade);
-        this.renderWave(ctx, R, ringR, waveP, fade, t);
+        this.renderWave(ctx, R, ringR, waveP, fade);
         this.renderBolts(ctx, R, ringR, waveP, t, slot);
 
         if (ringR > 1 && waveP > 0.08) this.renderCrawlers(ctx, R, ringR, waveFade, t, slot);
@@ -209,7 +97,6 @@ export class FancyEmpBurst implements VisualEffect {
         this.renderBlastLines(ctx, R, t);
         this.renderParticles(ctx, R, t);
         this.renderAfterglow(ctx, R, t);
-        this.renderTargets(ctx, R, ringR, t);
 
         ctx.restore();
     }
@@ -219,11 +106,11 @@ export class FancyEmpBurst implements VisualEffect {
     }
 
     public isAlive(): boolean {
-        return this.age < LIFE;
+        return this.t < LIFE;
     }
 
     public kill(): void {
-        this.age = LIFE;
+        this.t = LIFE;
     }
 
     private renderCore(
@@ -252,7 +139,6 @@ export class FancyEmpBurst implements VisualEffect {
         ringR: number,
         waveP: number,
         fade: number,
-        t: number,
     ): void {
         if (ringR <= 1 || fade <= 0.001) return;
 
@@ -260,12 +146,7 @@ export class FancyEmpBurst implements VisualEffect {
         this.strokeRing(ctx, ringR, 18 * (1 - waveP * 0.55) + 3, COLOR_DEEP, 0.09 * fade);
         this.strokeRing(ctx, ringR, 7 * (1 - waveP * 0.5) + 1.5, COLOR_MID, 0.28 * fade);
         this.strokeRing(ctx, ringR, Math.max(1.2, R * 0.0045), COLOR_CORE, 0.45 * fade);
-
-        // 断续电痕：让前缘有缺口，避免看起来像画出来的圆
-        ctx.setLineDash([16, 7, 3, 6, 11, 5]);
-        ctx.lineDashOffset = -t * 180;
         this.strokeRing(ctx, ringR * 1.002, Math.max(1.3, R * 0.006), COLOR_CORE, 0.85 * fade);
-        ctx.setLineDash([]);
     }
 
     private renderBolts(
@@ -418,6 +299,10 @@ export class FancyEmpBurst implements VisualEffect {
     }
 
     private renderParticles(ctx: CanvasRenderingContext2D, R: number, t: number): void {
+        ctx.beginPath();
+        ctx.strokeStyle = COLOR_SPARK;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1;
         for (const s of this.streaks) {
             const local = t - s.delay;
             if (local < 0 || local > s.life) continue;
@@ -428,14 +313,10 @@ export class FancyEmpBurst implements VisualEffect {
             if (r0 > R * 1.25) continue;
 
             const dx = Math.cos(s.a), dy = Math.sin(s.a);
-            ctx.globalAlpha = (1 - p) * 0.55;
-            ctx.strokeStyle = COLOR_SPARK;
-            ctx.lineWidth = s.width;
-            ctx.beginPath();
             ctx.moveTo(dx * r0, dy * r0);
             ctx.lineTo(dx * r1, dy * r1);
-            ctx.stroke();
         }
+        ctx.stroke();
     }
 
     private renderAfterglow(ctx: CanvasRenderingContext2D, R: number, t: number): void {
@@ -443,6 +324,27 @@ export class FancyEmpBurst implements VisualEffect {
 
         const u = clamp((t - 0.40) / (LIFE - 0.40), 0, 1);
         const a = (1 - u) * (1 - u);
+        const afterR = R * (1 + 0.22 * easeOutQuad(u));
+
+        ctx.globalAlpha = 0.075 * a;
+        this.drawSprite(ctx, BakeLayer.GLOW, afterR * 1.5);
+
+        this.strokeRing(ctx, afterR, 8 * (1 - u) + 2, COLOR_DEEP, 0.08 * a);
+
+        ctx.setLineDash([5, 10, 2, 6]);
+        ctx.lineDashOffset = -t * 50;
+        this.strokeRing(ctx, afterR, 1.2, COLOR_MID, 0.38 * a);
+        ctx.setLineDash([]);
+
+        // 向内回缩的二次波
+        const cu = clamp((t - 0.44) / (LIFE - 0.46), 0, 1);
+        if (cu > 0 && cu < 1) {
+            const cr = R * (1 - 0.60 * cu * cu);
+            ctx.setLineDash([2, 9]);
+            ctx.lineDashOffset = t * 30;
+            this.strokeRing(ctx, cr, 1.1, COLOR_MID, 0.13 * (1 - cu));
+            ctx.setLineDash([]);
+        }
 
         // 残余放电：从中心重新打向不同方向的小电弧
         for (const r of this.residuals) {
@@ -482,75 +384,6 @@ export class FancyEmpBurst implements VisualEffect {
         this.drawSprite(ctx, BakeLayer.HOT, R * 0.50);
     }
 
-    private renderTargets(
-        ctx: CanvasRenderingContext2D,
-        R: number,
-        ringR: number,
-        t: number,
-    ): void {
-        if (this.targets.length === 0) return;
-
-        for (let i = 0; i < this.targets.length; i++) {
-            const target = this.targets[i];
-            const dist = target.dist;
-            if (dist < 1) continue;
-
-            const reach = ringR / dist;
-            if (reach < 0.50 || reach > 1.18) continue;
-
-            const hit = timeAtRadius(R, dist);
-            const flash = t >= hit ? clamp(1 - (t - hit) / 0.18, 0, 1) : 0;
-            const tendril = smoothstep(0.50, 0.72, reach) * (1 - smoothstep(0.96, 1.16, reach));
-            const tx = Math.cos(target.angle) * dist;
-            const ty = Math.sin(target.angle) * dist;
-            const startR = Math.min(dist, ringR * 0.985);
-            const length = dist - startR;
-
-            if (tendril > 0.02 && length > 2) {
-                const jitter = Math.min(R * 0.030, length * 0.35);
-                const nx = -ty / dist, ny = tx / dist;
-                const slot = Math.floor(t * 22);
-
-                ctx.beginPath();
-                for (let s = 0; s <= 5; s++) {
-                    const sf = s / 5;
-                    const rr = startR + length * sf;
-                    const env = Math.sin(Math.PI * sf);
-                    const off = env * jitter * noise1(sf * 4.2 + this.seed + i * 9.7 + slot * 2.3);
-                    const x = Math.cos(target.angle) * rr + nx * off;
-                    const y = Math.sin(target.angle) * rr + ny * off;
-                    s === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-                }
-
-                ctx.strokeStyle = COLOR_DEEP;
-                ctx.lineWidth = Math.max(3, R * 0.018);
-                ctx.globalAlpha = tendril * 0.25;
-                ctx.stroke();
-
-                ctx.strokeStyle = COLOR_CORE;
-                ctx.lineWidth = Math.max(1, R * 0.0045);
-                ctx.globalAlpha = tendril * 0.85;
-                ctx.stroke();
-            }
-
-            if (flash > 0.02) {
-                const u = 1 - flash;
-                ctx.save();
-                ctx.translate(tx, ty);
-                ctx.globalAlpha = flash * 0.60;
-                this.drawSprite(ctx, BakeLayer.HOT, R * 0.11 * (0.8 + flash * 0.8));
-                ctx.restore();
-
-                ctx.globalAlpha = flash * 0.50;
-                ctx.strokeStyle = COLOR_CORE;
-                ctx.lineWidth = Math.max(1, R * 0.004);
-                ctx.beginPath();
-                ctx.arc(tx, ty, R * (0.02 + 0.08 * u), 0, TAU);
-                ctx.stroke();
-            }
-        }
-    }
-
     private buildBolt(b: Bolt, len: number, slot: number, waveP: number): void {
         const R = this.radius;
         const segs = this.segCount;
@@ -586,24 +419,8 @@ export class FancyEmpBurst implements VisualEffect {
         ctx.globalAlpha = alpha;
         ctx.strokeStyle = color;
         ctx.lineWidth = width;
-        this.ringPath(ctx, r);
-    }
-
-    private ringPath(ctx: CanvasRenderingContext2D, r: number): void {
-        const N = 56;
         ctx.beginPath();
-
-        for (let i = 0; i <= N; i++) {
-            const a = (i / N) * TAU;
-            const wob = 1
-                + 0.016 * noise1(a * 2.6 + this.coreSeed)
-                + 0.006 * noise1(a * 6.4 + this.coreSeed * 2);
-            const rr = r * wob;
-            const x = Math.cos(a) * rr;
-            const y = Math.sin(a) * rr;
-            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
-
+        ctx.arc(0, 0, r, 0, TAU);
         ctx.stroke();
     }
 
@@ -627,6 +444,86 @@ export class FancyEmpBurst implements VisualEffect {
         if (size <= 0.5) return;
         const bitmap = FancyEmpBurst.bake(layer);
         ctx.drawImage(bitmap, x - size * 0.5, y - size * 0.5, size, size);
+    }
+
+    private initClient() {
+        const random = new RandomMulberry(this.seed);
+        const rng = random.nextFloat.bind(random);
+
+        const boltCount = this.radius < 140 ? 8 : this.radius < 320 ? 10 : 12;
+        const maxBranches = this.radius > 700 ? 1 : 2;
+
+        for (let i = 0; i < boltCount; i++) {
+            const branchCount = maxBranches === 1 ? 1 : 1 + (rng() < 0.6 ? 1 : 0);
+            const branches: BoltBranch[] = [];
+
+            for (let k = 0; k < branchCount; k++) {
+                branches.push({
+                    at: 0.45 + rng() * 0.30,
+                    spread: (rng() < 0.5 ? -1 : 1) * (0.28 + rng() * 0.45),
+                    len: 0.28 + rng() * 0.30,
+                    seed: rng() * 1000,
+                });
+            }
+
+            this.bolts.push({
+                angle: (i / boltCount) * TAU + (rng() - 0.5) * 0.55,
+                delay: 0.015 + rng() * 0.085,
+                travel: 0.10 + rng() * 0.08,
+                life: 0.34 + rng() * 0.22,
+                jitter: 0.65 + rng() * 0.9,
+                width: 0.7 + rng() * 0.55,
+                seed: rng() * 1000,
+                curve: (rng() < 0.5 ? -1 : 1) * (0.3 + rng() * 0.9),
+                branches,
+                pts: [],
+            });
+        }
+
+        const crawlerCount = this.radius < 80 ? 5 : 9;
+        for (let i = 0; i < crawlerCount; i++) {
+            this.crawlers.push({
+                a: rng() * TAU,
+                span: 0.14 + rng() * 0.22,
+                speed: 0.35 + rng() * 0.8,
+                seed: rng() * 1000,
+            });
+        }
+
+        const ionCount = this.radius > 700 ? 20 : 40;
+        for (let i = 0; i < ionCount; i++) {
+            this.ions.push({
+                a: rng() * TAU,
+                v: 0.35 + rng() * 0.85,
+                size: 0.9 + rng() * 1.9,
+                delay: 0.03 + rng() * 0.14,
+                life: 0.30 + rng() * 0.45,
+                seed: rng() * 1000,
+                dir: rng() < 0.5 ? -1 : 1,
+            });
+        }
+
+        for (let i = 0; i < 16; i++) {
+            this.streaks.push({
+                a: rng() * TAU,
+                delay: 0.04 + rng() * 0.16,
+                life: 0.16 + rng() * 0.20,
+                speed: 1.6 + rng() * 3.4,
+                len: 0.05 + rng() * 0.09,
+                width: 1 + rng() * 1.2,
+            });
+        }
+
+        const residualCount = this.radius < 80 ? 3 : 7;
+        for (let i = 0; i < residualCount; i++) {
+            this.residuals.push({
+                a: rng() * TAU,
+                len: 0.30 + rng() * 0.55,
+                seed: rng() * 1000,
+                delay: 0.40 + rng() * 0.28,
+                life: 0.07 + rng() * 0.09,
+            });
+        }
     }
 
     private static bake(layer: BakeLayer): ImageBitmap {
@@ -685,73 +582,62 @@ export class FancyEmpBurst implements VisualEffect {
     }
 }
 
-export interface EMPBurstTarget {
-    readonly angle: number;
-    readonly dist: number;
-}
-
 interface BoltBranch {
-    readonly at: number;
-    readonly spread: number;
-    readonly len: number;
-    readonly seed: number;
+    at: number;
+    spread: number;
+    len: number;
+    seed: number;
 }
 
 interface Bolt {
-    readonly angle: number;
-    readonly delay: number;
-    readonly travel: number;
-    readonly life: number;
-    readonly jitter: number;
-    readonly width: number;
-    readonly curve: number;
-    readonly seed: number;
-    readonly branches: BoltBranch[];
-    readonly pts: number[];
+    angle: number;
+    delay: number;
+    travel: number;
+    life: number;
+    jitter: number;
+    width: number;
+    curve: number;
+    seed: number;
+    branches: BoltBranch[];
+    pts: number[];
 }
 
 interface Crawler {
-    readonly a: number;
-    readonly span: number;
-    readonly speed: number;
-    readonly seed: number;
+    a: number;
+    span: number;
+    speed: number;
+    seed: number;
 }
 
 interface Ion {
-    readonly a: number;
-    readonly v: number;
-    readonly size: number;
-    readonly delay: number;
-    readonly life: number;
-    readonly seed: number;
-    readonly dir: number;
+    a: number;
+    v: number;
+    size: number;
+    delay: number;
+    life: number;
+    seed: number;
+    dir: number;
 }
 
 interface Streak {
-    readonly a: number;
-    readonly delay: number;
-    readonly life: number;
-    readonly speed: number;
-    readonly len: number;
-    readonly width: number;
+    a: number;
+    delay: number;
+    life: number;
+    speed: number;
+    len: number;
+    width: number;
 }
 
 interface Residual {
-    readonly a: number;
-    readonly len: number;
-    readonly seed: number;
-    readonly delay: number;
-    readonly life: number;
+    a: number;
+    len: number;
+    seed: number;
+    delay: number;
+    life: number;
 }
 
 const enum BakeLayer {
     GLOW,
     HOT,
     DOT,
-}
-
-function timeAtRadius(radius: number, dist: number): number {
-    const q = clamp((dist / radius - 0.02) / 0.98, 0, 1);
-    const waveP = 1 - Math.cbrt(1 - q);
-    return WAVE_START + WAVE_DUR * waveP;
 }

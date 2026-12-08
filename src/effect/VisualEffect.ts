@@ -4,7 +4,7 @@ import type {ViewRect} from "../client/render/Camera.ts";
 export interface VisualEffect {
     getType(): VisualEffectType<any>;
 
-    tick(tickDelta: number): void;
+    tick(tickDelta: number, fixed: number): void;
 
     render(ctx: CanvasRenderingContext2D, alpha: number): void;
 

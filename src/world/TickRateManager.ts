@@ -14,6 +14,10 @@ export class TickRateManager {
         return this.tps;
     }
 
+    public fixed() {
+        return 0.05;
+    }
+
     public setRate(tps: number) {
         this.tps = clamp(tps, 1, 160);
         this.perTick = 1 / this.tps;
