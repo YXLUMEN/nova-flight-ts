@@ -175,6 +175,11 @@ export class WrapperSet<T extends Comparable> implements HashSet<T> {
         return true;
     }
 
+    public addAll(entries: Iterable<Readonly<T>>): this {
+        for (const entry of entries) this.add(entry);
+        return this;
+    }
+
     /**
      * 判断外部值（可能不是 {@link Comparable}）是否属于本集合。
      * 若该值提供 hashCode，则沿用本集合的 hashCode/equals 语义；

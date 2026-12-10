@@ -56,23 +56,6 @@ html, body {
     cursor: crosshair;
 }
 
-#gui {
-    position: fixed;
-    inset: 0;
-    display: block;
-    width: 100vw;
-    height: 100vh;
-    cursor: default;
-}
-
-#gui.hidden {
-    display: none;
-}
-
-#gui.mute {
-    pointer-events: none;
-}
-
 .skill {
     padding: 4px;
     background-color: #cfe3ff;
@@ -100,4 +83,8 @@ html, body {
     src: url("/font/minecraft.woff") format("woff");
     font-weight: normal;
     font-style: normal;
+}
+
+.inventory-proxy {
+    display: none;
 }

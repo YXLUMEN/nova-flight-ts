@@ -4,7 +4,6 @@ import type {TranslatableText} from "../../i18n/TranslatableText.ts";
 import type {Options} from "./Options.ts";
 import {Result} from "../../utils/Result.ts";
 import {IllegalArgumentError} from "../../type/errors.ts";
-import {Log} from "../../utils/Log.ts";
 
 export class SettingItem<T> {
     private static readonly SELF = (v: any) => v;
@@ -18,6 +17,7 @@ export class SettingItem<T> {
     protected readonly validate: Predicate<T>;
     protected readonly mapper: SettingMapper<T>;
     protected readonly defaultValue: T;
+    protected changes: T[] | null = null;
     protected value: T;
 
     public constructor(
@@ -67,23 +67,40 @@ export class SettingItem<T> {
         return this.set(this.defaultValue);
     }
 
-    /** 仅用于从配置文件加载 */
-    public restore(value: T): void {
-        if (value === this.value) return;
+    /** 不触发写入 */
+    public restore(value: T): Result<T, Error> {
+        if (value === this.value) return Result.ok(this.value);
         if (!this.validate(value)) {
-            Log.warn(`[Settings] Invalidate value get "${value} at "${this.id}" when restore`);
-            return;
+            return Result.err(new IllegalArgumentError(`Invalidate value get "${value} at "${this.id}" when restore`));
         }
 
         const prev = this.value;
         const mapped = this.mapper(value, prev, this.validate);
         this.value = mapped;
         this.announce(mapped, prev);
+        return Result.ok(this.value);
     }
 
     public onChange(listener: ChangeListener<T>): Consumer<void> {
         this.listeners.add(listener);
         return () => this.listeners.delete(listener);
+    }
+
+    public temp(value: T):Result<Consumer<void>, Error> {
+        const changes = this.changes ??= [];
+        const prev = this.value;
+        const result = this.restore(value);
+        if (result.isErr()) return result;
+
+        changes.push(prev);
+
+        let consumed = false;
+        return Result.ok(() => {
+            if (consumed) return;
+            consumed = true;
+            if (changes.length === 0) return;
+            this.restore(changes.pop()!);
+        });
     }
 
     private announce(value: T, prev: T): void {

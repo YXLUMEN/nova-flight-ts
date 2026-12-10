@@ -2,6 +2,7 @@ import type {IInput} from "./IInput.ts";
 import type {NovaFlightClient} from "../NovaFlightClient.ts";
 import type {InputManager} from "./InputManager.ts";
 import type {Consumer} from "../../type/types.ts";
+import type {PageSection} from "../page/PageSection.ts";
 import {empty, record} from "../../utils/util.ts";
 import {app} from "../../lib.ts";
 import {isDev, RuntimeConfig} from "../../configs/RuntimeConfig.ts";
@@ -39,7 +40,7 @@ export class ClientInputEvents {
                 );
             },
             onMouseDown: (input) => {
-                if (!client.player || client.player.isOpenInventory()) return;
+                if (!client.player) return;
                 if (input.wasPressed(InputBindings.SWITCH_QUICK)) {
                     client.player.switchQuickFire();
                 }
@@ -89,19 +90,12 @@ export class ClientInputEvents {
                 RuntimeConfig.autoShoot = !RuntimeConfig.autoShoot;
                 break;
             case 'Escape': {
-                if (!client.player) return;
-
-                client.player.setOpenInventory(false);
-                client.setPause(!client.isPause());
+                if (client.player) client.setPause(!client.isPause());
                 break;
             }
             case 'KeyG': {
                 if (!client.player) return;
-                const tech = client.player.getTechs();
-                if (tech.isShow()) tech.close();
-                else client.layer.gui.open(tech);
-
-                client.player.setOpenInventory(false);
+                if (!this.openAtTop(client, client.player.getTechs())) return;
                 client.connection.send(new PlayerInputC2SPacket('tech-tree'));
                 break;
             }
@@ -128,15 +122,20 @@ export class ClientInputEvents {
             }
             case 'KeyE': {
                 if (!client.player) return;
-                if (!client.player.getTechs().isShow()) {
-                    const shouldClose = !client.player.isOpenInventory();
-                    client.player.setOpenInventory(shouldClose);
-                    client.setPause(shouldClose);
-                }
+                if (!this.openAtTop(client, client.player.inventoryProxy)) return;
                 client.connection.send(new PlayerInputC2SPacket('inventory'));
                 break;
             }
         }
+    }
+
+    private static openAtTop(client: NovaFlightClient, page: PageSection) {
+        const top = client.layer.gui.top();
+        if (top) {
+            if (top !== page) return false;
+            top.close();
+        } else client.layer.gui.open(page);
+        return true;
     }
 
     private static windowEvents(client: NovaFlightClient) {

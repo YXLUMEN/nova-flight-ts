@@ -2,7 +2,6 @@ import type {UniqueInventory} from "../../entity/player/UniqueInventory.ts";
 import type {LocalPlayerEntity} from "../entity/LocalPlayerEntity.ts";
 import {ItemStack} from "../../item/ItemStack.ts";
 import {PlayerInventorySwapC2SPacket} from "../../network/packet/c2s/PlayerInventorySwapC2SPacket.ts";
-import {InputBindings} from "../input/InputBindings.ts";
 
 export class ClientInventory {
     public isOpen = false;
@@ -26,11 +25,10 @@ export class ClientInventory {
         return this.inventory;
     }
 
-    public interactWithSlot(slot: number): void {
-        const input = this.player.input;
+    public interactWithSlot(slot: number, event: PointerEvent): void {
         const targetSlot = this.inventory.getItem(slot);
 
-        if (!targetSlot.isEmpty() && input.isDown(InputBindings.INVENTORY_SWAP)) {
+        if (!targetSlot.isEmpty() && event.pressure > 0 && event.shiftKey) {
             const hotbar = this.inventory.hotbarLength();
             const index = this.inventory.getEmptySlot(slot < hotbar ? hotbar : 0);
             if (index === -1) return;
@@ -38,7 +36,7 @@ export class ClientInventory {
             return;
         }
 
-        if (!input.wasKeyPressed('Mouse0')) return;
+        if (event.button !== 0) return;
         if (this.heldItem.isEmpty()) {
             if (targetSlot.isEmpty()) return;
 

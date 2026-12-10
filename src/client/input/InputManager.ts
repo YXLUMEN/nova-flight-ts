@@ -1,6 +1,6 @@
 import type {IInput} from "./IInput.ts";
 import type {Consumer} from "../../type/types.ts";
-import type {InputBinding} from "./InputBinding.ts";
+import {type InputBinding} from "./InputBinding.ts";
 import {MutVec2} from "../../utils/math/MutVec2.ts";
 import {EMPTY_INPUT, type InputEvents} from "./InputEvent.ts";
 import {throttleTimeOut} from "../../utils/util.ts";
@@ -37,12 +37,30 @@ export class InputManager implements IInput {
         return false;
     }
 
+    public isDownLoose(binding: InputBinding): boolean {
+        for (const s of binding.get()) {
+            if (this.press.has(s.code)) return true;
+        }
+        return false;
+    }
+
     public wasPressed(binding: InputBinding): boolean {
         for (const s of binding.get()) {
             const mod = this.press.get(s.code);
             if (mod === s.modifiers && !this.prevKeys.has(s.code)) return true;
         }
         return false;
+    }
+
+    public wasPressedLoose(binding: InputBinding): boolean {
+        for (const s of binding.get()) {
+            if (this.press.has(s.code) && !this.prevKeys.has(s.code)) return true;
+        }
+        return false;
+    }
+
+    public consume(code: string): boolean {
+        return this.press.delete(code);
     }
 
     public getPressedSlot(binding: InputBinding): number {

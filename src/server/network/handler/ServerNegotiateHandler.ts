@@ -93,10 +93,11 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
 
         const pubkey = await this.agreement.publicKey();
         const peer = await this.agreement.importPublicKey(packet.pubKey);
+        const salt = this.salt!;
         const info = await X25519KeyAgreement.transcriptInfo(pubkey, packet.pubKey);
         const key = await this.agreement.deriveKey(
             peer,
-            this.salt!,
+            salt,
             info,
             ['wrapKey', 'encrypt', 'decrypt']
         );
@@ -106,7 +107,7 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         this.session = new GCMSession(key, nonce);
 
         // pass the state check, so assert is safe.
-        // client change channel after send `PubKeyC2SPacket`
+        // client change channel after send `PubKeyC2SPacket`, server also need switch channel.
         const bus = this.server.networkBus as ServerEncryptNetBus;
         const channel = new EncryptSessionChannel(bus, this.session, this.connection.sid);
         this.connection.channelActive(channel);
@@ -121,7 +122,7 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         const owner = this.identity;
         const serverId: UUID = owner.serverId();
         const identity = owner.publicKey();
-        const sig = await owner.sign(authMessage(serverId, pubkey, packet.pubKey, this.salt!));
+        const sig = await owner.sign(authMessage(serverId, pubkey, packet.pubKey, salt));
 
         this.send(new ServerSignS2CPacket(serverId, identity, sig, requireLogin));
 
@@ -181,12 +182,12 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
         this.privateKey = null;
         this.session = null;
 
-        const iv = session.nonce();
-        const wrappered = await wrapKey(key, iv, this.group);
+        const nonce = session.nonce();
+        const wrappered = await wrapKey(key, nonce, this.group);
         this.state = NegotiateState.LOGIN;
 
         // success login, send group key now.
-        this.send(new GroupKeyS2CPacket(new Uint8Array(wrappered), iv));
+        this.send(new GroupKeyS2CPacket(new Uint8Array(wrappered), nonce));
     }
 
     public onClientFinishNegotiate() {

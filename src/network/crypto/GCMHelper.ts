@@ -43,6 +43,14 @@ export function unwrapKey(
     );
 }
 
+export function genGCMKey() {
+    return crypto.subtle.generateKey(
+        {name: 'AES-GCM', length: 256},
+        true,
+        ['encrypt'],
+    );
+}
+
 export function exportECDHTpPEM(raw: ArrayBuffer) {
     const base64String = new Uint8Array(raw).toBase64({alphabet: 'base64url'});
     const matches = base64String.match(/.{1,64}/g);

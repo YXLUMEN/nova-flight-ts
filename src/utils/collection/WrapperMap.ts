@@ -119,6 +119,11 @@ export class WrapperMap<K extends Comparable, V> implements HashMap<K, V> {
         this.set(key, newValue);
         return newValue;
     }
+
+    public setAll(entries: Iterable<readonly [K, V]>): this {
+        for (const [k, v] of entries) this.set(k, v);
+        return this;
+    }
 }
 
 interface Entry<K extends Comparable, V> {

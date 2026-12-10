@@ -80,6 +80,7 @@ export abstract class PageSection {
      * */
     public notifyClosed(): void {
         this.root.classList.add('hidden');
+        this.mute(false);
         this.onClosed();
         if (!this.reusable) this.destroy();
     }
@@ -95,6 +96,11 @@ export abstract class PageSection {
 
     public focus(): void {
         this.root.focus();
+    }
+
+    public mute(toggle?: boolean) {
+        this.root.classList.toggle('mute', toggle);
+        this.manager?.guiClasses.toggle('mute', toggle);
     }
 
     private static checkHidable(element: HTMLElement) {

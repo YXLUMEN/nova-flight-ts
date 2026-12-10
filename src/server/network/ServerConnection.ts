@@ -9,6 +9,7 @@ import {Connection} from "../../network/Connection.ts";
 import {RingBuffer} from "../../utils/collection/RingBuffer.ts";
 import {PlayerDisconnectS2CPacket} from "../../network/packet/s2c/PlayerDisconnectS2CPacket.ts";
 import {Log} from "../../utils/Log.ts";
+import {FakeChannel} from "../../network/channel/FakeChannel.ts";
 
 export class ServerConnection extends Connection {
     public readonly sid: number;
@@ -79,7 +80,7 @@ export class ServerConnection extends Connection {
     public forceDisconnect(): void {
         if (!this.changeState(ConnectionState.CLOSED)) return;
         this.channel.close();
-        this.channel = null!;
+        this.channel = FakeChannel.INSTANCE;
     }
 
     public handlerDisconnection(): void {

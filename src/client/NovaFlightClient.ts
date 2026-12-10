@@ -39,7 +39,7 @@ import {Main2WorkerType, Worker2MainType} from "../worker/WorkerMsgType.ts";
 import {RacePromise} from "../utils/RacePromise.ts";
 import {GuiLayer} from "./render/ui/GuiLayer.ts";
 import {StartScreen} from "./page/compound/StartScreen.ts";
-import {FakeBus} from "./network/bus/FakeBus.ts";
+import {FakeClientBus} from "./network/bus/FakeClientBus.ts";
 import {Log} from "../utils/Log.ts";
 import {SocketAddr} from "../network/SocketAddr.ts";
 
@@ -69,6 +69,7 @@ export class NovaFlightClient {
     public readonly worldRender: WorldRenderer;
     public world: ClientWorld | null = null;
     public player: LocalPlayerEntity | null = null;
+    public isMultiplayer = false;
 
     private readonly multiGameManager: ClientMultiGameManger;
     private readonly saveManager: ClientSavesManager;
@@ -104,7 +105,7 @@ export class NovaFlightClient {
         this.worldRender = new WorldRenderer(this);
         this.tickManager = new TickRateManager();
 
-        this.clientBus = FakeBus.INSTANCE;
+        this.clientBus = FakeClientBus.INSTANCE;
         this.connection = new ClientConnection(SocketAddr.INTEGRATED);
         this.networkHandler = new ClientPlayHandler(this, this.connection);
 
@@ -236,9 +237,10 @@ export class NovaFlightClient {
     private tick(preTick: number, fixed: number): void {
         this.connection.tick();
 
-        const dt = this.pause ? 1 : preTick;
+        const pause = this.pause && !this.isMultiplayer;
+        const dt = pause ? 1 : preTick;
         this.window.hud.tick(dt);
-        if (this.world && !this.pause) {
+        if (this.world && !pause) {
             this.worldRender.tick(dt, fixed);
             this.world.tick(fixed);
         }
@@ -282,7 +284,7 @@ export class NovaFlightClient {
 
         // unbind channel
         this.connection.clean();
-        this.changeBus(FakeBus.INSTANCE);
+        this.changeBus(FakeClientBus.INSTANCE);
 
         // terminate worker
         const worker = this.worker;
@@ -299,12 +301,12 @@ export class NovaFlightClient {
         });
     }
 
-    // 下一帧停止世界,未进入世界则无效
+    // stop world next tick while world ticking
     public requireStop(): void {
         this.playing = false;
     }
 
-    // 展示退出消息并关闭世界
+    // show exit message and then leave world
     public leaveGame(): void {
         this.layer.showNotice(TranslatableText.of('start.leave'));
         this.stopWorld();
@@ -345,7 +347,7 @@ export class NovaFlightClient {
             this.worker?.post({m2w: Main2WorkerType.STOP_TICKING});
             appEvent.emit(new GamePause(true));
 
-            if (!this.player?.isOpenInventory()) {
+            if (!this.player?.clientInventory.isOpen) {
                 this.renderDisable = this.worldRender.disable();
             }
 
@@ -391,8 +393,6 @@ export class NovaFlightClient {
         this.networkHandler.clear();
         document.getElementById('tech-shell')!.classList.add('hidden');
     }
-
-    // 其他
 
     public getServerWorker(): ServerWorker | null {
         return this.worker;

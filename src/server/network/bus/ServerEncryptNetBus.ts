@@ -3,6 +3,7 @@ import type {GameProfile} from "../../entity/GameProfile.ts";
 import type {EncryptEgress} from "./EncryptEgress.ts";
 import type {SocketAddr} from "../../../network/SocketAddr.ts";
 import type {ServerIdentity} from "../../storage/ServerIdentity.ts";
+import {genGCMKey} from "../../../network/crypto/GCMHelper.ts";
 import {buildEncrypt, buildExcludes} from "../../../network/FrameUtil.ts";
 import {type GCMEncrypt, GCMEncryptImpl} from "../../../network/crypto/GCMEncrypt.ts";
 import {GCMScope} from "../../../network/crypto/GCMScope.ts";
@@ -31,7 +32,7 @@ export class ServerEncryptNetBus extends ServerNetworkBus implements EncryptEgre
     }
 
     public async freshGroupKey() {
-        const groupKey = await this.genGroupKey();
+        const groupKey = await genGCMKey();
         const nonce = new NonceGenerator(GCMScope.S_GROUP);
         this.group = new GCMEncryptImpl(groupKey, nonce);
         this.groupKey = groupKey;
@@ -98,13 +99,5 @@ export class ServerEncryptNetBus extends ServerNetworkBus implements EncryptEgre
 
     public getGroupKey() {
         return this.groupKey;
-    }
-
-    private genGroupKey() {
-        return crypto.subtle.generateKey(
-            {name: 'AES-GCM', length: 256},
-            true,
-            ['encrypt'],
-        );
     }
 }

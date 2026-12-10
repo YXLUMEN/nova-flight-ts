@@ -1,7 +1,8 @@
-import {SettingItem} from "../../database/settings/SettingItem.ts";
-import {type InputStroke} from "./InputStroke.ts";
+import type {InputStroke} from "./InputStroke.ts";
 import type {Identifier} from "../../registry/Identifier.ts";
 import type {TranslatableText} from "../../i18n/TranslatableText.ts";
+import {fromEvent} from "./KeyModifier.ts";
+import {SettingItem} from "../../database/settings/SettingItem.ts";
 
 export class InputBinding extends SettingItem<readonly InputStroke[]> {
     // 不包括 Slash,Escape
@@ -17,6 +18,21 @@ export class InputBinding extends SettingItem<readonly InputStroke[]> {
     ) {
         super(id, name, defaults, InputBinding.validate);
         this.group = scope;
+    }
+
+    public first(): InputStroke {
+        return this.value[0];
+    }
+
+    public match(code: string): boolean {
+        return this.value.some(s => s.code === code);
+    }
+
+    public preciseMatch(code: string, event: KeyboardEvent | MouseEvent): boolean {
+        for (const s of this.value) {
+            if (s.code === code && s.modifiers === fromEvent(event)) return true;
+        }
+        return false;
     }
 
     private static validate(strokes: readonly InputStroke[]): boolean {

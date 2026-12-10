@@ -1,3 +1,24 @@
+.gui-root {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    cursor: default;
+}
+
+.gui-root.hidden {
+    display: none;
+}
+
+.gui-root.mute {
+    pointer-events: none;
+}
+
+.gui-root.mute > .gui-root {
+    pointer-events: auto;
+}
+
 /* 根样式 */
 .c-section {
     position: fixed;

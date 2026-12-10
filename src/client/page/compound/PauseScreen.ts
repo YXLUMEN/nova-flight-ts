@@ -64,8 +64,6 @@ export class PauseScreen extends PageSection implements EventListenerObject {
 
         const top = client.layer.gui.top();
         if (top instanceof PauseScreen || top !== null) return false;
-
-        const player = client.player;
-        return client.isPause() && player !== null && !player.isOpenInventory();
+        return client.isPause();
     }
 }

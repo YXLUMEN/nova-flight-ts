@@ -11,6 +11,7 @@ import {TranslatableText} from "../../../i18n/TranslatableText.ts";
 import {UiFramework} from "./UiFramework.ts";
 import {LockAlert} from "./LockAlert.ts";
 import {EdgeGlowEffect} from "../../../effect/EdgeGlowEffect.ts";
+import {InventoryProxy} from "../../page/compound/InventoryProxy.ts";
 
 export class HUD extends UiFramework {
     private readonly font: string = '14px/1.2 system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
@@ -45,6 +46,7 @@ export class HUD extends UiFramework {
         if (player) {
             this.inventoryRender = new InventoryRender(player);
             this.inventoryRender.setSize(this.width, this.height);
+            player.inventoryProxy = new InventoryProxy(player, this.inventoryRender);
             this.damageOverlay = new EdgeGlowEffect('#ff3333', 24, 0.6, 0.4);
             this.damageOverlay.kill(); // 确保第一次触发被推入特性队列
         }
@@ -62,7 +64,6 @@ export class HUD extends UiFramework {
         }
 
         this.crosshair.tick(this.player);
-        this.inventoryRender!.tick();
     }
 
     public render(ctx: CanvasRenderingContext2D, alpha: number): void {

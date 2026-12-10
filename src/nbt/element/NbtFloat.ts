@@ -39,4 +39,8 @@ export class NbtFloat implements NbtNumber {
     public toSNBT(): string {
         return `${this.value}f`;
     }
+
+    public toPrimitive(): number {
+        return this.value;
+    }
 }

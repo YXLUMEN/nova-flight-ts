@@ -132,7 +132,7 @@ export class ClientMultiGameManger extends PageSection {
     private async loadDB() {
         const result = await ClientStorage.DB.getAll<ServerSelect>('server_addr_list');
         if (result.isErr()) {
-            Log.error(result.unwrapErr());
+            Log.error(result);
             return;
         }
 

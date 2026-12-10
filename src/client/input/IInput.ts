@@ -7,7 +7,13 @@ export interface IInput {
 
     isDown(binding: InputBinding): boolean;
 
+    isDownLoose(binding: InputBinding) : boolean;
+
     wasPressed(binding: InputBinding): boolean;
+
+    wasPressedLoose(binding: InputBinding): boolean;
+
+    consume(code: string): boolean;
 
     requireInput(): Consumer<void>;
 

@@ -3,7 +3,7 @@ import type {NbtElement} from "./NbtElement.ts";
 import {isNbtNumber, type NbtType, NbtTypeId} from "../NbtType.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
 import type {Codec} from "../../serialization/Codec.ts";
-import {MAX_INT, MIN_INT} from "../../utils/math/math.ts";
+import {MAX_I32, MIN_I32} from "../../utils/math/numeric.ts";
 import {NbtInt8} from "./NbtInt8.ts";
 import {NbtInt16} from "./NbtInt16.ts";
 import {NbtInt32} from "./NbtInt32.ts";
@@ -82,7 +82,7 @@ export class NbtCompound implements NbtElement {
     }
 
     public setInt32(key: string, value: number): this {
-        console.assert(Number.isInteger(value) && value >= MIN_INT && value <= MAX_INT, "Int32 out of range");
+        console.assert(Number.isInteger(value) && value >= MIN_I32 && value <= MAX_I32, "Int32 out of range");
         this.entries.set(key, NbtInt32.of(value));
         return this;
     }

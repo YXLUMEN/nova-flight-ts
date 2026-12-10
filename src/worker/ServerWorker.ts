@@ -34,7 +34,6 @@ export class ServerWorker {
             if (w2m === undefined) return;
 
             switch (w2m) {
-                // 状态管理
                 case Worker2MainType.WORKER_READY: {
                     if (!this.changeState(WorkerState.READY)) return;
                     worker.postMessage({
@@ -47,7 +46,7 @@ export class ServerWorker {
                 case Worker2MainType.SERVER_START : {
                     if (!this.changeState(WorkerState.RUNNING)) return;
                     connectToServer();
-                    connectToServer = null!; // 释放闭包
+                    connectToServer = null!; // release closure
                     client.recordManager.setWorker(null);
                     return;
                 }
@@ -57,13 +56,12 @@ export class ServerWorker {
                     return;
                 }
                 case Worker2MainType.SERVER_SHUTDOWN: {
-                    // 服务器未完全启动时抛错
+                    // terminate when server not fully start
                     if (!this.changeState(WorkerState.SHUTDOWN)) return;
                     client.leaveAndShow(`Server shutdown unexpectedly.\n${event.data.reason}`);
                     worker.terminate();
                     return;
                 }
-                // 支持
                 case Worker2MainType.SAVED: {
                     client.clientCommandManager.addPlainMessage(TranslatableText.of('game.saved').asString());
                     return;
@@ -83,6 +81,7 @@ export class ServerWorker {
     }
 
     public halt(): Promise<any> {
+        // preparing the worker, terminate it.
         if (this.state <= WorkerState.SPAWNING) {
             this.changeState(WorkerState.SHUTDOWN);
             this.worker.terminate();

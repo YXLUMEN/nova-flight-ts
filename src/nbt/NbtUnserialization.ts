@@ -1,8 +1,8 @@
+import type {NbtElement} from "./element/NbtElement.ts";
 import {BinaryReader} from "../serialization/BinaryReader.ts";
 import {NbtCompound} from "./element/NbtCompound.ts";
 import {StringReader} from "../brigadier/StringReader.ts";
 import {NbtTypeId} from "./NbtType.ts";
-import type {NbtElement} from "./element/NbtElement.ts";
 import {NbtInt8} from "./element/NbtInt8.ts";
 import {NbtString} from "./element/NbtString.ts";
 import {NbtInt16} from "./element/NbtInt16.ts";
@@ -20,6 +20,7 @@ import {NbtFloatArray} from "./element/NbtFloatArray.ts";
 import {NbtUint32Array} from "./element/NbtUint32Array.ts";
 import {NbtTypes} from "./NbtTypes.ts";
 import {NbtUint8Array} from "./element/NbtUint8Array.ts";
+
 
 type KeyType = Readonly<{ key: string, type: number }>;
 
@@ -229,6 +230,7 @@ export class NbtUnserialization {
         }
 
         if (raw) return num;
+        // 整数类型会截断,这里四舍五入
         switch (suffix) {
             case 'b':
                 return NbtInt8.of(Math.round(num));

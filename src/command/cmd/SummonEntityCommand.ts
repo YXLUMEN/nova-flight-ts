@@ -22,22 +22,21 @@ import type {Consumer} from "../../type/types.ts";
 
 export class SummonEntityCommand {
     public static registry<T extends ServerCommandSource>(dispatcher: CommandDispatcher<T>) {
-        const summonEntity = this.summonEntity.bind(this);
         dispatcher.registry(
             literal<T>('summon')
                 .then(
                     argument<T, Identifier>('entity', IdentifierArgumentType.identifier())
-                        .executes(summonEntity)
+                        .executes(SummonEntityCommand.summonEntity)
                         .suggests(CommandUtil.createIdentifierSuggestion(Registries.ENTITY_TYPE))
                         .then(
                             argument<T, PosArgument>('pos', PosArgumentType.pos())
-                                .executes(summonEntity)
+                                .executes(SummonEntityCommand.summonEntity)
                                 .then(
                                     argument<T, number>('count', IntArgumentType.int())
-                                        .executes(summonEntity)
+                                        .executes(SummonEntityCommand.summonEntity)
                                         .then(
                                             argument<T, NbtCompound>('nbt', NbtCompoundArgumentType.nbt())
-                                                .executes(summonEntity)
+                                                .executes(SummonEntityCommand.summonEntity)
                                         )
                                 )
                         )
@@ -62,7 +61,7 @@ export class SummonEntityCommand {
 
         const count = ctx.args.get('count')?.result;
         if (typeof count === 'number' && count > 1) {
-            this.summonBatch(ctx, count, type, nbt);
+            SummonEntityCommand.summonBatch(ctx, count, type, nbt);
             return;
         }
 
@@ -71,7 +70,7 @@ export class SummonEntityCommand {
             const entity = type.create(world) as Entity;
             if (nbt) entity.readNBT(nbt);
 
-            entity.setPositionByVec(this.getSpawnPos(ctx));
+            entity.setPositionByVec(SummonEntityCommand.getSpawnPos(ctx));
             world.addEntity(entity);
             ctx.source.outPut.sendMessage(`Success summon ${type.toString()}`);
         } catch (error) {
@@ -99,7 +98,7 @@ export class SummonEntityCommand {
         }
 
         const world = ctx.source.getWorld()!;
-        const pos = this.getSpawnPos(ctx);
+        const pos = SummonEntityCommand.getSpawnPos(ctx);
 
         if (count > 255) {
             const task = new BatchTask(world, pos, count, type, nbt, undefined, total => {

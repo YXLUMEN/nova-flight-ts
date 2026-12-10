@@ -15,7 +15,7 @@ export abstract class Connection implements ChannelHandler {
 
     protected channel: Channel = FakeChannel.INSTANCE;
     protected packetListener: PacketListener | null = null;
-    protected disconnectListener: PacketListener | null = null;
+    // protected disconnectListener: PacketListener | null = null;
     // strictly monotonically increasing
     protected state: ConnectionState = ConnectionState.HANDSHAKING;
 

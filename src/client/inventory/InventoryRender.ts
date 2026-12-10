@@ -1,21 +1,22 @@
+import type {LocalPlayerEntity} from "../entity/LocalPlayerEntity.ts";
 import {ItemStack} from "../../item/ItemStack.ts";
 import {ClientInventory} from "./ClientInventory.ts";
-import type {LocalPlayerEntity} from "../entity/LocalPlayerEntity.ts";
 import {ModelManager} from "../render/model/ModelManager.ts";
 import {UiFramework} from "../render/ui/UiFramework.ts";
 import {DataComponents} from "../../component/DataComponents.ts";
+
+const ICON_SIZE = 38;
+const SLOT_SIZE = 46;
+const HASH_SLOT_SIZE = 23;
+const SLOT_PADDING = 6;
+const HOTBAR_MARGIN_BOTTOM = 20;
+const INVENTORY_GRID_COLS = 6;
 
 export class InventoryRender extends UiFramework {
     private readonly player: LocalPlayerEntity;
     private readonly inventory: ClientInventory;
 
-    private readonly ICON_SIZE = 38;
-    private readonly SLOT_SIZE = 46;
-    private readonly HASH_SLOT_SIZE = 23;
-    private readonly SLOT_PADDING = 6;
-    private readonly HOTBAR_MARGIN_BOTTOM = 20;
-    private readonly INVENTORY_GRID_COLS = 6;
-
+    public slot: number | null = null;
     private pointerItem: ItemStack = ItemStack.EMPTY;
     private hotbarLen: number = 0;
     private totalSize: number = 0;
@@ -40,7 +41,7 @@ export class InventoryRender extends UiFramework {
         }
 
         ctx.save();
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillStyle = 'rgb(0 0 0 / 0.45)';
         ctx.fillRect(0, 0, this.width, this.height);
 
         for (let i = 0; i < totalSize; i++) {
@@ -53,12 +54,12 @@ export class InventoryRender extends UiFramework {
 
         const held = this.inventory.getHeldItem();
         if (!held.isEmpty()) {
-            const pointer = this.player.input.getScreenPointer();
-            this.renderItem(ctx, pointer.x - this.HASH_SLOT_SIZE, pointer.y - this.HASH_SLOT_SIZE, held);
+            const pointer = this.player.inventoryProxy.pointer;
+            this.renderItem(ctx, pointer.x - HASH_SLOT_SIZE, pointer.y - HASH_SLOT_SIZE, held);
         }
 
         if (!this.pointerItem.isEmpty()) {
-            const pointer = this.player.input.getScreenPointer();
+            const pointer = this.player.inventoryProxy.pointer;
             this.renderItemTooltip(ctx, pointer.x, pointer.y, this.pointerItem);
         }
 
@@ -115,7 +116,7 @@ export class InventoryRender extends UiFramework {
 
     private renderSlot(ctx: CanvasRenderingContext2D, x: number, y: number, item: ItemStack, selected: boolean, isSpecialSlot: boolean): void {
         ctx.fillStyle = '#222';
-        ctx.fillRect(x, y, this.SLOT_SIZE, this.SLOT_SIZE);
+        ctx.fillRect(x, y, SLOT_SIZE, SLOT_SIZE);
 
         if (selected) {
             ctx.strokeStyle = '#888';
@@ -127,7 +128,7 @@ export class InventoryRender extends UiFramework {
             ctx.strokeStyle = '#444';
             ctx.lineWidth = 2;
         }
-        ctx.strokeRect(x, y, this.SLOT_SIZE, this.SLOT_SIZE);
+        ctx.strokeRect(x, y, SLOT_SIZE, SLOT_SIZE);
 
         if (item.isEmpty()) return;
         this.renderItem(ctx, x, y, item);
@@ -135,7 +136,7 @@ export class InventoryRender extends UiFramework {
 
     private renderItem(ctx: CanvasRenderingContext2D, x: number, y: number, item: ItemStack): void {
         const model = ModelManager.getItemModel(item.getItem());
-        ctx.drawImage(model.getLayer0(), x + 4, y + 4, this.ICON_SIZE, this.ICON_SIZE);
+        ctx.drawImage(model.getLayer0(), x + 4, y + 4, ICON_SIZE, ICON_SIZE);
     }
 
     private recalculateLayout(hotbarLen: number, specialLen: number, totalSize: number): void {
@@ -144,14 +145,14 @@ export class InventoryRender extends UiFramework {
         this.totalSize = totalSize;
 
         const backpackSize = Math.max(0, totalSize - hotbarLen);
-        const rows = Math.ceil(backpackSize / this.INVENTORY_GRID_COLS);
-        const gridWidth = this.INVENTORY_GRID_COLS * (this.SLOT_SIZE + this.SLOT_PADDING) - this.SLOT_PADDING;
-        const gridHeight = rows * (this.SLOT_SIZE + this.SLOT_PADDING) - this.SLOT_PADDING;
+        const rows = Math.ceil(backpackSize / INVENTORY_GRID_COLS);
+        const gridWidth = INVENTORY_GRID_COLS * (SLOT_SIZE + SLOT_PADDING) - SLOT_PADDING;
+        const gridHeight = rows * (SLOT_SIZE + SLOT_PADDING) - SLOT_PADDING;
 
         const startX = (this.width - gridWidth) / 2;
         const startY = (this.height - gridHeight) / 2 - 60;
 
-        const hotbarStartX = (this.width - hotbarLen * (this.SLOT_SIZE + this.SLOT_PADDING) + this.SLOT_PADDING) / 2;
+        const hotbarStartX = (this.width - hotbarLen * (SLOT_SIZE + SLOT_PADDING) + SLOT_PADDING) / 2;
 
         if (this.slotPositions === null || this.slotPositions.length !== totalSize * 2) {
             this.slotPositions = new Float32Array(totalSize * 2);
@@ -160,14 +161,14 @@ export class InventoryRender extends UiFramework {
         for (let i = 0; i < totalSize; i++) {
             let x: number, y: number;
             if (i < hotbarLen) {
-                x = hotbarStartX + i * (this.SLOT_SIZE + this.SLOT_PADDING);
-                y = this.height - this.HOTBAR_MARGIN_BOTTOM - this.SLOT_SIZE;
+                x = hotbarStartX + i * (SLOT_SIZE + SLOT_PADDING);
+                y = this.height - HOTBAR_MARGIN_BOTTOM - SLOT_SIZE;
             } else {
                 const idx = i - hotbarLen;
-                const row = Math.floor(idx / this.INVENTORY_GRID_COLS);
-                const col = idx % this.INVENTORY_GRID_COLS;
-                x = startX + col * (this.SLOT_SIZE + this.SLOT_PADDING);
-                y = startY + row * (this.SLOT_SIZE + this.SLOT_PADDING);
+                const row = Math.floor(idx / INVENTORY_GRID_COLS);
+                const col = idx % INVENTORY_GRID_COLS;
+                x = startX + col * (SLOT_SIZE + SLOT_PADDING);
+                y = startY + row * (SLOT_SIZE + SLOT_PADDING);
             }
             this.slotPositions[i * 2] = x;
             this.slotPositions[i * 2 + 1] = y;
@@ -183,9 +184,9 @@ export class InventoryRender extends UiFramework {
 
             if (
                 x >= slotX &&
-                x <= slotX + this.SLOT_SIZE &&
+                x <= slotX + SLOT_SIZE &&
                 y >= slotY &&
-                y <= slotY + this.SLOT_SIZE
+                y <= slotY + SLOT_SIZE
             ) {
                 return i;
             }
@@ -194,19 +195,15 @@ export class InventoryRender extends UiFramework {
     }
 
     public tick(): void {
-        if (!this.inventory.isOpen) return
-
-        const pointer = this.player.input.getScreenPointer();
+        const pointer = this.player.inventoryProxy.pointer;
         const slot = this.getSlotAt(pointer.x, pointer.y);
+
+        this.slot = slot;
         if (slot === null) {
             this.pointerItem = ItemStack.EMPTY;
             return;
         }
-        if (this.player.input.isKeyDown('Mouse0')) {
-            this.inventory.interactWithSlot(slot);
-        } else {
-            this.pointerItem = this.inventory.getInventory().getItem(slot);
-        }
+        this.pointerItem = this.inventory.getInventory().getItem(slot);
     }
 
     public override setSize(w: number, h: number): void {

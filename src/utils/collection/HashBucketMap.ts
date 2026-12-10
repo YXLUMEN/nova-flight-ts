@@ -45,7 +45,6 @@ export class HashBucketMap<K extends Comparable, V> implements HashMap<K, V> {
     public get(key: K): V | undefined {
         const hash = key.hashCode();
         const bucket = this.buckets[hash & (this.buckets.length - 1)];
-
         if (!bucket) return undefined;
 
         for (const entry of bucket) {
@@ -57,7 +56,16 @@ export class HashBucketMap<K extends Comparable, V> implements HashMap<K, V> {
     }
 
     public has(key: K): boolean {
-        return this.get(key) !== undefined;
+        const hash = key.hashCode();
+        const bucket = this.buckets[hash & (this.buckets.length - 1)];
+        if (!bucket) return false;
+
+        for (const entry of bucket) {
+            if (entry.hash === hash && entry.key.equals(key)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public delete(key: K): boolean {
@@ -120,20 +128,46 @@ export class HashBucketMap<K extends Comparable, V> implements HashMap<K, V> {
     }
 
     public getOrInsert(key: K, defaultValue: V): V {
-        const value = this.get(key);
-        if (value !== undefined) return value;
+        const hash = key.hashCode();
+        const bucket = this.buckets[hash & (this.buckets.length - 1)];
+        if (!bucket) {
+            this.set(key, defaultValue);
+            return defaultValue;
+        }
+
+        for (const entry of bucket) {
+            if (entry.hash === hash && entry.key.equals(key)) {
+                return entry.value;
+            }
+        }
 
         this.set(key, defaultValue);
         return defaultValue;
     }
 
     public getOrInsertComputed(key: K, callback: Return<K, V>): V {
-        const value = this.get(key);
-        if (value !== undefined) return value;
+        const hash = key.hashCode();
+        const bucket = this.buckets[hash & (this.buckets.length - 1)];
+        if (!bucket) {
+            const newValue = callback(key);
+            this.set(key, newValue);
+            return newValue;
+        }
+
+        for (const entry of bucket) {
+            if (entry.hash === hash && entry.key.equals(key)) {
+                return entry.value;
+            }
+        }
 
         const newValue = callback(key);
         this.set(key, newValue);
         return newValue;
+    }
+
+    public setAll(entries: Iterable<readonly [K, V]>): this {
+        for (const [k, v] of entries) this.set(k, v);
+        return this;
     }
 
     private resize(): void {

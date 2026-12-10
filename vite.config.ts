@@ -26,6 +26,7 @@ export default defineConfig({
         minify: 'terser',
         terserOptions: {
             ecma: 2025,
+            sourceMap: false,
             compress: {
                 ecma: 2025,
                 builtins_ecma: 2025,
@@ -35,6 +36,7 @@ export default defineConfig({
                 passes: 2,
             },
         },
+        sourcemap: false,
     },
     define: {},
     plugins: [

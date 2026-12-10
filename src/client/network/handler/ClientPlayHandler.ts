@@ -134,6 +134,7 @@ export class ClientPlayHandler extends ClientCommonHandler {
         if (this.playerProfiles.has(packet.uuid)) return;
         this.playerProfiles.set(packet.uuid, new GameProfile(0, packet.uuid, packet.playerName));
         this.client.clientCommandManager.addPlainMessage(`\x1b[32m${packet.playerName}\x1b[0m join the game`);
+        this.client.isMultiplayer = this.playerProfiles.size > 1;
     }
 
     public onPlayerProfiles(packet: PlayerProfilesS2CPacket) {
@@ -152,6 +153,7 @@ export class ClientPlayHandler extends ClientCommonHandler {
         }
 
         this.playerProfiles.delete(packet.uuid);
+        this.client.isMultiplayer = this.playerProfiles.size > 1;
         super.onPlayerDisconnect(packet);
     }
 

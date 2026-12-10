@@ -1,6 +1,6 @@
 import type {Codec} from "../Codec.ts";
 import type {NbtElement} from "../../nbt/element/NbtElement.ts";
-import {MAX_INT} from "../../utils/math/math.ts";
+import {MAX_I32} from "../../utils/math/numeric.ts";
 import {DataResult} from "../DataResult.ts";
 import {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import {NbtCompoundArray} from "../../nbt/element/NbtCompoundArray.ts";
@@ -10,7 +10,7 @@ export class ArrayCodec<T> implements Codec<T[]> {
     public readonly min: number;
     public readonly max: number;
 
-    public constructor(elementCodec: Codec<T>, min: number = 0, max: number = MAX_INT) {
+    public constructor(elementCodec: Codec<T>, min: number = 0, max: number = MAX_I32) {
         if (min < 0) throw new RangeError('min must be a positive int');
         if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max)) throw new RangeError('min and max must be a int');
         if (min > max) throw new RangeError('max must larger than min');
