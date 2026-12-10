@@ -13,8 +13,6 @@ export interface NbtElement {
 
 export interface NbtNumber extends NbtElement {
     readonly value: number;
-
-    toPrimitive(): number;
 }
 
 export interface NbtArray<T> extends NbtElement {

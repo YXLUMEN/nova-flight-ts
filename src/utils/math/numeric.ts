@@ -8,15 +8,20 @@ export const enum NumericType {
     DOUBLE,
 }
 
+const NumericName = [
+    'Int8', 'Uint8', 'Int16', 'Uint16', 'Int32', 'Uint32', 'Double'
+] as const;
+
+// 别改成动态计算,静态值可以被 vite 折叠
 export const MIN_I8 = -128;
 export const MAX_I8 = 127;
 export const MAX_U8 = 255;
 export const MIN_I16 = -32768;
 export const MAX_I16 = 32767;
 export const MAX_U16 = 65535;
-export const MIN_I32 = -(2 ** 31);
-export const MAX_I32 = 2 ** 31 - 1;
-export const MAX_U32 = 2 ** 32 - 1;
+export const MIN_I32 = -2147483648;
+export const MAX_I32 = 2147483647;
+export const MAX_U32 = 4294967295;
 
 export function wrappingTo(v: number, type: NumericType): number {
     switch (type) {
@@ -65,17 +70,14 @@ export function checkOf(v: number, type: NumericType): number | null {
             if (v > MAX_U32) return null;
             break;
         case NumericType.DOUBLE:
-            if (v < Number.MIN_VALUE) return null;
-            if (v > Number.MAX_VALUE) return null;
             return v;
     }
 
-    return Number.isSafeInteger(v) ? v : null;
+    return Number.isSafeInteger(v) ? normalizeZero(v) : null;
 }
 
-export function saturationTo(v: number, type: NumericType) {
-    if (Number.isNaN(v)) return NaN;
-
+export function saturationTo(v: number, type: NumericType): number {
+    if (Number.isNaN(v)) return type === NumericType.DOUBLE ? NaN : 0;
     switch (type) {
         case NumericType.INT8:
             if (v < MIN_I8) return MIN_I8;
@@ -102,35 +104,20 @@ export function saturationTo(v: number, type: NumericType) {
             if (v > MAX_U32) return MAX_U32;
             break;
         case NumericType.DOUBLE:
-            if (v < Number.MIN_VALUE) return Number.MIN_VALUE;
             if (v > Number.MAX_VALUE) return Number.MAX_VALUE;
+            if (v < -Number.MAX_VALUE) return -Number.MAX_VALUE;
             return v;
     }
 
-    return Math.floor(v);
-}
-
-export function wrappingAdd(v: number, a: number, type: NumericType): number {
-    const sum = v + a;
-    return Number.isFinite(sum) ? wrappingTo(sum, type) : sum;
-}
-
-export function checkAdd(v: number, a: number, type: NumericType): number | null {
-    return checkOf(v + a, type);
-}
-
-export function saturationAdd(v: number, a: number, type: NumericType): number {
-    return saturationTo(v + a, type);
+    return normalizeZero(Math.trunc(v));
 }
 
 export function checkOrThrow(v: number, type: NumericType) {
     const value = checkOf(v, type);
-    if (value === null) throw new RangeError(`unsafe ${v}(${type})`);
+    if (value === null) throw new RangeError(`unsafe ${NumericName[type]} (${v})`);
     return value;
 }
 
-export function addOrThrow(v: number, a: number, type: NumericType) {
-    const value = checkAdd(v, a, type);
-    if (value === null) throw new RangeError(`unsafe ${v} + ${a}`);
-    return value;
+function normalizeZero(v: number): number {
+    return v === 0 ? 0 : v;
 }

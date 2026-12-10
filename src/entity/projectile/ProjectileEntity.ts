@@ -135,7 +135,7 @@ export abstract class ProjectileEntity extends Entity implements Ownable {
         super.readNBT(nbt);
 
         this.own.readNBT(nbt);
-        nbt.read('damage', Codecs.NUMBER).ifPresent(v => this.damage = v);
+        nbt.read('damage', Codecs.FINITE_NUMER).ifPresent(v => this.damage = v);
         nbt.read('colors', ExtraCodec.ENTITY_COLOR).ifPresent(v => this.color = v);
     }
 

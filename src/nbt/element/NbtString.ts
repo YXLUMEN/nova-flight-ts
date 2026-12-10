@@ -33,10 +33,14 @@ export class NbtString implements NbtElement {
         return this;
     }
 
-    public toSNBT() {
+    public toSNBT(): string {
         const escaped = this.value
             .replace(/\\/g, '\\\\')
             .replace(/"/g, '\\"');
         return `"${escaped}"`
+    }
+
+    public [Symbol.toPrimitive](): string {
+        return this.value;
     }
 }

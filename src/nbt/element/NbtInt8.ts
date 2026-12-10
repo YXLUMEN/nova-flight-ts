@@ -11,12 +11,17 @@ export class NbtInt8 implements NbtNumber {
         }
     };
 
+    private static readonly cache: NbtInt8[] = Array.from(
+        {length: 256},
+        (_, i) => new NbtInt8(i - 128)
+    );
+
     public static of(value: number): NbtInt8 {
         return this.cache[128 + saturationTo(value, NumericType.INT8)];
     }
 
     public static bool(bl: boolean): NbtInt8 {
-        return bl ? this.cache[129] : this.cache[128];
+        return bl ? NbtInt8.cache[129] : NbtInt8.cache[128];
     }
 
     public readonly value: number;
@@ -37,16 +42,11 @@ export class NbtInt8 implements NbtNumber {
         return this;
     }
 
-    private static readonly cache: NbtInt8[] = Array.from(
-        {length: 256},
-        (_, i) => new NbtInt8(i - 128)
-    );
-
     public toSNBT(): string {
         return `${this.value}b`;
     }
 
-    public toPrimitive(): number {
+    public [Symbol.toPrimitive]() {
         return this.value;
     }
 }

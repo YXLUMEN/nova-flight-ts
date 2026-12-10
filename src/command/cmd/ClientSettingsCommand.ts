@@ -201,7 +201,7 @@ export class ClientSettingsCommand {
                                         return;
                                     }
 
-                                    await Log.error(result.unwrapErr().toString());
+                                    await Log.error(result);
                                     ctx.source.addMessage('Action failed, the detail will write to log');
                                 })
                         )

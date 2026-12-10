@@ -112,10 +112,7 @@ export class IntegratedServer extends NovaFlightServer {
             return;
         }
 
-        const result = await WorldStorage.updateWorld(this.worldName, compound);
-        if (result.isErr()) {
-            Log.error(result.unwrapErr().message);
-        }
+        (await WorldStorage.updateWorld(this.worldName, compound)).inspectErr(Log.error);
     }
 
     public override isHost(profile: GameProfile): boolean {

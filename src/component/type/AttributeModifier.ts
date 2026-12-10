@@ -12,7 +12,7 @@ export const enum Operation {
 export class AttributeModifier {
     public static readonly CODEC: Codec<AttributeModifier> = Codecs.group<AttributeModifier>(
         Codecs.field('id', Identifier.CODEC).for(val => val.id),
-        Codecs.field('amount', Codecs.DOUBLE).for(val => val.amount),
+        Codecs.field('amount', Codecs.filter(Codecs.DOUBLE, Number.isFinite)).for(val => val.amount),
         Codecs.field('operation', Codecs.INT8).for(val => val.operation),
     ).apply(AttributeModifier.new);
 
