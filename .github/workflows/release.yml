@@ -32,7 +32,7 @@ concurrency:
 
 env:
   NODE_VERSION: '26'
-  UPDATE_URL_TEMPLATE: ${{ vars.UPDATE_URL_TEMPLATE || 'https://arctic-red-tide.xyz/app/nova-flight/{name}' }}
+  UPDATE_URL_TEMPLATE: ${{ vars.UPDATE_URL_TEMPLATE }}
 
 jobs:
   # 闸门: 测试不通过就不进 prepare, 避免先打 tag 再发现代码是坏的
@@ -440,65 +440,3 @@ jobs:
             args+=(--prerelease)
           fi
           gh release edit "$TAG" "${args[@]}"
-
-  publish-cdn:
-    name: 同步到自建站点
-    needs: [ prepare, manifest ]
-    if: ${{ vars.CDN_HOST != '' }}
-    runs-on: ubuntu-latest
-    env:
-      TAG: ${{ needs.prepare.outputs.tag }}
-      CDN_HOST: ${{ vars.CDN_HOST }}
-      CDN_USER: ${{ vars.CDN_USER }}
-      CDN_PATH: ${{ vars.CDN_PATH }}
-    steps:
-      - name: 校验部署配置
-        env:
-          CDN_SSH_KEY: ${{ secrets.CDN_SSH_KEY }}
-        run: |
-          set -euo pipefail
-          if [ -z "${CDN_SSH_KEY:-}" ]; then
-            echo "::warning::未配置 CDN_SSH_KEY, 跳过自建站点发布(产物已在 GitHub Release 中)"
-            exit 0
-          fi
-          for name in CDN_HOST CDN_USER CDN_PATH; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::缺少配置 $name"
-              exit 1
-            fi
-          done
-          echo "deploy_target=${CDN_USER}@${CDN_HOST}:${CDN_PATH}" >> "$GITHUB_ENV"
-
-      - name: 下载 Release 产物
-        if: ${{ env.deploy_target != '' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p dist-assets
-          # 发布阶段所有平台的产物与 latest.json 都已就位, 整体拉取即可
-          gh release download "$TAG" --repo "${{ github.repository }}" --dir dist-assets --clobber --pattern '*'
-          ls -l dist-assets
-
-      - name: 安装 rsync
-        if: ${{ env.deploy_target != '' }}
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq rsync
-
-      - name: 通过 rsync 发布
-        if: ${{ env.deploy_target != '' }}
-        env:
-          CDN_SSH_KEY: ${{ secrets.CDN_SSH_KEY }}
-        run: |
-          set -euo pipefail
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$CDN_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$CDN_HOST" >> ~/.ssh/known_hosts 2>/dev/null
-
-          # 不删除远端历史版本: 旧安装包仍被老版本客户端的 latest.json 引用
-          rsync -avz --chmod=F644 \
-            -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new" \
-            dist-assets/ "${CDN_USER}@${CDN_HOST}:${CDN_PATH}"

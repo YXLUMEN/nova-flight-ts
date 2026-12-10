@@ -14,7 +14,6 @@
  *     --out latest.json \
  *     --target windows-x86_64 \
  *     --signature-file src-tauri/target/release/bundle/msi/nova-flight_0.2.17_x64_zh-CN.msi.sig \
- *     --url https://arctic-red-tide.xyz/app/nova-flight/nova-flight_0.2.17_x64_zh-CN.msi
  *
  * 可选参数:
  *   --notes <文本>      直接指定更新说明(默认读取 --notes-file, 二者缺省为空字符串)

@@ -75,8 +75,7 @@
       },
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY1RTg0MThEQUIwMTVGQjkKUldTNVh3R3JqVUhvWmFLWWU0WkFyUWZFc0lnc0xsZUdFZEtKUllqdnNOelRBZXF4TTE1SXN3TUsK",
       "endpoints": [
-        "https://github.com/YXLUMEN/nova-flight-ts/releases/latest/download/latest.json",
-        "https://arctic-red-tide.xyz/app/nova-flight/latest.json"
+        "https://github.com/YXLUMEN/nova-flight-ts/releases/latest/download/latest.json"
       ]
     }
   }
