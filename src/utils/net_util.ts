@@ -1,5 +1,6 @@
 import type {HexColor} from "../type/types.ts";
-import {clamp, MAX_INT, TAU, wrapRadians} from "./math/math.ts";
+import {clamp, TAU, wrapRadians} from "./math/math.ts";
+import {MAX_I32} from "./math/numeric.ts";
 
 const VELOCITY_SCALE = 32767 / 60.0;
 
@@ -52,11 +53,11 @@ export function decodeFromUint8(value: number, maxValue: number = 10): number {
 
 export function encodeToInt32(value: number, maxValue: number = 2e5): number {
     const clamped = clamp(value, -maxValue, maxValue);
-    return Math.round(clamped * (MAX_INT / maxValue));
+    return Math.round(clamped * (MAX_I32 / maxValue));
 }
 
 export function decodeFromInt32(value: number, maxValue: number = 2e5): number {
-    return (value * maxValue) / MAX_INT;
+    return (value * maxValue) / MAX_I32;
 }
 
 /**

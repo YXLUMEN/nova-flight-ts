@@ -70,7 +70,7 @@ export class Options {
         for (const [key, item] of this.items) {
             const raw = values[key];
             if (raw === undefined) continue;   // 保持默认值
-            item.restore(raw as never);
+            item.restore(raw as never).inspectErr(Log.warn);
         }
     }
 }

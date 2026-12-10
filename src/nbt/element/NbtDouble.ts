@@ -39,4 +39,8 @@ export class NbtDouble implements NbtNumber {
     public toSNBT(): string {
         return `${this.value}d`;
     }
+
+    public toPrimitive(): number {
+        return this.value;
+    }
 }

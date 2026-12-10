@@ -10,10 +10,11 @@ import type {BlockChange} from "../../world/section/BlockChange.ts";
 import type {ClientWorld} from "../ClientWorld.ts";
 import type {AuraEffect} from "../../effect/AuraEffect.ts";
 import type {EntityType} from "../../entity/EntityType.ts";
+import type {InventoryProxy} from "../page/compound/InventoryProxy.ts";
 import {clamp, squareDistVec2, wrapRadians} from "../../utils/math/math.ts";
+import {RuntimeConfig} from "../../configs/RuntimeConfig.ts";
 import {ClientTechTree} from "../tech/ClientTechTree.ts";
 import {World} from "../../world/World.ts";
-import {RuntimeConfig} from "../../configs/RuntimeConfig.ts";
 import {EntityAttributes} from "../../entity/attribute/EntityAttributes.ts";
 import {SpecialWeapon} from "../../item/weapon/SpecialWeapon.ts";
 import {PlayerSwitchSlotC2SPacket} from "../../network/packet/c2s/PlayerSwitchSlotC2SPacket.ts";
@@ -39,6 +40,7 @@ export class LocalPlayerEntity extends PlayerEntity {
     public readonly input: InputManager;
 
     public readonly clientInventory: ClientInventory;
+    public inventoryProxy: InventoryProxy = null!;
 
     declare protected readonly techTree: ClientTechTree;
 
@@ -136,10 +138,10 @@ export class LocalPlayerEntity extends PlayerEntity {
 
     public override aiStep() {
         let dx = 0, dy = 0;
-        if (this.input.isDown(InputBindings.MOVE_LEFT)) dx -= 1;
-        if (this.input.isDown(InputBindings.MOVE_RIGHT)) dx += 1;
-        if (this.input.isDown(InputBindings.MOVE_FORWARD)) dy -= 1;
-        if (this.input.isDown(InputBindings.MOVE_BACKWARD)) dy += 1;
+        if (this.input.isDownLoose(InputBindings.MOVE_LEFT)) dx -= 1;
+        if (this.input.isDownLoose(InputBindings.MOVE_RIGHT)) dx += 1;
+        if (this.input.isDownLoose(InputBindings.MOVE_FORWARD)) dy -= 1;
+        if (this.input.isDownLoose(InputBindings.MOVE_BACKWARD)) dy += 1;
 
         if (this.input.wasPressed(InputBindings.AUTO_AIM) && this.autoAim) {
             this.autoAimEnable = !this.autoAimEnable;
@@ -308,15 +310,6 @@ export class LocalPlayerEntity extends PlayerEntity {
         const result = super.removeItem(item);
         this.reloadActiveSpecials();
         return result;
-    }
-
-    public isOpenInventory() {
-        return this.clientInventory.isOpen;
-    }
-
-    public setOpenInventory(value: boolean) {
-        this.clientInventory.isOpen = value;
-        if (!value) this.clientInventory.reset();
     }
 
     public switchQuickFire(): void {

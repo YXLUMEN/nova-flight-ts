@@ -69,8 +69,8 @@ export class InputBindings {
     );
 
     // 背包与科技
-    public static readonly INVENTORY_SWAP = this.bind('inventory_swap', 'inventory',
-        strokeKey('Mouse0', KeyModifier.SHIFT)
+    public static readonly INVENTORY_DISPLAY = this.bind('inventory_display', 'inventory',
+        strokeKey('KeyE')
     );
     public static readonly TECH_TREE = this.bind('tech_tree', 'inventory',
         strokeKey('KeyG')

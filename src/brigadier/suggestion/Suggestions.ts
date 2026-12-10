@@ -1,5 +1,5 @@
 import type {Suggestion} from "./Suggestion.ts";
-import {MAX_INT, MIN_INT} from "../../utils/math/math.ts";
+import {MAX_I32, MIN_I32} from "../../utils/math/numeric.ts";
 import {StringRange} from "../context/StringRange.ts";
 import {WrapperSet} from "../../utils/collection/WrapperSet.ts";
 
@@ -33,8 +33,8 @@ export class Suggestions {
             if (suggestions.size === 0) return this.EMPTY;
         }
 
-        let start = MAX_INT;
-        let end = MIN_INT;
+        let start = MAX_I32;
+        let end = MIN_I32;
         for (const suggestion of suggestions) {
             const range = suggestion.getRange();
             start = Math.min(range.getStart(), start);

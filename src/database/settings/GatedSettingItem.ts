@@ -1,5 +1,5 @@
 import {SettingItem} from "./SettingItem.ts";
-import {WithoutHandler} from "../../type/errors.ts";
+import {IllegalStateError, WithoutHandler} from "../../type/errors.ts";
 import {Result} from "../../utils/Result.ts";
 import type {SettingGuard} from "./SettingGuard.ts";
 
@@ -24,9 +24,9 @@ export class GatedSettingItem<T> extends SettingItem<T> {
     }
 
     /** 生命周期已交给外部系统,不再受全局重载影响. 热更新请使用专用通道. */
-    public override restore(value: T): void {
-        if (this.guard) return;
-        super.restore(value);
+    public override restore(value: T): Result<T, Error> {
+        if (this.guard) return Result.err(new IllegalStateError('Setting has guard'));
+        return super.restore(value);
     }
 
     /** 请求修改设置 */

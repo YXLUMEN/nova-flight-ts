@@ -134,9 +134,7 @@ export class AttributeInstance {
     public setFrom(other: AttributeInstance): void {
         this.baseValue = other.baseValue;
         this.modifierById.clear();
-        other.modifierById.entries().forEach(([id, modifier]) => {
-            this.modifierById.set(id, modifier);
-        });
+        this.modifierById.setAll(other.modifierById);
         this.setDirty();
     }
 

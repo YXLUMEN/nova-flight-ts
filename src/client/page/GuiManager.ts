@@ -40,8 +40,8 @@ export class GuiManager {
         if (!section) return null;
 
         this.refresh();
-        section.manager = null;
         section.notifyClosed();
+        section.manager = null;
         this.top()?.focus();
         return section;
     }
@@ -52,8 +52,8 @@ export class GuiManager {
 
         while (this.sections.length > index) {
             const top = this.sections.pop()!;
-            top.manager = null;
             top.notifyClosed();
+            top.manager = null;
         }
         this.refresh();
         this.top()?.focus();

@@ -58,8 +58,11 @@ export class StringReader {
     public static isAllowedNumber(c: string): boolean {
         const code = c.charCodeAt(0);
         return (code >= 48 && code <= 57) // '0'..'9'
-            || c === '.'
-            || c === '-';
+            || code === 43 // +
+            || code === 45 // -
+            || code === 46 // .
+            || code === 69 // E
+            || code === 101; // e
     }
 
     public static isAllowedInUnquotedString(c: string) {
@@ -104,10 +107,10 @@ export class StringReader {
         if (Number.isSafeInteger(int)) return int;
 
         this.cursor = start;
-        throw new Error("Not a integer");
+        throw new Error("Not a safe integer");
     }
 
-    public readLong(): BigInt {
+    public readBitInt(): bigint {
         const start = this.cursor;
         while (this.canRead() && StringReader.isAllowedNumber(this.peek())) {
             this.skip();

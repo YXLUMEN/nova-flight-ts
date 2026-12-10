@@ -1,7 +1,7 @@
 import type {ClientBus} from "./ClientBus.ts";
 
-export class FakeBus implements ClientBus {
-    public static readonly INSTANCE = new FakeBus();
+export class FakeClientBus implements ClientBus {
+    public static readonly INSTANCE = new FakeClientBus();
 
     private constructor() {
     }

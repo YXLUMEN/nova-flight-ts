@@ -18,9 +18,9 @@ export abstract class Result<T, E> {
         return Error.isError(input) ? Result.err(input) : Result.ok(input);
     }
 
-    public abstract isOk(): boolean;
+    public abstract isOk(): this is Ok<T, never>;
 
-    public abstract isErr(): boolean;
+    public abstract isErr(): this is Err<never, E>;
 
     public abstract unwrap(): T;
 
@@ -52,6 +52,8 @@ export abstract class Result<T, E> {
     }
 
     public abstract ok(): Optional<T>;
+
+    public abstract toString(): string;
 }
 
 class Ok<T, E> extends Result<T, E> {
@@ -62,11 +64,11 @@ class Ok<T, E> extends Result<T, E> {
         this.value = value;
     }
 
-    public override isOk(): boolean {
+    public override isOk(): this is Ok<T, never> {
         return true;
     }
 
-    public override isErr(): boolean {
+    public override isErr(): this is Err<never, E> {
         return false;
     }
 
@@ -122,6 +124,10 @@ class Ok<T, E> extends Result<T, E> {
     public override ok(): Optional<T> {
         return Optional.of(this.value);
     }
+
+    public override toString(): string {
+        return `Ok(${this.value})`;
+    }
 }
 
 class Err<T, E> extends Result<T, E> {
@@ -132,11 +138,11 @@ class Err<T, E> extends Result<T, E> {
         this.error = err;
     }
 
-    public override isOk(): boolean {
+    public override isOk(): this is Ok<T, never> {
         return false;
     }
 
-    public override isErr(): boolean {
+    public override isErr(): this is Err<never, E> {
         return true;
     }
 
@@ -191,5 +197,9 @@ class Err<T, E> extends Result<T, E> {
 
     public override ok(): Optional<T> {
         return Optional.empty();
+    }
+
+    public override toString(): string {
+        return `Err(${this.error})`;
     }
 }

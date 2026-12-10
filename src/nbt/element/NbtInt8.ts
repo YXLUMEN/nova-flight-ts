@@ -2,6 +2,7 @@ import type {NbtNumber} from "./NbtElement.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
 import {type NbtType, NbtTypeId} from "../NbtType.ts";
 import type {BinaryReader} from "../../serialization/BinaryReader.ts";
+import {NumericType, saturationTo} from "../../utils/math/numeric.ts";
 
 export class NbtInt8 implements NbtNumber {
     public static readonly TYPE: NbtType<NbtInt8> = {
@@ -11,7 +12,7 @@ export class NbtInt8 implements NbtNumber {
     };
 
     public static of(value: number): NbtInt8 {
-        return this.cache[128 + Math.floor(value)];
+        return this.cache[128 + saturationTo(value, NumericType.INT8)];
     }
 
     public static bool(bl: boolean): NbtInt8 {
@@ -43,5 +44,9 @@ export class NbtInt8 implements NbtNumber {
 
     public toSNBT(): string {
         return `${this.value}b`;
+    }
+
+    public toPrimitive(): number {
+        return this.value;
     }
 }

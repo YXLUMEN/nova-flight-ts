@@ -15,7 +15,7 @@ export class TrustedServer {
         const db = ClientStorage.DB;
 
         const known = await db.get<TrustRecord>('server_trust', serverId);
-        if (known.isErr()) return Result.err(known.unwrapErr());
+        if (known.isErr()) return known;
 
         const record = known.unwrap();
         if (record) {
@@ -25,12 +25,12 @@ export class TrustedServer {
 
             // 只有地址归属发生变化时才写
             const mapped = await db.get<AddrRecord>('server_addr', addr);
-            if (mapped.isErr()) return Result.err(mapped.unwrapErr());
+            if (mapped.isErr()) return mapped;
 
             const owner = mapped.unwrap();
             if (!owner || owner.serverId !== serverId) {
                 const result = await db.update<AddrRecord>('server_addr', {addr, serverId});
-                if (result.isErr()) return Result.err(result.unwrapErr());
+                if (result.isErr()) return result;
             }
 
             return Result.ok(TrustStatus.KNOWN);

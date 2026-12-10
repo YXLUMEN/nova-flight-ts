@@ -10,7 +10,7 @@ import type {Codec} from "../../serialization/Codec.ts";
 import type {NbtElement} from "../../nbt/element/NbtElement.ts";
 import {empty} from "../../utils/util.ts";
 import {decodeColorToHex, encodeColorHex} from "../../utils/net_util.ts";
-import {MAX_INT} from "../../utils/math/math.ts";
+import {MAX_I32} from "../../utils/math/numeric.ts";
 import {Vec2} from "../../utils/math/Vec2.ts";
 import {Optional} from "../../utils/Optional.ts";
 import {NbtCompound} from "../../nbt/element/NbtCompound.ts";
@@ -182,7 +182,7 @@ export class PacketCodecs {
         );
     }
 
-    public static listOf<V>(elementCodec: PacketCodec<V>, maxSize: number = MAX_INT): PacketCodec<V[]> {
+    public static listOf<V>(elementCodec: PacketCodec<V>, maxSize: number = MAX_I32): PacketCodec<V[]> {
         return new PacketCodecImpl(
             (writer: BinaryWriter, array: V[]): void => {
                 PacketCodecs.writeCollectionSize(writer, array.length, maxSize);
@@ -201,7 +201,7 @@ export class PacketCodecs {
         );
     }
 
-    public static setOf<V>(elementCodec: PacketCodec<V>, maxSize: number = MAX_INT): PacketCodec<Set<V>> {
+    public static setOf<V>(elementCodec: PacketCodec<V>, maxSize: number = MAX_I32): PacketCodec<Set<V>> {
         return new PacketCodecImpl(
             (writer: BinaryWriter, set: Set<V>): void => {
                 PacketCodecs.writeCollectionSize(writer, set.size, maxSize);
