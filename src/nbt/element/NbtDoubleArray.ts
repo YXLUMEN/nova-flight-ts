@@ -2,7 +2,6 @@ import type {NbtArray} from "./NbtElement.ts";
 import {type NbtType, NbtTypeId} from "../NbtType.ts";
 import type {BinaryReader} from "../../serialization/BinaryReader.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
-import {IllegalArgumentError} from "../../type/errors.ts";
 
 export class NbtDoubleArray implements NbtArray<number> {
     public static readonly TYPE: NbtType<NbtDoubleArray> = {
@@ -11,9 +10,7 @@ export class NbtDoubleArray implements NbtArray<number> {
             const array = new Float64Array(len);
 
             for (let i = 0; i < len; i++) {
-                const value = reader.readDouble();
-                if (!Number.isFinite(value)) throw new IllegalArgumentError('Double must be finite');
-                array[i] = value;
+                array[i] = reader.readDouble();
             }
 
             return new NbtDoubleArray(array);

@@ -38,7 +38,7 @@ export class TrustedServer {
 
         // 没见过这个 serverId. 如果这个地址以前属于别的服务器, 就不能静默接受. 
         const taken = await db.get<AddrRecord>('server_addr', addr);
-        if (taken.isErr()) return Result.err(taken.unwrapErr());
+        if (taken.isErr()) return taken;
 
         const owner = taken.unwrap();
         if (owner && owner.serverId !== serverId) {

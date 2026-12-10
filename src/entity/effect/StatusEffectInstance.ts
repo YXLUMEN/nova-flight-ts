@@ -17,7 +17,7 @@ export class StatusEffectInstance {
 
     public static readonly CODEC: Codec<StatusEffectInstance> = Codecs.group<StatusEffectInstance>(
         Codecs.field('type', StatusEffect.CODEC).for(v => v.type()),
-        Codecs.field('duration', Codecs.DOUBLE).for(v => v.duration),
+        Codecs.field('duration', Codecs.filter(Codecs.DOUBLE, Number.isFinite)).for(v => v.duration),
         Codecs.field('amplifier', Codecs.UINT32).for(v => v.amplification),
     ).apply(StatusEffectInstance.new);
     public static readonly LIST_CODEC: Codec<StatusEffectInstance[]> = Codecs.listOf(this.CODEC);

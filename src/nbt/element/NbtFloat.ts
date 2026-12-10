@@ -2,14 +2,11 @@ import type {NbtNumber} from "./NbtElement.ts";
 import {type NbtType, NbtTypeId} from "../NbtType.ts";
 import type {BinaryReader} from "../../serialization/BinaryReader.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
-import {IllegalArgumentError} from "../../type/errors.ts";
 
 export class NbtFloat implements NbtNumber {
     public static readonly TYPE: NbtType<NbtFloat> = {
         read(reader: BinaryReader) {
-            const value = reader.readFloat();
-            if (!Number.isFinite(value)) throw new IllegalArgumentError('Float must be finite');
-            return NbtFloat.of(value);
+            return NbtFloat.of(reader.readFloat());
         }
     };
     public static readonly ZERO = new NbtFloat(0);
@@ -40,7 +37,7 @@ export class NbtFloat implements NbtNumber {
         return `${this.value}f`;
     }
 
-    public toPrimitive(): number {
+    public [Symbol.toPrimitive](): number {
         return this.value;
     }
 }

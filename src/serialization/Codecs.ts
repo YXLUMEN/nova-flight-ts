@@ -1,7 +1,7 @@
 import type {Codec, Decoder, Encoder} from "./Codec.ts";
 import type {BoundField} from "./codec/BoundField.ts";
 import type {MapCodec} from "./MapCodec.ts";
-import type {Return} from "../type/types.ts";
+import type {Predicate, Return} from "../type/types.ts";
 import type {Registry} from "../registry/Registry.ts";
 import type {RegistryEntry} from "../registry/tag/RegistryEntry.ts";
 import {isNbtNumber} from "../nbt/NbtType.ts";
@@ -80,6 +80,8 @@ export class Codecs {
             ? DataResult.ok(input.value)
             : DataResult.err(`Expected NbtNumber, got ${input.type()}`)
     );
+
+    public static readonly FINITE_NUMER = Codecs.filter(Codecs.NUMBER, Number.isFinite);
 
     public static readonly STRING: Codec<string> = Codecs.of(
         value => DataResult.ok(NbtString.of(value)),
@@ -161,6 +163,16 @@ export class Codecs {
             value => codec.encode(from(value)),
             input => codec.decode(input).map(to),
             `${codec} [map]`
+        );
+    }
+
+    public static filter<A>(codec: Codec<A>, predicate: Predicate<A>): Codec<A> {
+        return Codecs.of(
+            value => predicate(value) ?
+                codec.encode(value) :
+                DataResult.err('encode predicate unmatch'),
+            input => codec.decode(input)
+                .flatMap(v => predicate(v) ? DataResult.ok(v) : DataResult.err('decode predicate unmatch'))
         );
     }
 

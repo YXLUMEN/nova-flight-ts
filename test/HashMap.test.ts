@@ -19,10 +19,6 @@ import {HashBucketMap} from "../src/utils/collection/HashBucketMap.ts";
 import {WrapperMap} from "../src/utils/collection/WrapperMap.ts";
 import {randomXor32} from "./support/general.ts";
 
-// ---------------------------------------------------------------------------
-// 夹具
-// ---------------------------------------------------------------------------
-
 /** 测试键: equals 只看 id, hashCode 可单独指定, 用来构造哈希冲突. */
 class Key implements Comparable {
     public readonly id: number;

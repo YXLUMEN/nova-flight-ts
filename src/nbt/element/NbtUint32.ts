@@ -37,7 +37,7 @@ export class NbtUint32 implements NbtNumber {
         return `${this.value}u`;
     }
 
-    public toPrimitive(): number {
+    public [Symbol.toPrimitive](): number {
         return this.value;
     }
 }

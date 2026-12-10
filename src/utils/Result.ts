@@ -125,6 +125,10 @@ class Ok<T, E> extends Result<T, E> {
         return Optional.of(this.value);
     }
 
+    public override valueOf(): T {
+        return this.value;
+    }
+
     public override toString(): string {
         return `Ok(${this.value})`;
     }
@@ -197,6 +201,10 @@ class Err<T, E> extends Result<T, E> {
 
     public override ok(): Optional<T> {
         return Optional.empty();
+    }
+
+    public override valueOf(): E {
+        return this.error;
     }
 
     public override toString(): string {

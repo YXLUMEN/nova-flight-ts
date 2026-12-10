@@ -15,6 +15,7 @@ import {SoundEvents} from "../../sound/SoundEvents.ts";
 import {Vec2} from "../../utils/math/Vec2.ts";
 import {PacketCodecs} from "../../network/codec/PacketCodecs.ts";
 import {Mutations} from "./Mutations.ts";
+import {EMPBurst} from "../../effect/EMPBurst.ts";
 
 export class Emp implements WorldMutation {
     public static readonly CODEC: PacketCodec<Emp> = PacketCodecs.adapt3(
@@ -92,10 +93,16 @@ export class Emp implements WorldMutation {
 
     public applyClient(world: ClientWorld) {
         world.playSound(this.attacker, SoundEvents.EMP_BURST, 0.8);
-        world.addEffect(this.attacker, new FancyEmpBurst(
-            new Vec2(this.x, this.y),
-            this.radius,
-            world.visualRandom.next(),
-        ));
+        // 暂时这样,以免掉帧太严重,未来做成开关
+        const emp = this.radius < 256 ?
+            new FancyEmpBurst(
+                new Vec2(this.x, this.y),
+                this.radius,
+                world.visualRandom.next(),
+            ) : new EMPBurst(
+                new Vec2(this.x, this.y),
+                this.radius,
+            );
+        world.addEffect(this.attacker, emp);
     }
 }

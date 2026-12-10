@@ -496,7 +496,7 @@ export abstract class LivingEntity extends Entity {
     public override readNBT(nbt: NbtCompound) {
         super.readNBT(nbt);
 
-        this.setShieldAmountUnclamped(nbt.getFloat('shield'));
+        nbt.read('shield', Codecs.FINITE_NUMER).ifPresent(v => this.setShieldAmountUnclamped(v));
 
         if (this.getWorld() != null && isServer) {
             nbt.read('attributes', AttributeInstance.LIST_CODEC)
@@ -509,6 +509,6 @@ export abstract class LivingEntity extends Entity {
             this.effectsDirty = true;
         });
 
-        nbt.read('health', Codecs.NUMBER).ifPresent(v => this.setHealth(v));
+        nbt.read('health', Codecs.FINITE_NUMER).ifPresent(v => this.setHealth(v));
     }
 }

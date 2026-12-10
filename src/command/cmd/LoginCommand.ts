@@ -120,7 +120,7 @@ export class LoginCommand {
     private static async doUnregister(output: CommandOutput, uuid: UUID) {
         const result = await PlayerLogin.unRegistry(ServerStorage.DB, uuid);
         if (result.isErr()) {
-            output.sendMessage(String(result.unwrapErr()));
+            output.sendMessage(result.toString());
             return;
         }
         output.sendMessage(`UnRegistry "${uuid}"`);

@@ -71,9 +71,7 @@ export class PlayerDataStorage {
             'player_data',
             [this.saveName, uuid]
         );
-        if (result.isErr()) {
-            return Result.err(result.unwrapErr());
-        }
+        if (result.isErr()) return result;
 
         const data = result.unwrap();
         if (!data) return Result.err(new NoResultsError());
@@ -86,7 +84,7 @@ export class PlayerDataStorage {
             if (nbt.isOk()) {
                 consumer(player.uuid, nbt.unwrap());
             } else {
-                Log.error(nbt.unwrapErr());
+                Log.error(nbt);
             }
         });
     }

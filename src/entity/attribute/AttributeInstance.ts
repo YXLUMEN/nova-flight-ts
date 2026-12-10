@@ -15,7 +15,7 @@ import {Registries} from "../../registry/Registries.ts";
 export class AttributeInstance {
     public static readonly CODEC: Codec<PackedAttr> = Codecs.group<PackedAttr>(
         Codecs.field('id', Codecs.registry(Registries.ATTRIBUTE)).for(val => val.attribute),
-        Codecs.field('base', Codecs.DOUBLE).for(val => val.baseValue),
+        Codecs.field('base', Codecs.filter(Codecs.DOUBLE, Number.isFinite)).for(val => val.baseValue),
         Codecs.field('modifiers', Codecs.listOf(AttributeModifier.CODEC)).for(val => val.modifiers)
     ).apply(AttributeInstance.pack);
 

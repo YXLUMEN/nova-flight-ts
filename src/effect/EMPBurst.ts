@@ -40,8 +40,8 @@ export class EMPBurst implements VisualEffect {
         }
     );
 
-    private prevAge = 0;
-    private age = 0;
+    private prevT = 0;
+    private t = 0;
 
     private readonly pos: Vec2;
     private readonly radius: number;
@@ -53,7 +53,7 @@ export class EMPBurst implements VisualEffect {
     public constructor(
         pos: Vec2,
         radius: number,
-        life = 12,
+        life = 0.6,
         color = '#66ccff',
         thickness = 2,
         jitter = 0.9,
@@ -70,12 +70,13 @@ export class EMPBurst implements VisualEffect {
         return VisualEffectTypes.EMP_BURST;
     }
 
-    public tick(): void {
-        this.prevAge = this.age++;
+    public tick(_: number, fixed: number): void {
+        this.prevT = this.t;
+        this.t += fixed;
     }
 
     public render(ctx: CanvasRenderingContext2D, tickDelta: number): void {
-        const lerpT = lerp(tickDelta, this.prevAge, this.age);
+        const lerpT = lerp(tickDelta, this.prevT, this.t);
         const p = lerpT / this.life;
         const easeOut = 1 - (1 - p) * (1 - p);
         const rNow = this.radius * easeOut;
@@ -83,8 +84,6 @@ export class EMPBurst implements VisualEffect {
 
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.lineCap = 'square';
-        ctx.lineJoin = 'miter';
         ctx.strokeStyle = this.color;
 
         // 冲击环
@@ -124,11 +123,11 @@ export class EMPBurst implements VisualEffect {
     }
 
     public isAlive(): boolean {
-        return this.age < this.life;
+        return this.t < this.life;
     }
 
     public kill() {
-        this.age = this.life;
+        this.t = this.life;
     }
 
     public buildDeltaFlag(): number {
