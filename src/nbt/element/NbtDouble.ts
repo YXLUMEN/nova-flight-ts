@@ -2,10 +2,12 @@ import type {NbtNumber} from "./NbtElement.ts";
 import {type NbtType, NbtTypeId} from "../NbtType.ts";
 import type {BinaryReader} from "../../serialization/BinaryReader.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
+import type {NbtAccounter} from "../NbtAccounter.ts";
 
 export class NbtDouble implements NbtNumber {
     public static readonly TYPE: NbtType<NbtDouble> = {
-        read(reader: BinaryReader) {
+        read(reader: BinaryReader, accounter: NbtAccounter) {
+            accounter.account(40);
             return NbtDouble.of(reader.readDouble());
         }
     };

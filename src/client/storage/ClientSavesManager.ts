@@ -20,6 +20,7 @@ import {ArchiveInputBox} from "./ArchiveInputBox.ts";
 import {Log} from "../../utils/Log.ts";
 import {WorldStorage} from "../../server/storage/WorldStorage.ts";
 import {TranslatableText} from "../../i18n/TranslatableText.ts";
+import {SNbtUnserialization} from "../../nbt/SNbtUnserialization.ts";
 
 export class ClientSavesManager extends PageSection {
     private static readonly RESERVED_NAMES = ['CON', 'PRN', 'AUX', 'NUL', 'COM1', 'LPT1'];
@@ -430,7 +431,7 @@ export class ClientSavesManager extends PageSection {
                 if (ext === 'dat') {
                     compound = NbtUnserialization.fromRootCompactBinary(await readFile(fullPath));
                 } else {
-                    compound = NbtUnserialization.fromSNbt(await readTextFile(fullPath));
+                    compound = SNbtUnserialization.fromSNbt(await readTextFile(fullPath));
                 }
                 if (compound === null) failTasks.push({path, reason: 'parse fail'});
                 else alreadyImport.add(fileName);

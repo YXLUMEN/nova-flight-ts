@@ -1,10 +1,9 @@
 import type {NbtArray, NbtElement, NbtNumber} from "./element/NbtElement.ts";
 import type {BinaryReader} from "../serialization/BinaryReader.ts";
+import type {NbtAccounter} from "./NbtAccounter.ts";
 
 export interface NbtType<T extends NbtElement> {
-    read(reader: BinaryReader): T;
-
-    // read(reader: BinaryReader, accounter: NbtAccounter): T;
+    read(reader: BinaryReader, accounter: NbtAccounter): T;
 }
 
 export const enum NbtTypeId {

@@ -1,9 +1,12 @@
 import type {NbtElement} from "./NbtElement.ts";
 import {type NbtType, NbtTypeId} from "../NbtType.ts";
+import type {BinaryReader} from "../../serialization/BinaryReader.ts";
+import type {NbtAccounter} from "../NbtAccounter.ts";
 
 export class NbtEnd implements NbtElement {
     public static readonly TYPE: NbtType<NbtEnd> = {
-        read(): NbtEnd {
+        read(_: BinaryReader, accounter: NbtAccounter): NbtEnd {
+            accounter.account(32);
             return NbtEnd.INSTANCE;
         }
     };
