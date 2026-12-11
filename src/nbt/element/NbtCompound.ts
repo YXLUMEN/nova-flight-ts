@@ -1,8 +1,9 @@
 import type {BinaryReader} from "../../serialization/BinaryReader.ts";
 import type {NbtElement} from "./NbtElement.ts";
-import {isNbtNumber, type NbtType, NbtTypeId} from "../NbtType.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
 import type {Codec} from "../../serialization/Codec.ts";
+import type {NbtAccounter} from "../NbtAccounter.ts";
+import {isNbtNumber, type NbtType, NbtTypeId} from "../NbtType.ts";
 import {MAX_I32, MIN_I32} from "../../utils/math/numeric.ts";
 import {NbtInt8} from "./NbtInt8.ts";
 import {NbtInt16} from "./NbtInt16.ts";
@@ -29,15 +30,28 @@ import {Log} from "../../utils/Log.ts";
 export class NbtCompound implements NbtElement {
     public static readonly MAGIC = 0x6E627430;
     public static readonly VERSION = 8;
-    public static readonly TYPE: NbtType<NbtCompound> = {
-        read(reader: BinaryReader): NbtCompound {
+    public static readonly TYPE = new class implements NbtType<NbtCompound> {
+        public read(reader: BinaryReader, accounter: NbtAccounter): NbtCompound {
+            accounter.pushStack();
+            try {
+                return this.readCompound(reader, accounter);
+            } finally {
+                accounter.popStack();
+            }
+        }
+
+        private readCompound(reader: BinaryReader, accounter: NbtAccounter) {
+            accounter.account(64); // compound object + map
+
             const compound = new NbtCompound();
             while (true) {
                 const type = reader.readInt8();
                 if (type === 0) break;
 
                 const key = reader.readString();
-                const nbt = NbtTypes.getTypeByIndex(type).read(reader);
+                accounter.accountKey(key);
+
+                const nbt = NbtTypes.getTypeByIndex(type).read(reader, accounter);
                 compound.set(key, nbt);
             }
             return compound;

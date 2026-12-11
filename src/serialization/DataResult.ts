@@ -139,4 +139,8 @@ export class ErrorResult<R> extends DataResult<R> {
     public override isOk(): boolean {
         return false;
     }
+
+    public override toString() {
+        return this.message();
+    }
 }

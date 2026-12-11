@@ -2,17 +2,20 @@ import type {NbtArray} from "./NbtElement.ts";
 import {type NbtType, NbtTypeId} from "../NbtType.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
 import type {BinaryReader} from "../../serialization/BinaryReader.ts";
+import type {NbtAccounter} from "../NbtAccounter.ts";
 
 export class NbtInt16Array implements NbtArray<number> {
     public static readonly TYPE: NbtType<NbtInt16Array> = {
-        read(reader: BinaryReader): NbtInt16Array {
-            const len = reader.readVarUint();
-            const array = new Int16Array(len);
+        read(reader: BinaryReader, accounter: NbtAccounter): NbtInt16Array {
+            accounter.account(64);
 
+            const len = reader.readVarUint();
+            accounter.accountPer(2, len);
+
+            const array = new Int16Array(len);
             for (let i = 0; i < len; i++) {
                 array[i] = reader.readInt16();
             }
-
             return new NbtInt16Array(array);
         }
     };

@@ -2,17 +2,23 @@ import {type NbtType, NbtTypeId} from "../NbtType.ts";
 import type {NbtArray} from "./NbtElement.ts";
 import type {BinaryReader} from "../../serialization/BinaryReader.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
+import type {NbtAccounter} from "../NbtAccounter.ts";
 
 export class NbtStringArray implements NbtArray<string> {
     public static readonly TYPE: NbtType<NbtStringArray> = {
-        read(reader: BinaryReader): NbtStringArray {
+        read(reader: BinaryReader, accounter: NbtAccounter): NbtStringArray {
+            accounter.account(64);
+
             const len = reader.readVarUint();
+            accounter.accountPer(32, len);
+
             const array: string[] = new Array(len).fill(null);
-
             for (let i = 0; i < len; i++) {
-                array[i] = reader.readString();
+                accounter.account(16);
+                const value = reader.readString();
+                accounter.accountPer(2, value.length);
+                array[i] = value;
             }
-
             return new NbtStringArray(array);
         }
     };

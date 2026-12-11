@@ -56,7 +56,10 @@ export class StringReader {
     }
 
     public static isAllowedNumber(c: string): boolean {
-        const code = c.charCodeAt(0);
+        return StringReader.isAllowedNumCode(c.charCodeAt(0));
+    }
+
+    public static isAllowedNumCode(code: number): boolean {
         return (code >= 48 && code <= 57) // '0'..'9'
             || code === 43 // +
             || code === 45 // -

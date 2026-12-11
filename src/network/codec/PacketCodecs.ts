@@ -20,6 +20,7 @@ import {NbtEnd} from "../../nbt/element/NbtEnd.ts";
 import {NbtTypes} from "../../nbt/NbtTypes.ts";
 import {IllegalStateError} from "../../type/errors.ts";
 import {PacketCodecImpl} from "./PacketCodecImpl.ts";
+import {NbtAccounter} from "../../nbt/NbtAccounter.ts";
 
 export class PacketCodecs {
     public static readonly INT8: PacketCodec<number> = PacketCodecs.of(
@@ -79,7 +80,7 @@ export class PacketCodecs {
 
     public static readonly NBT: PacketCodec<NbtCompound> = PacketCodecs.of(
         (writer, value) => value.write(writer),
-        reader => NbtCompound.TYPE.read(reader),
+        reader => NbtCompound.TYPE.read(reader, NbtAccounter.defaultQuota()),
     );
 
     public static readonly COMPACT_NBT: PacketCodec<NbtCompound> = PacketCodecs.of(
@@ -272,7 +273,7 @@ export class PacketCodecs {
             (reader: BinaryReader): NbtElement => {
                 const type = reader.readInt8();
                 if (type === 0) return NbtEnd.INSTANCE;
-                return NbtTypes.getTypeByIndex(type).read(reader);
+                return NbtTypes.getTypeByIndex(type).read(reader, NbtAccounter.defaultQuota());
             }
         );
     }

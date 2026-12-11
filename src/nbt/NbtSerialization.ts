@@ -111,7 +111,9 @@ export class NbtSerialization {
         const reg = /^[a-zA-Z0-9_]+$/;
 
         for (const [key, element] of compound.iter()) {
-            const safeKey = reg.test(key) ? `"${key}"` : `"${key.replace(/"/g, '\\"')}"`;
+            const safeKey = reg.test(key)
+                ? `"${key}"`
+                : `"${key.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
             const type = element.type();
 
             let valStr: string;
