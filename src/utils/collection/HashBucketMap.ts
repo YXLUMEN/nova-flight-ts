@@ -3,8 +3,6 @@ import type {Return} from "../../type/types.ts";
 import type {HashMap} from "./HashMap.ts";
 
 export class HashBucketMap<K extends Comparable, V> implements HashMap<K, V> {
-    public readonly [Symbol.toStringTag]: string = 'HashMap';
-
     private readonly loadFactor = 0.8;
     private readonly initCapacity: number;
 
@@ -15,6 +13,10 @@ export class HashBucketMap<K extends Comparable, V> implements HashMap<K, V> {
         capacity = 1 << Math.ceil(Math.log2(Math.max(capacity, 1)));
         this.buckets = new Array(capacity).fill(null);
         this.initCapacity = capacity;
+    }
+
+    public get [Symbol.toStringTag](): string {
+        return 'HashBucketMap';
     }
 
     public set(key: K, value: V): this {

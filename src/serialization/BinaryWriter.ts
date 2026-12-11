@@ -1,5 +1,5 @@
 import type {UUID} from "../type/types.ts";
-import {PacketTooLargeError} from "../type/errors.ts";
+import {BufferOutOfBudget} from "../type/errors.ts";
 import {parseUUID} from "../utils/uuid_util.ts";
 
 export class BinaryWriter {
@@ -37,7 +37,7 @@ export class BinaryWriter {
     }
 
     private static checkMaxSize(maxSize: number): void {
-        if (maxSize !== Infinity && (!Number.isInteger(maxSize) || maxSize < 0)) {
+        if (!Number.isSafeInteger(maxSize) || maxSize < 0) {
             throw new RangeError(`Invalid max buffer size ${maxSize}: expected a non-negative integer or Infinity`);
         }
     }
@@ -46,7 +46,7 @@ export class BinaryWriter {
         const required = this.offset + extra;
 
         if (required > this.maxSize) {
-            throw new PacketTooLargeError(required, this.maxSize);
+            throw new BufferOutOfBudget(required, this.maxSize);
         }
 
         if (required > this.buffer.length) {

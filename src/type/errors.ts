@@ -22,6 +22,13 @@ export class PacketTooLargeError extends RangeError {
     }
 }
 
+export class BufferOutOfBudget extends RangeError {
+    public constructor(current: number, limit: number, options?: ErrorOptions) {
+        super(`Buffer over budget: "${current}" bytes exceeds the limit of "${limit}" bytes`, options);
+        this.name = 'BufferOutOfBudget';
+    }
+}
+
 export class MediaWithoutSrc extends Error {
 }
 

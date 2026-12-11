@@ -3,10 +3,12 @@ import type {Return} from "../../type/types.ts";
 import type {HashMap} from "./HashMap.ts";
 
 export class WrapperMap<K extends Comparable, V> implements HashMap<K, V> {
-    public readonly [Symbol.toStringTag]: string = 'WrapperMap';
-
     private readonly map: Map<number, Entry<K, V>[]> = new Map();
     private entrySize = 0;
+
+    public get [Symbol.toStringTag](): string {
+        return 'WrapperMap';
+    }
 
     public set(key: K, value: V): this {
         const hash = key.hashCode();

@@ -50,6 +50,59 @@ export function hashSymbol(value: symbol): number {
         : hashString(`global:${key}`);
 }
 
+export function hashMap(map: Map<any, any>): number {
+    return hashMapInner(map, new WeakSet());
+}
+
+function hashMapInner(map: Map<any, any>, path: WeakSet<object>): number {
+    let sum = 0;
+    let xor = 0;
+    let count = 0;
+    for (const [key, entry] of map) {
+        // 无序组合,Map 的插入顺序不影响 hash.
+        const mixed = mix32(combine(hashValue(key, path), hashValue(entry, path)));
+        sum = (sum + mixed) | 0;
+        xor ^= mixed;
+        count++;
+    }
+    return tag(TAG.map, combine(combine(count, sum), xor));
+}
+
+export function hashSet(set: Set<any>): number {
+    return hashSetInner(set, new WeakSet());
+}
+
+function hashSetInner(set: Set<any>, path: WeakSet<object>): number {
+    let sum = 0;
+    let xor = 0;
+    let count = 0;
+    for (const entry of set) {
+        const mixed = mix32(hashValue(entry, path));
+        sum = (sum + mixed) | 0;
+        xor ^= mixed;
+        count++;
+    }
+    return tag(TAG.set, combine(combine(count, sum), xor));
+}
+
+export function hashPlainObject(object: object): number {
+    return hashPlainObjectInner(object, new WeakSet());
+}
+
+function hashPlainObjectInner(object: object, path: WeakSet<object>): number {
+    const members = object as Record<string, unknown>;
+    const keys = Object.keys(members);
+    let sum = 0;
+    let xor = 0;
+    for (const key of keys) {
+        // 键与值一起参与, 键的顺序不影响结果.
+        const mixed = mix32(combine(hashString(key), hashValue(members[key], path)));
+        sum = (sum + mixed) | 0;
+        xor ^= mixed;
+    }
+    return tag(TAG.object, combine(combine(keys.length, sum), combine(xor, hashPrototype(object))));
+}
+
 function hashBytes(bytes: Uint8Array): number {
     let hash = bytes.length;
     for (let i = 0; i < bytes.length; i++) {
@@ -141,30 +194,11 @@ function hashContainer(object: object, path: WeakSet<object>): number {
     }
 
     if (object instanceof Map) {
-        let sum = 0;
-        let xor = 0;
-        let count = 0;
-        for (const [key, entry] of object) {
-            // 无序组合：Map 的插入顺序不影响 hash. 
-            const mixed = mix32(combine(hashValue(key, path), hashValue(entry, path)));
-            sum = (sum + mixed) | 0;
-            xor ^= mixed;
-            count++;
-        }
-        return tag(TAG.map, combine(combine(count, sum), xor));
+        return hashMapInner(object, path);
     }
 
     if (object instanceof Set) {
-        let sum = 0;
-        let xor = 0;
-        let count = 0;
-        for (const entry of object) {
-            const mixed = mix32(hashValue(entry, path));
-            sum = (sum + mixed) | 0;
-            xor ^= mixed;
-            count++;
-        }
-        return tag(TAG.set, combine(combine(count, sum), xor));
+        return hashSetInner(object, path);
     }
 
     if (object instanceof ArrayBuffer) {
@@ -176,21 +210,7 @@ function hashContainer(object: object, path: WeakSet<object>): number {
         return tag(TAG.typedArray, combine(hashString(object.constructor.name), hashBytes(bytes)));
     }
 
-    return hashPlainObject(object, path);
-}
-
-function hashPlainObject(object: object, path: WeakSet<object>): number {
-    const members = object as Record<string, unknown>;
-    const keys = Object.keys(members);
-    let sum = 0;
-    let xor = 0;
-    for (const key of keys) {
-        // 键与值一起参与, 键的顺序不影响结果. 
-        const mixed = mix32(combine(hashString(key), hashValue(members[key], path)));
-        sum = (sum + mixed) | 0;
-        xor ^= mixed;
-    }
-    return tag(TAG.object, combine(combine(keys.length, sum), combine(xor, hashPrototype(object))));
+    return hashPlainObjectInner(object, path);
 }
 
 function hashPrototype(object: object): number {
