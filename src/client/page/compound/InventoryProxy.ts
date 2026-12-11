@@ -59,6 +59,6 @@ export class InventoryProxy extends PageSection implements EventListenerObject {
 
         if (event.pressure <= 0) return;
         const slot = this.render.slot;
-        if (slot) this.player.clientInventory.interactWithSlot(slot, event);
+        if (slot !== null) this.player.clientInventory.interactWithSlot(slot, event);
     }
 }

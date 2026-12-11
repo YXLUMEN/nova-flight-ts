@@ -12,35 +12,10 @@
  */
 
 import {assert, describe, it} from "vitest";
-
-import type {Comparable} from "../src/type/Comparable.ts";
 import type {HashMap} from "../src/utils/collection/HashMap.ts";
 import {HashBucketMap} from "../src/utils/collection/HashBucketMap.ts";
 import {WrapperMap} from "../src/utils/collection/WrapperMap.ts";
-import {randomXor32} from "./support/general.ts";
-
-/** 测试键: equals 只看 id, hashCode 可单独指定, 用来构造哈希冲突. */
-class Key implements Comparable {
-    public readonly id: number;
-    private readonly hash: number;
-
-    public constructor(id: number, hash: number = id) {
-        this.id = id;
-        this.hash = hash;
-    }
-
-    public equals(other: unknown): boolean {
-        return other instanceof Key && other.id === this.id;
-    }
-
-    public hashCode(): number {
-        return this.hash;
-    }
-}
-
-function key(id: number, hash: number = id): Key {
-    return new Key(id, hash);
-}
+import {Key, key, randomXor32} from "./support/general.ts";
 
 /** 把 id 散到 32 位空间, 避免扩容用例全挤在少数桶里. */
 function spreadHash(id: number): number {

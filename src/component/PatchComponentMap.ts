@@ -5,8 +5,6 @@ import {mapsEqual} from "../utils/collection/equal.ts";
 import {Optional} from "../utils/Optional.ts";
 
 export class PatchComponentMap implements ComponentMap {
-    public static readonly EMPTY = Object.freeze(new PatchComponentMap()) as PatchComponentMap;
-
     private readonly baseComponents: Map<DataComponentType<any>, any>;
     private changedComponents: Map<DataComponentType<any>, Optional<any>>;
     private copyOnWrite: boolean;

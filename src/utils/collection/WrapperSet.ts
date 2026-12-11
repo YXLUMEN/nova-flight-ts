@@ -2,14 +2,16 @@ import type {Comparable} from "../../type/Comparable.ts";
 import type {HashSet} from "./HashSet.ts";
 
 export class WrapperSet<T extends Comparable> implements HashSet<T> {
-    public readonly [Symbol.toStringTag]: string = 'HashSet';
-
     private readonly buckets: Map<number, T[]> = new Map();
     private size_: number = 0;
 
     public constructor(iterable?: Iterable<T> | null) {
         if (!iterable) return;
         for (const item of iterable) this.add(item);
+    }
+
+    public get [Symbol.toStringTag](): string {
+        return 'WrapperSet';
     }
 
     public add(value: T): this {
