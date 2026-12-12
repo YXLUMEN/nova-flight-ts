@@ -13,7 +13,7 @@ import {BallisticsUtils} from "../utils/math/BallisticsUtils.ts";
 import {EntityPredicates} from "../world/predicate/EntityPredicates.ts";
 import {ProjectileEntity} from "./projectile/ProjectileEntity.ts";
 import {ParticleEffects} from "../effect/particle/ParticleEffects.ts";
-import OwnCompound from "./compound/OwnCompound.ts";
+import {OwnCompound} from "./compound/OwnCompound.ts";
 
 export class ADSEntity extends Entity implements Ownable {
     private static readonly RADIUS = 256 * 256;

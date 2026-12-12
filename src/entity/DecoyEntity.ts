@@ -1,11 +1,11 @@
-import {Entity} from "./Entity.ts";
 import type {EntityType} from "./EntityType.ts";
-import {World} from "../world/World.ts";
 import type {Ownable} from "./Ownable.ts";
 import {randInt} from "../utils/math/math.ts";
+import {isClient} from "../configs/RuntimeConfig.ts";
+import {Entity} from "./Entity.ts";
+import {World} from "../world/World.ts";
 import {EntitySpawnS2CPacket} from "../network/packet/s2c/EntitySpawnS2CPacket.ts";
 import {ParticleEffects} from "../effect/particle/ParticleEffects.ts";
-import {isClient} from "../configs/RuntimeConfig.ts";
 
 export class DecoyEntity extends Entity implements Ownable {
     public static readonly Entities = new Set<DecoyEntity>();

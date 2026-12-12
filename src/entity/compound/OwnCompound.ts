@@ -7,7 +7,7 @@ import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
 import {ExtraCodec} from "../../serialization/ExtraCodec.ts";
 
-class OwnCompound implements NbtSerializable {
+export class OwnCompound implements NbtSerializable {
     private owner: Entity | null = null;
     private ownerUuid: UUID | null = null;
 
@@ -47,5 +47,3 @@ class OwnCompound implements NbtSerializable {
         this.ownerUuid = nbt.read('owner', ExtraCodec.UUID).getOrNull();
     }
 }
-
-export default OwnCompound
