@@ -41,9 +41,8 @@ export class LangCommand {
                             await Log.warn(`Could not load lang ${err}`);
                         })
                         .suggests({
-                            async getSuggestions(_: CommandContext<T>, builder: SuggestionsBuilder): Promise<Suggestions> {
-                                const mod = await import('../../i18n/LangManager.ts');
-                                const lang = mod.LangManager.getAllLang();
+                            getSuggestions(_: CommandContext<T>, builder: SuggestionsBuilder): Promise<Suggestions> {
+                                const lang = LangManager.getAllLang();
                                 return CommandUtil.suggestMatching(lang, builder);
                             }
                         })

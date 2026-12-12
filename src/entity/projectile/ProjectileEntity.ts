@@ -13,7 +13,7 @@ import {EntitySpawnS2CPacket} from "../../network/packet/s2c/EntitySpawnS2CPacke
 import {ProjectRaycastUtil} from "../../world/collision/ProjectRaycastUtil.ts";
 import {ExtraCodec} from "../../serialization/ExtraCodec.ts";
 import {Codecs} from "../../serialization/Codecs.ts";
-import OwnCompound from "../compound/OwnCompound.ts";
+import {OwnCompound} from "../compound/OwnCompound.ts";
 
 export abstract class ProjectileEntity extends Entity implements Ownable {
     private readonly own: OwnCompound;

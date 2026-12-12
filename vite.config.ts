@@ -4,6 +4,15 @@ import InlineEnum from 'unplugin-inline-enum/vite';
 
 const host = process.env.TAURI_DEV_HOST;
 
+const oxcMinify = () => ({
+    minify: {
+        compress: {
+            dropConsole: true,
+        }
+    }
+});
+
+
 export default defineConfig({
     clearScreen: false,
     server: {
@@ -23,19 +32,12 @@ export default defineConfig({
     },
     build: {
         outDir: 'dist',
-        minify: 'terser',
-        terserOptions: {
-            ecma: 2025,
-            sourceMap: false,
-            compress: {
-                ecma: 2025,
-                builtins_ecma: 2025,
-                builtins_pure: true,
-                drop_console: true,
-                drop_debugger: true,
-                passes: 2,
-            },
+        minify: 'oxc',
+        rolldownOptions: {
+            output: oxcMinify(),
         },
+        modulePreload: {polyfill: false},
+        reportCompressedSize: false,
         sourcemap: false,
     },
     define: {},
@@ -50,6 +52,9 @@ export default defineConfig({
     ],
     worker: {
         format: 'es',
+        rolldownOptions: {
+            output: oxcMinify(),
+        },
         plugins: () => [
             injectPlugin({
                 defines: {
