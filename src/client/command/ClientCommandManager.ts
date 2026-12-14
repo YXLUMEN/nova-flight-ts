@@ -5,6 +5,7 @@ import type {Suggestion} from "../../brigadier/suggestion/Suggestion.ts";
 import type {ParseResults} from "../../brigadier/ParseResults.ts";
 import type {Consumer} from "../../type/types.ts";
 import {debounce} from "../../utils/util.ts";
+import {isDev} from "../../configs/RuntimeConfig.ts";
 import {CommandManager} from "../../command/CommandManager.ts";
 import {MusicCommand} from "../../command/cmd/MusicCommand.ts";
 import {DebugModeCommand} from "../../command/cmd/DebugModeCommand.ts";
@@ -38,10 +39,12 @@ import {BanCommand} from "../../command/cmd/BanCommand.ts";
 import {UnbanCommand} from "../../command/cmd/UnbanCommand.ts";
 import {LoginCommand} from "../../command/cmd/LoginCommand.ts";
 import {PlayerCommand} from "../../command/cmd/PlayerCommand.ts";
+import {ClientDebugCommand} from "../../command/cmd/ClientDebugCommand.ts";
+
+const COMMAND_HISTORY_ID = 'history';
+const MAX_CHAT_HISTORY = 128;
 
 export class ClientCommandManager extends CommandManager implements EventListenerObject {
-    private static readonly COMMAND_HISTORY_ID = 'history';
-
     private readonly clientDispatcher: CommandDispatcher<ClientCommandSource> = new CommandDispatcher();
     private readonly source: ClientCommandSource;
 
@@ -104,7 +107,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
                     this.usedCommands.push(input);
                 }
 
-                if (this.usedCommands.length > 64) {
+                if (this.usedCommands.length > MAX_CHAT_HISTORY) {
                     this.usedCommands.shift();
                 }
 
@@ -295,7 +298,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
     private async loadPersistentStorage(): Promise<void> {
         const result = await ClientStorage.DB.get<{ id: string; commands: string[] }>(
             'command_history',
-            ClientCommandManager.COMMAND_HISTORY_ID
+            COMMAND_HISTORY_ID
         );
         if (result.isErr()) return;
 
@@ -308,7 +311,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
 
     private persistentStorage(): void {
         void ClientStorage.DB.update('command_history', {
-            id: ClientCommandManager.COMMAND_HISTORY_ID,
+            id: COMMAND_HISTORY_ID,
             commands: this.usedCommands,
         });
     }
@@ -319,8 +322,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
     }
 
     public async dumpHistory() {
-        const result = await ClientStorage.DB.get<any>(
-            'command_history', ClientCommandManager.COMMAND_HISTORY_ID);
+        const result = await ClientStorage.DB.get<any>('command_history', COMMAND_HISTORY_ID);
         return result.map(v => {
             const cmd = v.commands;
             return Array.isArray(cmd) ? cmd.join('\n') : '';
@@ -365,6 +367,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
         LangCommand.registry(this.clientDispatcher);
         SoundCommand.registry(this.clientDispatcher);
         ParticleCommand.registry(this.clientDispatcher);
+        if (isDev) ClientDebugCommand.registry(this.clientDispatcher);
 
         // noinspection DuplicatedCode
         KillCommand.registry(this.dispatcher);

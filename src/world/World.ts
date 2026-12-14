@@ -30,6 +30,7 @@ import {ScheduleTask} from "./ScheduleTask.ts";
 import {DifficultChange} from "../event/events/stage/DifficultChange.ts";
 import {GameEnd} from "../event/events/game/GameEnd.ts";
 import {Log} from "../utils/Log.ts";
+import {WorldRandom} from "./WorldRandom.ts";
 
 
 export abstract class World {
@@ -43,6 +44,7 @@ export abstract class World {
     protected readonly blockMap: BitBlockMap = new BitBlockMap(World.MAP_WIDTH, World.MAP_HEIGHT);
     public readonly events: EventBus = appEvent;
     public readonly seed: Seed;
+    public readonly randoms: WorldRandom;
     public empBurst: number = 0
 
     public readonly isClient: boolean;
@@ -60,6 +62,7 @@ export abstract class World {
         this.scheduleTask = new ScheduleTask();
         this.damageSources = new DamageSources(registryManager);
         this.seed = seed;
+        this.randoms = new WorldRandom(this);
     }
 
     public isOver(): boolean {

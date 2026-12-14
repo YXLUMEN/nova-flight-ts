@@ -147,6 +147,12 @@ export class CommandUtil {
         }
     }
 
+    public static option<T extends CommandSource, U>(ctx: CommandContext<T>, arg: string, map?: Return<any, U>): U | null {
+        const result = ctx.args.get(arg);
+        if (!result) return null;
+        return map ? map(result.result) : result.result;
+    }
+
     public static assert<T extends CommandSource, U>(ctx: CommandContext<T>, arg: string, map?: Return<any, U>): U {
         const result = ctx.args.get(arg);
         if (!result) throw new CommandError(`\x1b[33m<${arg}> is required`);

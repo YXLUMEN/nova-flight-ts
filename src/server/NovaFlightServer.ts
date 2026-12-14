@@ -140,7 +140,7 @@ export abstract class NovaFlightServer implements CommandOutput {
                 `[Server] Server runtime error: ${error}, at:\n  ${error.stack}, cause by:\n  ${error.cause}` :
                 `[Server] Server runtime error: ${error}`;
             Log.error(msg);
-            this.halt().catch(error => console.error(error));
+            this.halt().catch(Log.error);
             throw error;
         }
     }

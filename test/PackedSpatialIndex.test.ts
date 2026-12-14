@@ -2,9 +2,9 @@
  * PackedSpatialIndex 语义测试
  *
  * 覆盖:
- *   构造与参数校验 / 插入移除 / 查询语义（含边界与去重）/ 世界范围钳置 /
- *   池化后的内部不变量（桶与池不得串写）/ clear 语义 / 随机对拍暴力实现 /
- *   与 GridSpatialIndex 交叉对拍 / 与 SetPool 的接线。
+ *   构造与参数校验 / 插入移除 / 查询语义(含边界与去重)/ 世界范围钳置 /
+ *   池化后的内部不变量(桶与池不得串写)/ clear 语义 / 随机对拍暴力实现 /
+ *   与 GridSpatialIndex 交叉对拍 / 与 SetPool 的接线.
  */
 
 import {assert, describe, it} from "vitest";
@@ -18,8 +18,6 @@ import {
     assertNoEmptyBuckets,
     assertPoolAliasingSafe,
     assertSameAsBruteForce,
-    collect,
-    installRuntimePolyfills,
     internals,
     makeEntities,
     makeEntitiesInRect,
@@ -27,11 +25,10 @@ import {
     sortedIds,
     TestEntity,
 } from "./support/spatialFixtures.ts";
+import {collect} from "./support/general.ts";
 
-installRuntimePolyfills();
-
-// 盒 ±8、cellSize 80 时会跨格（floor(-8/80) = -1）；
-// 想让实体只占一格就用中心 (20,20) 这种"格内远离 0 点"的位置。
+// 盒 ±8、cellSize 80 时会跨格(floor(-8/80) = -1); 
+// 想让实体只占一格就用中心 (20,20) 这种"格内远离 0 点"的位置.
 const ONE_CELL_CENTER = 20;
 
 // ---------------------------------------------------------------------------
@@ -58,7 +55,7 @@ describe("构造与参数校验", () => {
         assert.doesNotThrow(() => new PackedSpatialIndex());
     });
 
-    it("half = MAX_HALF 时格子 key 仍是安全整数（不越出 2^53 精确范围）", () => {
+    it("half = MAX_HALF 时格子 key 仍是安全整数(不越出 2^53 精确范围)", () => {
         const half = 47_453_132;
         const index = new PackedSpatialIndex<TestEntity>(1, half);
 
@@ -101,7 +98,7 @@ describe("插入与移除", () => {
         assert.deepEqual(sortedIds(index.search(big)), []);
     });
 
-    it("remove 未插入的实体返回 false；重复 remove 第二次返回 false", () => {
+    it("remove 未插入的实体返回 false; 重复 remove 第二次返回 false", () => {
         const index = makeIndex();
         const entity = new TestEntity(1, 0, 0);
 
@@ -111,7 +108,7 @@ describe("插入与移除", () => {
         assert.equal(index.remove(entity), false, "已移除 → false");
     });
 
-    it("重复 insert 同一实体不会产生重复（Set 语义）", () => {
+    it("重复 insert 同一实体不会产生重复(Set 语义)", () => {
         const index = makeIndex();
         const entity = new TestEntity(1, 0, 0);
 
@@ -136,7 +133,7 @@ describe("插入与移除", () => {
         assert.equal(internals(index).entityCells.size, 1, "同一实体不应残留两组格子记录");
     });
 
-    it("跨多格的实体记录全部覆盖格, 且移除时全部摘除（不留空桶）", () => {
+    it("跨多格的实体记录全部覆盖格, 且移除时全部摘除(不留空桶)", () => {
         const index = makeIndex();
         const entity = new TestEntity(1, 0, 0, 100, 100);
         index.insert(entity);
@@ -183,7 +180,7 @@ describe("查询语义", () => {
         assert.deepEqual(sortedIds(index.search(new AABB(500, 500, 540, 540))), [], "空格 → 空结果");
     });
 
-    it("跨格实体在跨格查询中只返回一次（代际去重生效）", () => {
+    it("跨格实体在跨格查询中只返回一次(代际去重生效)", () => {
         const index = makeIndex();
         const huge = new TestEntity(1, 0, 0, 300, 300);
         index.insert(huge);
@@ -192,7 +189,7 @@ describe("查询语义", () => {
         assert.equal(collect(index.search(new AABB(-100, -100, 100, 100))).length, 1);
     });
 
-    it("严格相交语义: 贴边（接触但不重叠）不算命中", () => {
+    it("严格相交语义: 贴边(接触但不重叠)不算命中", () => {
         const index = makeIndex();
         index.insert(new TestEntity(1, 0, 0, 10, 10)); // 盒 = (-10,-10)..(10,10)
 
@@ -201,7 +198,7 @@ describe("查询语义", () => {
         assert.equal(collect(index.search(new AABB(9.99, 9.99, 30, 30))).length, 1, "稍微重叠即命中");
     });
 
-    it("零面积区域等价于点查询（含该点的盒会被返回）", () => {
+    it("零面积区域等价于点查询(含该点的盒会被返回)", () => {
         const index = makeIndex();
         index.insert(new TestEntity(1, 0, 0, 10, 10));
 
@@ -209,7 +206,7 @@ describe("查询语义", () => {
         assert.deepEqual(sortedIds(index.search(new AABB(50, 50, 50, 50))), [], "点 (50,50) 不在盒内");
     });
 
-    it("连续多次相同查询结果一致（代际计数递增不应丢结果）", () => {
+    it("连续多次相同查询结果一致(代际计数递增不应丢结果)", () => {
         const index = makeIndex();
         for (let i = 0; i < 20; i++) index.insert(new TestEntity(i, i * 30, i * 30));
 
@@ -234,7 +231,7 @@ describe("查询语义", () => {
         assert.equal(sortedIds(index.search(region)).length, 20, "中断后重新查询应仍返回全部");
     });
 
-    it("clear 后重新插入同一批实体对象: 结果必须完整（searchGen 复用回归）", () => {
+    it("clear 后重新插入同一批实体对象: 结果必须完整(searchGen 复用回归)", () => {
         const index = makeIndex();
         const entities = makeEntities(new Rng(7), 50, 900);
         for (const e of entities) index.insert(e);
@@ -263,7 +260,7 @@ describe("查询语义", () => {
         assert.equal(sortedIds(index.search(region)).length, 60);
     });
 
-    it("forEach 与 search 结果一致；空区域不调用 consumer", () => {
+    it("forEach 与 search 结果一致; 空区域不调用 consumer", () => {
         const index = makeIndex();
         for (let i = 0; i < 10; i++) index.insert(new TestEntity(i, i * 40, i * 40));
 
@@ -302,17 +299,17 @@ describe("查询语义", () => {
 // 世界范围钳置
 // ---------------------------------------------------------------------------
 
-describe("世界范围钳置（cell 坐标 clamp 到 ±half）", () => {
+describe("世界范围钳置(cell 坐标 clamp 到 ±half)", () => {
     const makeIndex = () => new PackedSpatialIndex<TestEntity>(10, 4); // 世界 ≈ ±40
 
-    it("世界外的实体被钳到边界格, 同区域的越界查询仍能命中（最终用真实坐标过滤）", () => {
+    it("世界外的实体被钳到边界格, 同区域的越界查询仍能命中(最终用真实坐标过滤)", () => {
         const index = makeIndex();
         index.insert(new TestEntity(1, 1_000_000, 1_000_000, 5, 5));
 
         assert.deepEqual(sortedIds(index.search(new AABB(999_000, 999_000, 1_001_000, 1_001_000))), [1]);
     });
 
-    it("世界外实体不会出现在世界内的查询结果中（钳置不产生假阳性）", () => {
+    it("世界外实体不会出现在世界内的查询结果中(钳置不产生假阳性)", () => {
         const index = makeIndex();
         index.insert(new TestEntity(1, 1_000_000, 1_000_000, 5, 5));
         index.insert(new TestEntity(2, 0, 0, 5, 5));
@@ -327,7 +324,7 @@ describe("世界范围钳置（cell 坐标 clamp 到 ±half）", () => {
         assert.deepEqual(sortedIds(index.search(new AABB(-1e9, -1e9, 1e9, 1e9))), [1]);
     });
 
-    it("世界范围外的查询区域返回空（不是报错）", () => {
+    it("世界范围外的查询区域返回空(不是报错)", () => {
         const index = makeIndex();
         index.insert(new TestEntity(1, 0, 0, 5, 5));
 
@@ -339,7 +336,7 @@ describe("世界范围钳置（cell 坐标 clamp 到 ±half）", () => {
 // 池化后的内部不变量
 // ---------------------------------------------------------------------------
 
-describe("内部不变量（SetPool 接入后）", () => {
+describe("内部不变量(SetPool 接入后)", () => {
     it("持续 churn 后: 无空桶、entityCells 一致、桶与池无别名", () => {
         const index = new PackedSpatialIndex<TestEntity>(80, 1 << 13);
         const rng = new Rng(2024);
@@ -360,7 +357,7 @@ describe("内部不变量（SetPool 接入后）", () => {
         }
     });
 
-    it("remove 掉全部实体后 buckets 为空（池化不得让空桶滞留）", () => {
+    it("remove 掉全部实体后 buckets 为空(池化不得让空桶滞留)", () => {
         const index = new PackedSpatialIndex<TestEntity>(80, 1 << 13);
         const entities = makeEntities(new Rng(5), 300, 2000);
         for (const e of entities) index.insert(e);
@@ -388,7 +385,7 @@ describe("内部不变量（SetPool 接入后）", () => {
         for (const set of pool.idle) assert.equal(set.size, 0, "闲置 Set 必须是空的");
     });
 
-    it("并发桶数受世界尺寸/分布约束, 不随实体数无限增长（真实地图尺寸）", () => {
+    it("并发桶数受世界尺寸/分布约束, 不随实体数无限增长(真实地图尺寸)", () => {
         // 与 ClientEntityManager 一致: World 1760x1120, GridSpatialIndex 的 margin = 160
         const MAP_W = 1760;
         const MAP_H = 1120;
@@ -408,13 +405,13 @@ describe("内部不变量（SetPool 接入后）", () => {
             bucketCounts.push(buckets);
         }
 
-        // 密度增加 10 倍, 桶数几乎不涨（已经接近饱和）
+        // 密度增加 10 倍, 桶数几乎不涨(已经接近饱和)
         assert.ok(bucketCounts[1]! <= bucketCounts[0]! * 1.25,
             `实体数 x10 后桶数不应显著增长: ${bucketCounts.join(" → ")}`);
         assert.ok(bucketCounts[0]! > 100, `2000 个实体应该占住大量格子, 实际 ${bucketCounts[0]}`);
     });
 
-    it("同一实体数、集中分布 vs 稀疏分布: 并发桶数差异巨大（热点格）", () => {
+    it("同一实体数、集中分布 vs 稀疏分布: 并发桶数差异巨大(热点格)", () => {
         const concentrated = new PackedSpatialIndex<TestEntity>(80, 1 << 13);
         const sparse = new PackedSpatialIndex<TestEntity>(80, 1 << 13);
         const rng = new Rng(13);
@@ -457,7 +454,7 @@ describe("内部不变量（SetPool 接入后）", () => {
 // ---------------------------------------------------------------------------
 
 describe("clear()", () => {
-    it("清空索引后查询为空、内部结构为空（桶已归还池）", () => {
+    it("清空索引后查询为空、内部结构为空(桶已归还池)", () => {
         const index = new PackedSpatialIndex<TestEntity>(80, 1 << 13);
         const entities = makeEntities(new Rng(9), 200, 1500);
         for (const e of entities) index.insert(e);
@@ -467,10 +464,10 @@ describe("clear()", () => {
         assert.deepEqual(sortedIds(index.search(new AABB(-9999, -9999, 9999, 9999))), []);
         assert.equal(internals(index).buckets.size, 0);
         assert.equal(internals(index).entityCells.size, 0);
-        assert.equal(internals(index).pool.outstanding, 0, "桶应已归还（不是被丢掉）");
+        assert.equal(internals(index).pool.outstanding, 0, "桶应已归还(不是被丢掉)");
         assert.ok(internals(index).pool.idle.length <= internals(index).pool.maxIdle);
 
-        // 想立刻还内存就显式 drain（clear 不再代劳）
+        // 想立刻还内存就显式 drain(clear 不再代劳)
         internals(index).pool.drain();
         assert.equal(internals(index).pool.idle.length, 0);
     });
@@ -497,9 +494,9 @@ describe("clear()", () => {
         index.clear();
 
         assert.equal(pool.outstanding, 0, "clear 后不应还有『已取出未归还』的 Set");
-        assert.ok(pool.idle.length > 0, "归还的桶应留在池里（热池）, 否则同地图重插要重新分配");
+        assert.ok(pool.idle.length > 0, "归还的桶应留在池里(热池), 否则同地图重插要重新分配");
 
-        // 反复 clear + 重插: outstanding 不得累积（曾经 342 → 684 → 1026 漂移）
+        // 反复 clear + 重插: outstanding 不得累积(曾经 342 → 684 → 1026 漂移)
         for (let round = 0; round < 5; round++) {
             for (const e of entities) index.insert(e);
             assert.equal(pool.outstanding, internals(index).buckets.size,
@@ -519,7 +516,7 @@ describe("clear()", () => {
 // 随机对拍: 暴力实现
 // ---------------------------------------------------------------------------
 
-describe("随机对拍（暴力实现为参照）", () => {
+describe("随机对拍(暴力实现为参照)", () => {
     it("1200 实体 / 600 帧 churn / 随机区域: 结果始终与暴力一致", () => {
         const index = new PackedSpatialIndex<TestEntity>(80, 1 << 13);
         const rng = new Rng(0xC0FFEE);
@@ -564,7 +561,7 @@ describe("随机对拍（暴力实现为参照）", () => {
         assert.ok(removals > 100, `应发生过足够多次 remove, 实际 ${removals}`);
     });
 
-    it("极度聚集（所有实体挤在同一格）: 结果与暴力一致", () => {
+    it("极度聚集(所有实体挤在同一格): 结果与暴力一致", () => {
         const index = new PackedSpatialIndex<TestEntity>(80, 1 << 13);
         const entities: TestEntity[] = [];
         for (let i = 0; i < 500; i++) {
@@ -579,7 +576,7 @@ describe("随机对拍（暴力实现为参照）", () => {
         assert.equal(internals(index).buckets.size, 1, "500 个实体应全在 1 个桶里");
     });
 
-    it("极小世界（half=1, 3x3 格）: 结果与暴力一致", () => {
+    it("极小世界(half=1, 3x3 格): 结果与暴力一致", () => {
         const index = new PackedSpatialIndex<TestEntity>(10, 1);
         const rng = new Rng(3);
         const entities = makeEntities(rng, 200, 60, 0.2, 6);
@@ -655,7 +652,7 @@ describe("与 GridSpatialIndex 交叉对拍", () => {
 // ---------------------------------------------------------------------------
 
 describe("与 SetPool 的接线", () => {
-    it("索引持有 SetPool 实例, 且归还的桶被复用（同实例）", () => {
+    it("索引持有 SetPool 实例, 且归还的桶被复用(同实例)", () => {
         const index = new PackedSpatialIndex<TestEntity>(80, 64);
         const entity = new TestEntity(1, ONE_CELL_CENTER, ONE_CELL_CENTER);
         index.insert(entity);
@@ -675,7 +672,7 @@ describe("与 SetPool 的接线", () => {
         assert.equal(internals(index).pool.hits, 1);
     });
 
-    it("池被 drain 后仍能正常工作（内存被释放但索引语义不变）", () => {
+    it("池被 drain 后仍能正常工作(内存被释放但索引语义不变)", () => {
         const index = new PackedSpatialIndex<TestEntity>(80, 64);
         const pool = internals(index).pool as unknown as SetPool<TestEntity>;
 

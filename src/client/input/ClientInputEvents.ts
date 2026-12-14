@@ -11,6 +11,7 @@ import {ResourceLoader} from "../../resource/ResourceLoader.ts";
 import {DebugFlag} from "../render/DebugRenderer.ts";
 import {InputBindings} from "./InputBindings.ts";
 import {RequestTeleportC2SPacket} from "../../network/packet/c2s/RequestTeleportC2SPacket.ts";
+import {Log} from "../../utils/Log.ts";
 
 export class ClientInputEvents {
     public static registryAll(client: NovaFlightClient, input: InputManager): void {
@@ -61,7 +62,7 @@ export class ClientInputEvents {
         if (input.wasPressed(InputBindings.FULLSCREEN)) {
             app.isFullscreen()
                 .then(isFull => app.setFullscreen(!isFull))
-                .catch(console.error);
+                .catch(Log.error);
             return;
         }
 
@@ -141,28 +142,28 @@ export class ClientInputEvents {
     private static windowEvents(client: NovaFlightClient) {
         let blurDisable: Consumer<void> = empty;
 
-        app.listen('tauri://focus', () => {
+        void app.listen('tauri://focus', () => {
             blurDisable();
             blurDisable = empty;
-        }).catch(console.error);
+        });
 
-        app.listen('tauri://blur', () => {
+        void app.listen('tauri://blur', () => {
             if (__TEST_MULTIPLAYER__) return;
             if (!client.clientCommandManager.isShow()) {
                 client.setPause(true);
             }
             blurDisable = client.worldRender.disable();
-        }).catch(console.error);
+        });
 
         let minimizedDisable: Consumer<void> = empty;
-        app.listen('tauri://resize', async () => {
+        void app.listen('tauri://resize', async () => {
             if (await app.isMinimized()) {
                 minimizedDisable = client.worldRender.disable();
             } else {
                 minimizedDisable();
                 minimizedDisable = empty;
             }
-        }).catch(console.error);
+        });
     }
 }
 

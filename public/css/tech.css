@@ -8,16 +8,16 @@
     --line-soft: #121b25;
     --line-strong: #22303f;
 
-    --text: #dfe9f4;
-    --muted: #8a9aad;
+    --tech-text: #dfe9f4;
+    --tech-muted: #8a9aad;
     --dim: #53647a;
     --ghost: #474747;
 
     --accent: #5ec8ff;
     --accent-soft: rgb(94 200 255 / 0.14);
-    --good: #4fd39b;
-    --warn: #e7bb6a;
-    --bad: #ee6b6e;
+    --tech-good: #4fd39b;
+    --tech-warn: #e7bb6a;
+    --tech-bad: #ee6b6e;
     --branch: #b18cff;
 
     --font-ui: system-ui, -apple-system, Segoe UI, Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -27,7 +27,7 @@
     inset: 0;
     display: flex;
     background: var(--bg);
-    color: var(--text);
+    color: var(--tech-text);
     font: 14px/1.5 var(--font-ui);
     -webkit-font-smoothing: antialiased;
 }
@@ -128,7 +128,7 @@
     font-weight: 600;
     line-height: 1;
     letter-spacing: 0.2em;
-    color: var(--text);
+    color: var(--tech-text);
 }
 
 .tech-shell .player-money {
@@ -176,7 +176,7 @@
     font-size: 10px;
     font-weight: 500;
     letter-spacing: 0.09em;
-    color: var(--muted);
+    color: var(--tech-muted);
 }
 
 .tech-shell .tech-legend span {
@@ -209,7 +209,7 @@
 
 .tech-shell .lg-conflict {
     height: 0;
-    border-top: 1px dashed var(--bad);
+    border-top: 1px dashed var(--tech-bad);
 }
 
 .tech-shell .tech-hint {
@@ -273,7 +273,7 @@
 
 .tech-shell .node.unlocked {
     --edge: #256351;
-    --rail: var(--good);
+    --rail: var(--tech-good);
     --fill: #1c3b31a3;
     --name: #c9e6dc;
     --code: #356a59;
@@ -281,7 +281,7 @@
 
 .tech-shell .node.conflicted {
     --edge: #3c2228;
-    --rail: var(--bad);
+    --rail: var(--tech-bad);
     --fill: #120b0e;
     --name: #d8b2b5;
     --code: #6b3d43;
@@ -386,7 +386,7 @@
 }
 
 .tech-shell .edge.conflict {
-    stroke: var(--bad);
+    stroke: var(--tech-bad);
     stroke-width: 1;
     stroke-dasharray: 2 4;
     opacity: 0.45;
@@ -494,7 +494,7 @@
 }
 
 .tech-shell[data-state="unlocked"] .status {
-    color: var(--good);
+    color: var(--tech-good);
 }
 
 .tech-shell[data-state="unlockable"] .status {
@@ -502,7 +502,7 @@
 }
 
 .tech-shell[data-state="conflicted"] .status {
-    color: var(--bad);
+    color: var(--tech-bad);
 }
 
 .tech-shell[data-state="locked"] .status {
@@ -771,7 +771,7 @@
 
 .tech-shell .action.ghost.reset:hover:not([disabled]) {
     color: var(--ghost);
-    background: var(--warn);
+    background: var(--tech-warn);
 }
 
 .tech-shell .action.ghost.reset-all {
@@ -780,7 +780,7 @@
 
 .tech-shell .action.ghost.reset-all:hover:not([disabled]) {
     color: var(--ghost);
-    background: var(--bad);
+    background: var(--tech-bad);
 }
 
 .tech-shell .action.ghost:active {

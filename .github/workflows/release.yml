@@ -55,9 +55,10 @@ jobs:
           cache: npm
 
       - name: 准备 Rust
-        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable 分支(2026-09-03)
-        with:
-          toolchain: '1.99.1'
+        # 版本由仓库根目录的 rust-toolchain.toml 指定
+        run: |
+          rustup show
+          rustc --version
 
       - name: 缓存 Rust 构建产物
         uses: Swatinem/rust-cache@v2
@@ -263,10 +264,10 @@ jobs:
           cache: npm
 
       - name: 准备 Rust
-        # 固定到 commit + 固定工具链版本
-        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable 分支(2026-09-03)
-        with:
-          toolchain: '1.99.1'
+        # 版本由仓库根目录的 rust-toolchain.toml 指定(本地与 CI 同源)
+        run: |
+          rustup show
+          rustc --version
 
       - name: 缓存 Rust 构建产物
         uses: Swatinem/rust-cache@v2

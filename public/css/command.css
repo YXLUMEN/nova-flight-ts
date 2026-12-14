@@ -32,6 +32,7 @@
 
 .command-panel.hidden {
     pointer-events: none;
+    overflow-y: visible;
 }
 
 /* 单条通知 */
@@ -45,9 +46,14 @@
     animation: notify-in 200ms ease;
 }
 
-.command-panel .notify.hidden {
+.command-panel.hidden .notify {
     opacity: 0;
     pointer-events: none;
+}
+
+.command-panel .notify.show {
+    opacity: 1;
+    pointer-events: initial;
 }
 
 @keyframes notify-in {

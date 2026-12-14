@@ -20,7 +20,7 @@ export class Artillery125 extends BaseWeapon {
             attacker,
             stack.getOr(DataComponents.ATTACK_DAMAGE, 1),
             stack.getOr(DataComponents.EXPLOSION_POWER, 5),
-            new ExplosionConfigs(undefined, fusion ? ExplosionTag.FUSION : ExplosionTag.NONE),
+            new ExplosionConfigs(undefined, fusion ? ExplosionTag.FUSION : ExplosionTag.NONE, undefined, true),
             new ExplosionVisual(stack.getOr(DataComponents.EXPLOSION_RADIUS, 16), undefined, 6, 3));
 
         this.setBulletByStack(bullet, attacker, stack, 20);

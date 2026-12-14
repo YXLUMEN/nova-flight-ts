@@ -1,20 +1,22 @@
 import type {ServerWorld} from "../../../server/ServerWorld.ts";
-import {HALF_PI, rand, randInt, TAU} from "../../../utils/math/math.ts";
-import type {Entity} from "../../Entity.ts";
-import type {DevourerBoss} from "../../mob/DevourerBoss.ts";
-import {DevourerPhase} from "./DevourerBossAI.ts";
-import {FireWave} from "../FireWave.ts";
 import type {Supplier} from "../../../type/types.ts";
 import type {ProjectileEntity} from "../../projectile/ProjectileEntity.ts";
+import type {Random} from "../../../utils/math/random/Random.ts";
+import type {Entity} from "../../Entity.ts";
+import type {DevourerBoss} from "../../mob/DevourerBoss.ts";
+import {HALF_PI, TAU} from "../../../utils/math/math.ts";
+import {spawnFancyLaser, spawnLaser} from "../../../utils/render/LaserFx.ts";
+import {thickLineCircleHit} from "../../../utils/math/collide.ts";
+import {DevourerPhase} from "./DevourerBossAI.ts";
+import {FireWave} from "../FireWave.ts";
 import {MobMissileEntity} from "../../projectile/MobMissileEntity.ts";
 import {EntityTypes} from "../../EntityTypes.ts";
 import {World} from "../../../world/World.ts";
-import {spawnFancyLaser, spawnLaser} from "../../../utils/render/LaserFx.ts";
 import {SoundEvents} from "../../../sound/SoundEvents.ts";
 import {ScreenShakeS2CPacket} from "../../../network/packet/s2c/ScreenShakeS2CPacket.ts";
-import {thickLineCircleHit} from "../../../utils/math/collide.ts";
 
 export class DevourerAttack {
+    private readonly random: Random;
     private readonly entity: DevourerBoss;
     private readonly segFireCds: Uint8Array;
     private readonly bulletWaves: FireWave[] = [
@@ -27,8 +29,9 @@ export class DevourerAttack {
         new FireWave(5, 10, 6, false, 0, TAU),
     ];
 
-    public constructor(entity: DevourerBoss) {
+    public constructor(entity: DevourerBoss, random: Random) {
         this.entity = entity;
+        this.random = random;
         this.segFireCds = new Uint8Array(48);
         for (let i = 0; i < this.segFireCds.length; i++) {
             this.segFireCds[i] = 1 + i * 3;
@@ -113,7 +116,7 @@ export class DevourerAttack {
 
             const side = fired % 2 === 0 ? 1 : -1;
             const yaw = this.entity.getYaw();
-            const driftAngle = yaw + side * (HALF_PI + rand(-0.3, 0.3));
+            const driftAngle = yaw + side * (HALF_PI + this.random.rangeFloat(-0.3, 0.3));
 
             const missile = new MobMissileEntity(EntityTypes.MOB_MISSILE_ENTITY, world, this.entity, driftAngle);
             missile.color.color = '#cc0000';
@@ -126,7 +129,7 @@ export class DevourerAttack {
     public fireSkyLaser(world: ServerWorld, target: Entity | null): void {
         if (!target) return;
 
-        const offset = rand(-50, 50);
+        const offset = this.random.rangeFloat(-50, 50);
         const tx = target.positionRef.x;
 
         const startX = tx + offset;
@@ -164,9 +167,9 @@ export class DevourerAttack {
         const margin = 80;
         const hitRadius = 4;
 
-        const minX = randInt(-32, 32);
+        const minX = this.random.nextInt(-32, 32);
         const maxX = World.MAP_WIDTH;
-        const minY = randInt(-32, 32);
+        const minY = this.random.nextInt(-32, 32);
         const maxY = World.MAP_HEIGHT;
 
         const lines: [number, number, number, number][] = [];

@@ -6,7 +6,7 @@ import {NbtUint32} from "../src/nbt/element/NbtUint32.ts";
 import {assert, describe, it} from "vitest";
 import {MAX_I16, MAX_I8, MAX_U32, MIN_I32, MIN_I8} from "../src/utils/math/numeric.ts";
 
-describe("Nbt 数值元素 · 饱和语义", () => {
+describe("Nbt 数值元素 - 饱和语义", () => {
     it("NbtInt8.of 负小数向零截断, 并命中缓存", () => {
         assert.strictEqual(NbtInt8.of(-1.9).value, -1);
         assert.strictEqual(NbtInt8.of(-1.9).toSNBT(), "-1b");

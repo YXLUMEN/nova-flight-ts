@@ -15,17 +15,12 @@ import {assert, describe, it} from "vitest";
 import type {HashMap} from "../src/utils/collection/HashMap.ts";
 import {HashBucketMap} from "../src/utils/collection/HashBucketMap.ts";
 import {WrapperMap} from "../src/utils/collection/WrapperMap.ts";
-import {Key, key, randomXor32} from "./support/general.ts";
+import {collect, randomXor32} from "./support/general.ts";
+import {key, type Key} from "./support/hashSupport.ts";
 
 /** 把 id 散到 32 位空间, 避免扩容用例全挤在少数桶里. */
 function spreadHash(id: number): number {
     return Math.imul(id, 0x9e37_79b1) | 0;
-}
-
-function collect<T>(iterable: Iterable<T>): T[] {
-    const result: T[] = [];
-    for (const item of iterable) result.push(item);
-    return result;
 }
 
 function sortedIds(values: Iterable<Key>): number[] {

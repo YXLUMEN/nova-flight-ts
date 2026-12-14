@@ -3,7 +3,6 @@ import type {BlockHitResult} from "../../world/collision/BlockHitResult.ts";
 import type {World} from "../../world/World.ts";
 import type {Entity} from "../Entity.ts";
 import type {EntityType} from "../EntityType.ts";
-import {rand} from "../../utils/math/math.ts";
 import {ProjectileEntity} from "./ProjectileEntity.ts";
 import {SoundEvents} from "../../sound/SoundEvents.ts";
 import {ExplosionVisual} from "../../world/element/explosion/ExplosionVisual.ts";
@@ -36,10 +35,11 @@ export class ExplodeBulletEntity extends ProjectileEntity {
         const world = this.getWorld();
         if (!world.isClient || this.age >= 15) return;
 
+        const random = world.randoms.bullet;
         const yaw = this.getYaw();
         const height = this.getHeight();
-        const offsetX = -Math.cos(yaw) * height + rand(-5, 5);
-        const offsetY = -Math.sin(yaw) * height + rand(-5, 5);
+        const offsetX = -Math.cos(yaw) * height + random.rangeFloat(-5, 5);
+        const offsetY = -Math.sin(yaw) * height + random.rangeFloat(-5, 5);
 
         world.addParticle(
             ParticleEffects.EMBER,

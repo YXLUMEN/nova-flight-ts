@@ -62,8 +62,8 @@ it('返回的数组是副本', () => {
 it('达到 2^64 次后不回绕到 0', () => {
     const generator = new NonceGenerator(1);
     const prob = generator as unknown as NonceProb;
-    prob.hi = 0xffffffff;
-    prob.lo = 0xfffffffd;
+    prob.hi = 0xffff_ffff;
+    prob.lo = 0xffff_fffd;
 
     assert.equal(generator.next().toHex(), '01000000fffffffffdffffff');
     assert.equal(generator.next().toHex(), '01000000fffffffffeffffff');
@@ -71,6 +71,17 @@ it('达到 2^64 次后不回绕到 0', () => {
     assert.equal(generator.isExhausted(), true);
     assert.throws(() => generator.next(), NonceExhaustedError);
     assert.throws(() => generator.next(), NonceExhaustedError);
+});
+
+it('距离耗尽 65535 个值时告警', () => {
+    const generator = new NonceGenerator(1);
+    const prob = generator as unknown as NonceProb;
+    prob.hi = 0xffff_ffff;
+    prob.lo = 0xfffe_ffff;
+
+    assert.equal(generator.nearExhaust(), false);
+    generator.next();
+    assert.equal(generator.nearExhaust(), true);
 });
 
 it('参数校验拒绝越界和错误类型', () => {

@@ -6,7 +6,7 @@ authors = ["YXLumen"]
 license = "Apache-2.0"
 repository = "https://github.com/YXLUMEN/nova-flight-ts"
 edition = "2024"
-rust-version = "1.90"
+rust-version = "1.92.0"
 
 [profile.dev]
 incremental = true # 以较小的步骤编译二进制文件

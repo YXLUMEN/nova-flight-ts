@@ -1,7 +1,7 @@
 {
   "name": "nova-flight",
   "private": true,
-  "version": "0.3.24",
+  "version": "0.3.25",
   "author": "YXLumen",
   "repository": "https://github.com/YXLUMEN/nova-flight-ts",
   "type": "module",
@@ -16,7 +16,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@bokuweb/zstd-wasm": "~0.0.27",
+    "@bokuweb/zstd-wasm": "~0.0.28",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-fs": "^2.8.0",

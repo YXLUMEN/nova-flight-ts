@@ -29,9 +29,9 @@ export class ClientCommandPanel {
         }
         this.commandPanel.scrollTop = this.commandPanel.scrollHeight;
 
-        if (this.isShow) return;
+        msg.classList.add('show');
         const timer: number = setTimeout(() => {
-            msg.classList.add('hidden');
+            msg.classList.remove('show');
             this.hiddenTimer.delete(timer);
         }, 5000);
         this.hiddenTimer.add(timer);
@@ -57,7 +57,6 @@ export class ClientCommandPanel {
         this.commandPanel.classList.remove('hidden');
         this.commandBar.inert = false;
         this.commandInput.focus();
-        this.showAllMessages();
     }
 
     public hiddenPanel() {
@@ -67,25 +66,11 @@ export class ClientCommandPanel {
         this.commandBar.classList.add('hidden');
         this.commandPanel.classList.add('hidden');
         this.commandBar.inert = true;
-        this.hideAllMessage();
-    }
-
-    private showAllMessages(): void {
-        this.hiddenTimer.forEach(timer => clearTimeout(timer));
-        for (const ele of this.commandPanel.children) {
-            ele.classList.remove('hidden');
-        }
-    }
-
-    private hideAllMessage(): void {
-        for (const ele of this.commandPanel.children) {
-            ele.classList.add('hidden');
-        }
     }
 
     public static checkChildren(
         element: HTMLElement,
-        allowed: string[] = ["DIV", "P", "SPAN"],
+        allowed: string[] = ['DIV', 'P', 'SPAN'],
         maxDepth: number = 2,
         currentDepth: number = 1) {
         if (currentDepth > maxDepth) {

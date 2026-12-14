@@ -41,7 +41,7 @@ function assertUnrelated(label: string, stats: DiffStats, min: number, max: numb
 // 1. 构造与类型
 // ---------------------------------------------------------------------------
 
-describe("Seed · 构造与参数校验", () => {
+describe("Seed - 构造与参数校验", () => {
     it("number 种子按原值保留", () => {
         assert.strictEqual(new Seed(1).toBigInt(), 1n);
         assert.strictEqual(new Seed(0).toBigInt(), 0n);
@@ -107,7 +107,7 @@ describe("Seed · 构造与参数校验", () => {
 // 2. 编码与检视
 // ---------------------------------------------------------------------------
 
-describe("Seed · 编码与检视", () => {
+describe("Seed - 编码与检视", () => {
     it("toString 输出十进制全精度", () => {
         assert.strictEqual(new Seed(12345).toString(), "12345");
         assert.strictEqual(new Seed(2n ** 70n + 3n).toString(), (2n ** 70n + 3n).toString());
@@ -152,7 +152,7 @@ describe("Seed · 编码与检视", () => {
 // 3. 确定性与非退化
 // ---------------------------------------------------------------------------
 
-describe("Seed · expand 的确定性与非退化", () => {
+describe("Seed - expand 的确定性与非退化", () => {
     it("同一 (种子, stream) 的展开完全确定", () => {
         const a = Array.from(new Seed(20241001).expand(8, 0));
         const b = Array.from(new Seed(20241001).expand(8, 0));
@@ -178,7 +178,7 @@ describe("Seed · expand 的确定性与非退化", () => {
 // 4. 不同种子互不相关
 // ---------------------------------------------------------------------------
 
-describe("Seed · 不同种子的统计独立性", () => {
+describe("Seed - 不同种子的统计独立性", () => {
     const pairs: ReadonlyArray<{ label: string; a: Seed; b: Seed }> = [
         {label: "1 vs 2", a: new Seed(1), b: new Seed(2)},
         {label: "2 vs 3", a: new Seed(2), b: new Seed(3)},
@@ -199,7 +199,7 @@ describe("Seed · 不同种子的统计独立性", () => {
 // 5. 不同 stream 互不相关
 // ---------------------------------------------------------------------------
 
-describe("Seed · 不同 stream 的统计独立性", () => {
+describe("Seed - 不同 stream 的统计独立性", () => {
     const pairs: ReadonlyArray<readonly [number, number]> = [[0, 1], [1, 2], [0, 2], [0, 100], [7, 8]];
     const seed = new Seed(1);
 
@@ -214,7 +214,7 @@ describe("Seed · 不同 stream 的统计独立性", () => {
 // 6. 雪崩
 // ---------------------------------------------------------------------------
 
-describe("Seed · 雪崩效应", () => {
+describe("Seed - 雪崩效应", () => {
     it("相邻数字种子之间也不相关", () => {
         const base = new Seed(1000).expand(4, 0);
         let minDiff = Infinity;
@@ -249,7 +249,7 @@ describe("Seed · 雪崩效应", () => {
 // 7. 熵不塌缩
 // ---------------------------------------------------------------------------
 
-describe("Seed · 熵不塌缩", () => {
+describe("Seed - 熵不塌缩", () => {
     it("20 万个连续种子展开后无状态碰撞", () => {
         const count = 200_000;
         const seen = new Set<string>();
@@ -265,7 +265,7 @@ describe("Seed · 熵不塌缩", () => {
 // 8. generate()
 // ---------------------------------------------------------------------------
 
-describe("Seed · generate()", () => {
+describe("Seed - generate()", () => {
     // 注意：这是全文件唯一依赖 crypto 熵源的部分, 理论上存在极小概率的碰撞. 
     it("两次 generate 都非零且互不相同", () => {
         const a = Seed.generate();
@@ -296,7 +296,7 @@ describe("Seed · generate()", () => {
 // 9. expand 参数校验
 // ---------------------------------------------------------------------------
 
-describe("Seed · expand 参数校验", () => {
+describe("Seed - expand 参数校验", () => {
     it("expand(0) 返回空数组", () => {
         assert.strictEqual(new Seed(5).expand(0).length, 0);
     });
@@ -316,7 +316,7 @@ describe("Seed · expand 参数校验", () => {
 // 10. fromString
 // ---------------------------------------------------------------------------
 
-describe("Seed · fromString", () => {
+describe("Seed - fromString", () => {
     it("返回 Seed 实例，熵为 3 个 uint32 字", () => {
         const seed = Seed.fromString("hello");
         const w = seed.toWords();

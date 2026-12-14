@@ -14,7 +14,7 @@
     display: flex;
     flex-direction: column;
     width: min(560px, 92vw);
-    padding: 24px;
+    padding: 24px 48px;
     gap: 18px;
     border: 1px solid var(--accent);
     border-radius: 6px;
@@ -25,6 +25,12 @@
     font-size: 28px;
     font-weight: bold;
     padding: 0 0 10px;
+}
+
+.fp-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .fp-label {
@@ -39,13 +45,18 @@
     word-spacing: .4em;
     user-select: all;
     word-break: break-all;
+    color: var(--textMuted);
+}
+
+.fp-desc {
+    color: var(--warn);
+    padding: 16px 0;
 }
 
 .fp-actions {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 24px;
+    display: grid;
+    place-items: center;
+    grid-template-columns: repeat(2, 1fr);
 }
 
 .fp-block.hidden {

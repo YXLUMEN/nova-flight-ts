@@ -342,7 +342,7 @@ export class ClientSavesManager extends PageSection {
             const feature = (uuid: UUID, nbt: NbtCompound) => {
                 const task = join(playerDir, `${uuid}.dat`)
                     .then(path => writeFile(path, NbtSerialization.toRootCompactBinary(nbt)))
-                    .catch(err => console.error(err));
+                    .catch(Log.error);
                 tasks.push(task);
             };
 
@@ -353,7 +353,7 @@ export class ClientSavesManager extends PageSection {
             await message(`已导出至 "${saveDir}"`);
         } catch (err) {
             await message('导出失败', {kind: 'error'});
-            console.error(err);
+            Log.error(err);
         }
     }
 

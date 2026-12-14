@@ -61,7 +61,7 @@ describe("NbtAccounter 记账必须先于分配", () => {
     });
 });
 
-describe("NbtAccounter · 配额与深度", () => {
+describe("NbtAccounter - 配额与深度", () => {
     it("拒绝 NaN 与负数, 避免配额被永久污染", () => {
         const acc = NbtAccounter.of(100);
 
@@ -81,7 +81,7 @@ describe("NbtAccounter · 配额与深度", () => {
     });
 });
 
-describe("NbtAccounter · 同一棵树各编码 usage 一致", () => {
+describe("NbtAccounter - 同一棵树各编码 usage 一致", () => {
     const readAll = (snbt: string) => {
         NbtTypes.init();
         const tree = SNbtUnserialization.fromSNbt(snbt);
@@ -154,7 +154,7 @@ describe("NbtAccounter · 同一棵树各编码 usage 一致", () => {
     });
 });
 
-describe("NbtAccounter · SNBT 嵌套记账", () => {
+describe("NbtAccounter - SNBT 嵌套记账", () => {
     it("嵌套 compound 计入父 accounter", () => {
         // 根 64 + "a" 50 = 114; 嵌套还需要 64 + 50 + 36, 总 264
         assert.throws(
