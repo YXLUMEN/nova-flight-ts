@@ -1,11 +1,12 @@
-<section id="fingerprint-prompt" class="c-section fp-dialog hidden" role="dialog" aria-modal="true"
+<section class="c-section fp-dialog hidden" id="fingerprint-prompt"
+         role="dialog"
+         aria-modal="true"
          aria-labelledby="fp-title">
 
     <link rel="stylesheet" href="/css/fingerprint-prompt.css"/>
 
     <div class="fp-card">
         <div class="title"></div>
-        <div class="fp-desc"></div>
 
         <div class="fp-block">
             <span class="fp-label" data-i18n="network.sign.address"></span>
@@ -17,8 +18,10 @@
             <code class="fp-value"></code>
         </div>
 
+        <div class="fp-desc"></div>
+
         <div class="fp-actions">
-            <button class="c-button" data-action="reject" data-i18n="network.sign.reject"></button>
+            <button class="c-button primary" data-action="reject" data-i18n="network.sign.reject"></button>
             <button class="c-button" data-action="trust" data-i18n="network.sign.trust"></button>
         </div>
     </div>

@@ -4,7 +4,7 @@ import type {ServerWorld} from "../../server/ServerWorld.ts";
 import type {DamageSource} from "../damage/DamageSource.ts";
 import type {TrackedData} from "../data/TrackedData.ts";
 import type {EntitySpawnS2CPacket} from "../../network/packet/s2c/EntitySpawnS2CPacket.ts";
-import {doubleEquals, rand, randInt} from "../../utils/math/math.ts";
+import {doubleEquals} from "../../utils/math/math.ts";
 import {getNearestEntityByVec} from "../../utils/math/collide.ts";
 import {BossEntity} from "./BossEntity.ts";
 import {World} from "../../world/World.ts";
@@ -76,7 +76,7 @@ export class DevourerBoss extends BossEntity {
     }
 
     protected override createAi() {
-        return new DevourerBossAI(this, this.createBullet);
+        return new DevourerBossAI(this, this.random, this.createBullet);
     }
 
     public override tick(): void {
@@ -149,8 +149,8 @@ export class DevourerBoss extends BossEntity {
         world.spawnRawParticle(
             pos.x, pos.y,
             1, 1, particleCount,
-            rand(15, 21),
-            randInt(12, 20), rand(8, 16),
+            this.random.rangeFloat(15, 21),
+            this.random.nextInt(12, 20), this.random.rangeFloat(8, 16),
             phase === DevourerPhase.PHASE_3 ? '#ff2200' : '#ff6600',
             phase === DevourerPhase.PHASE_3 ? '#660000' : '#ffaa00'
         );
@@ -253,13 +253,14 @@ export class DevourerBoss extends BossEntity {
                 return;
             }
 
-            const ox = (Math.random() - 0.5) * 120;
-            const oy = (Math.random() - 0.5) * 120;
+            const random = this.random;
+            const ox = random.rangeFloat(-120, 120);
+            const oy = random.rangeFloat(-120, 120);
             world.spawnRawParticle(
                 pos.x + ox, pos.y + oy,
                 1, 1, 32,
-                rand(15, 23),
-                randInt(16, 28), rand(10, 20),
+                random.rangeFloat(15, 23),
+                random.nextInt(16, 28), random.rangeFloat(10, 20),
                 '#ff4400', '#ff9900'
             );
         });

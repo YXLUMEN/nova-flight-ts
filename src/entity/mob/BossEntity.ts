@@ -1,19 +1,20 @@
-import {MobEntity} from "./MobEntity.ts";
+import type {ServerWorld} from "../../server/ServerWorld.ts";
 import type {World} from "../../world/World.ts";
-import {type DamageSource} from "../damage/DamageSource.ts";
-import {clamp, rand, randInt} from "../../utils/math/math.ts";
+import type {DamageSource} from "../damage/DamageSource.ts";
+import type {StatusEffectInstance} from "../effect/StatusEffectInstance.ts";
+import type {Random} from "../../utils/math/random/Random.ts";
+import {clamp} from "../../utils/math/math.ts";
+import {isClient} from "../../configs/RuntimeConfig.ts";
+import {MobEntity} from "./MobEntity.ts";
 import {PlayerEntity} from "../player/PlayerEntity.ts";
 import {EntityType} from "../EntityType.ts";
 import {EntityAttributes} from "../attribute/EntityAttributes.ts";
-import type {ServerWorld} from "../../server/ServerWorld.ts";
 import {DamageTypeTags} from "../../registry/tag/DamageTypeTags.ts";
 import {EntityTypes} from "../EntityTypes.ts";
 import {MobBulletEntity} from "../projectile/MobBulletEntity.ts";
-import type {StatusEffectInstance} from "../effect/StatusEffectInstance.ts";
 import {StatusEffects} from "../effect/StatusEffects.ts";
 import {BossKilled} from "../../event/events/entity/BossKilled.ts";
 import {BossSpawn} from "../../event/events/entity/BossSpawn.ts";
-import {isClient} from "../../configs/RuntimeConfig.ts";
 import {DamageTypes} from "../damage/DamageTypes.ts";
 
 export abstract class BossEntity extends MobEntity {
@@ -21,8 +22,9 @@ export abstract class BossEntity extends MobEntity {
 
     public override verticalMovementDir = 0;
 
-    private readonly maxDamageCanTake: number;
-    private damageCooldown: number = 0;
+    protected readonly random: Random;
+    protected readonly maxDamageCanTake: number;
+    protected damageCooldown: number = 0;
 
     protected constructor(
         type: EntityType<BossEntity>,
@@ -30,10 +32,11 @@ export abstract class BossEntity extends MobEntity {
         worth?: number,
         maxKillTime: number = 100,
     ) {
+        BossEntity.hasBoss = true;
         super(type, world, worth);
 
+        this.random = world.randoms.mobs.split();
         this.maxDamageCanTake = Math.floor(this.getMaxHealth() / maxKillTime);
-        BossEntity.hasBoss = true;
 
         world.events.emit(new BossSpawn(this));
     }
@@ -82,8 +85,8 @@ export abstract class BossEntity extends MobEntity {
         const pos = this.positionRef;
         (world as ServerWorld).spawnRawParticle(
             pos.x, pos.y, 1, 1, 32,
-            rand(12, 18),
-            randInt(16, 28), rand(12, 24),
+            this.random.nextInt(12, 18),
+            this.random.nextInt(16, 28), this.random.nextInt(12, 24),
             "#ffaa33", "#ff5454",
         );
     }

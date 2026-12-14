@@ -53,7 +53,7 @@ function assertRoundTrip(nbt: NbtCompound, label: string) {
     }
 }
 
-describe("SNBT 往返 · 标量与字符串", () => {
+describe("SNBT 往返 - 标量与字符串", () => {
     it("所有标量类型", () => {
         assertRoundTrip(wrap(NbtInt8.of(-128)), "i8");
         assertRoundTrip(wrap(NbtInt16.of(-32768)), "i16");
@@ -89,7 +89,7 @@ describe("SNBT 往返 · 标量与字符串", () => {
     });
 });
 
-describe("SNBT 往返 · 数组", () => {
+describe("SNBT 往返 - 数组", () => {
     it("数值数组保留类型与负值", () => {
         assertRoundTrip(wrap(new NbtInt8Array(new Int8Array([-128, 0, 127]))), "i8a");
         assertRoundTrip(wrap(new NbtUint8Array(new Uint8Array([0, 255]))), "u8a");
@@ -131,7 +131,7 @@ describe("SNBT 往返 · 数组", () => {
     });
 });
 
-describe("SNBT 往返 · 键与整树", () => {
+describe("SNBT 往返 - 键与整树", () => {
     it("键名转义", () => {
         assertRoundTrip(new NbtCompound()
             .set('key"quote', i32(1))

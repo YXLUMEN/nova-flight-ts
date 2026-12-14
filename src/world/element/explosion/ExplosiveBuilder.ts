@@ -7,6 +7,7 @@ import {FilterConfigs} from "./FilterConfigs.ts";
 export class ExplosiveBuilder {
     private behaviour_: ExplosionBehaviour = ExplosionBehaviour.BOTH;
     private decay: boolean = true;
+    private visualRadius: boolean = false;
     private tag_: ExplosionTag = ExplosionTag.NONE;
     private sound_: SoundEvent = SoundEvents.EXPLOSION;
     private statusEffect: StatusEffectInstance | undefined;
@@ -18,6 +19,7 @@ export class ExplosiveBuilder {
 
     public noDecay() {
         this.decay = false;
+        this.visualRadius = true;
         return this;
     }
 
@@ -41,6 +43,11 @@ export class ExplosiveBuilder {
         return this;
     }
 
+    public useVisualRadius() {
+        this.visualRadius = true;
+        return this;
+    }
+
     public merge(builder: ExplosiveBuilder) {
         this.behaviour_ = builder.behaviour_;
         this.decay = builder.decay;
@@ -51,11 +58,11 @@ export class ExplosiveBuilder {
     }
 
     public build() {
-        return new ExplosionConfigs(this.behaviour_, this.tag_, this.decay, this.sound_, this.statusEffect);
+        return new ExplosionConfigs(this.behaviour_, this.tag_, this.decay, this.visualRadius, this.sound_, this.statusEffect);
     }
 
     public filter() {
-        return new FilterConfigs(this.behaviour_, this.tag_, this.decay, this.sound_, this.statusEffect);
+        return new FilterConfigs(this.behaviour_, this.tag_, this.decay, this.visualRadius, this.sound_, this.statusEffect);
     }
 
     public static from(configs: ExplosionConfigs) {

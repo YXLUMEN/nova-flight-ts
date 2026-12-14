@@ -1,17 +1,18 @@
 import type {World} from "../../world/World.ts";
-import {MissileEntity} from "../../entity/projectile/MissileEntity.ts";
-import {EntityTypes} from "../../entity/EntityTypes.ts";
-import {HALF_PI, rand} from "../../utils/math/math.ts";
-import {SoundEvents} from "../../sound/SoundEvents.ts";
-import {SpecialWeapon} from "./SpecialWeapon.ts";
 import type {Entity} from "../../entity/Entity.ts";
 import type {ItemStack} from "../ItemStack.ts";
-import {DataComponents} from "../../component/DataComponents.ts";
 import type {ServerWorld} from "../../server/ServerWorld.ts";
+import {HALF_PI} from "../../utils/math/math.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
+import {MissileEntity} from "../../entity/projectile/MissileEntity.ts";
+import {EntityTypes} from "../../entity/EntityTypes.ts";
+import {SoundEvents} from "../../sound/SoundEvents.ts";
+import {SpecialWeapon} from "./SpecialWeapon.ts";
+import {DataComponents} from "../../component/DataComponents.ts";
 
 export class MissileWeapon extends SpecialWeapon {
     public override tryFire(stack: ItemStack, world: World, attacker: Entity): void {
+        const random = world.randoms.bullet;
         const pos = attacker.positionRef;
         const missileCounts = stack.getOr(DataComponents.LAUNCH_COUNT, 8);
         const hitDamage = stack.getOr(DataComponents.ATTACK_DAMAGE, 10);
@@ -30,7 +31,7 @@ export class MissileWeapon extends SpecialWeapon {
             const side = (i % 2 === 0) ? 1 : -1;
             const yaw = attacker.getYaw();
 
-            const driftAngle = yaw + side * (HALF_PI + rand(-0.2, 0.2));
+            const driftAngle = yaw + side * (HALF_PI + random.rangeFloat(-0.2, 0.2));
 
             const missile = new MissileEntity(EntityTypes.MISSILE_ENTITY, world, attacker, driftAngle, hitDamage);
             missile.explosionDamage = explosionDamage;

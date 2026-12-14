@@ -26,7 +26,7 @@ import {
     hashString,
     hashSymbol,
 } from "../src/utils/hash.ts";
-import {key} from "./support/general.ts";
+import {key} from "./support/hashSupport.ts";
 
 const I32_MIN = -0x80000000;
 const I32_MAX = 0x7fffffff;
@@ -308,10 +308,10 @@ describe("hashMap / hashSet / hashPlainObject", () => {
 });
 
 // ---------------------------------------------------------------------------
-// hashObject · 原始值与类型标签
+// hashObject - 原始值与类型标签
 // ---------------------------------------------------------------------------
 
-describe("hashObject · 原始值与类型标签", () => {
+describe("hashObject - 原始值与类型标签", () => {
     it("同值稳定,结果始终是 i32", () => {
         for (const value of [
             null,
@@ -383,10 +383,10 @@ describe("hashObject · 原始值与类型标签", () => {
 });
 
 // ---------------------------------------------------------------------------
-// hashObject · Comparable
+// hashObject - Comparable
 // ---------------------------------------------------------------------------
 
-describe("hashObject · Comparable", () => {
+describe("hashObject - Comparable", () => {
     it("优先使用 hashCode(),忽略其他字段", () => {
         assert.equal(hashObject(key(1, 7)), 7);
         assert.equal(hashObject(key(2, 7)), 7, "同 hashCode 不同 id 视为同 hash");
@@ -407,10 +407,10 @@ describe("hashObject · Comparable", () => {
 });
 
 // ---------------------------------------------------------------------------
-// hashObject · Date / RegExp
+// hashObject - Date / RegExp
 // ---------------------------------------------------------------------------
 
-describe("hashObject · Date / RegExp", () => {
+describe("hashObject - Date / RegExp", () => {
     it("Date 按时间戳,忽略额外字段", () => {
         assert.equal(hashObject(new Date(0)), hashObject(new Date(0)));
         assert.notEqual(hashObject(new Date(1)), hashObject(new Date(2)));
@@ -433,10 +433,10 @@ describe("hashObject · Date / RegExp", () => {
 });
 
 // ---------------------------------------------------------------------------
-// hashObject · 数组与普通对象
+// hashObject - 数组与普通对象
 // ---------------------------------------------------------------------------
 
-describe("hashObject · 数组与普通对象", () => {
+describe("hashObject - 数组与普通对象", () => {
     it("数组有序,长度参与; 空洞与 undefined 等价", () => {
         assert.equal(hashObject([1, 2]), hashObject([1, 2]));
         assert.notEqual(hashObject([1, 2]), hashObject([2, 1]));
@@ -495,10 +495,10 @@ describe("hashObject · 数组与普通对象", () => {
 });
 
 // ---------------------------------------------------------------------------
-// hashObject · Map / Set
+// hashObject - Map / Set
 // ---------------------------------------------------------------------------
 
-describe("hashObject · Map / Set", () => {
+describe("hashObject - Map / Set", () => {
     it("Map 无序,内容不同则 hash 不同", () => {
         const left = new Map<string, number>([["a", 1], ["b", 2]]);
         const right = new Map<string, number>([["b", 2], ["a", 1]]);
@@ -538,10 +538,10 @@ describe("hashObject · Map / Set", () => {
 });
 
 // ---------------------------------------------------------------------------
-// hashObject · ArrayBuffer / TypedArray
+// hashObject - ArrayBuffer / TypedArray
 // ---------------------------------------------------------------------------
 
-describe("hashObject · ArrayBuffer / TypedArray", () => {
+describe("hashObject - ArrayBuffer / TypedArray", () => {
     it("ArrayBuffer 按字节和长度", () => {
         const left = new Uint8Array([1, 2, 3]).buffer;
         const right = new Uint8Array([1, 2, 3]).buffer;
@@ -575,10 +575,10 @@ describe("hashObject · ArrayBuffer / TypedArray", () => {
 });
 
 // ---------------------------------------------------------------------------
-// hashObject · 循环引用与确定性
+// hashObject - 循环引用与确定性
 // ---------------------------------------------------------------------------
 
-describe("hashObject · 循环引用与确定性", () => {
+describe("hashObject - 循环引用与确定性", () => {
     it("对象自引用不栈溢出,同结构 cycles 同 hash", () => {
         const a: any = {};
         a.self = a;

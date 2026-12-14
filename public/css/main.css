@@ -8,6 +8,7 @@
     --accent: #5ec8ff;
     /** 成功 / HUD 类信息 */
     --success: #00ff99;
+    --warn: #e7bb6a;
     /** 危险 / 错误 */
     --danger: #c25e5e;
     /** 面板底 */

@@ -36,14 +36,10 @@ export function authMessage(
     return writer.toUint8Array();
 }
 
-// 身份公钥的 SHA-256
-export async function fingerprint(identity: ByteSource): Promise<Uint8Array<ArrayBuffer>> {
-    return new Uint8Array(await crypto.subtle.digest('SHA-256', identity));
-}
-
-// 用于存储和展示的短指纹. 前 16 字节 hex
+/** 用于存储和展示的短指纹. 前 16 字节 hex */
 export async function fingerprintHex(identity: ByteSource): Promise<string> {
-    const digest = await fingerprint(identity);
+    const hash = await crypto.subtle.digest('SHA-256', identity);
+    const digest = new Uint8Array(hash);
     return digest.subarray(0, 16).toHex();
 }
 
@@ -52,7 +48,7 @@ export function formatFingerprint(hex: string): string {
     return hex.match(/.{1,4}/g)?.join(' ') ?? hex;
 }
 
-// 轻量验证封装,内容少且高度特化,所以不单开一个文件
+/** 轻量验证封装,内容少且高度特化,所以不单开一个文件 */
 export class IdentityAuth {
     public constructor(
         private readonly serverPub: ByteSource,

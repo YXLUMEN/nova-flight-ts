@@ -10,43 +10,9 @@
  */
 
 import {assert, describe, it} from "vitest";
-
-import type {Comparable} from "../src/type/Comparable.ts";
 import {WrapperSet} from "../src/utils/collection/WrapperSet.ts";
-import {randomXor32} from "./support/general.ts";
-
-// ---------------------------------------------------------------------------
-// 夹具
-// ---------------------------------------------------------------------------
-
-/** 测试元素: equals 只看 id, hashCode 可单独指定, 用来构造哈希冲突. */
-class Item implements Comparable {
-    public readonly id: number;
-    private readonly hash: number;
-
-    public constructor(id: number, hash: number = id) {
-        this.id = id;
-        this.hash = hash;
-    }
-
-    public equals(other: unknown): boolean {
-        return other instanceof Item && other.id === this.id;
-    }
-
-    public hashCode(): number {
-        return this.hash;
-    }
-}
-
-function item(id: number, hash: number = id): Item {
-    return new Item(id, hash);
-}
-
-function collect<T>(iterable: Iterable<T>): T[] {
-    const result: T[] = [];
-    for (const entry of iterable) result.push(entry);
-    return result;
-}
+import {collect, randomXor32} from "./support/general.ts";
+import {item, type Item} from "./support/hashSupport.ts";
 
 function sortedIds(values: Iterable<Item>): number[] {
     return collect(values).map(value => value.id).sort((a, b) => a - b);

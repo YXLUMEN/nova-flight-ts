@@ -6,7 +6,7 @@ import type {ClientWorld} from "../../../client/ClientWorld.ts";
 import type {ServerWorld} from "../../../server/ServerWorld.ts";
 import type {PlayerEntity} from "../../../entity/player/PlayerEntity.ts";
 import type {ServerPlayerEntity} from "../../../server/entity/ServerPlayerEntity.ts";
-import {rand} from "../../../utils/math/math.ts";
+import type {Random} from "../../../utils/math/random/Random.ts";
 import {isClient} from "../../../configs/RuntimeConfig.ts";
 import {Weapon} from "../Weapon.ts";
 import {ParticleEffects} from "../../../effect/particle/ParticleEffects.ts";
@@ -125,8 +125,9 @@ export abstract class BaseWeapon extends Weapon {
         stack: ItemStack,
         offset?: number,
         margin?: number,
+        random?: Random,
     ) {
-        this.setBullet(bullet, attacker, this.getBallisticSpeed(stack), offset, this.getMaxSpread(stack), margin);
+        this.setBullet(bullet, attacker, this.getBallisticSpeed(stack), offset, this.getMaxSpread(stack), margin, random);
     }
 
     protected setBullet(
@@ -136,12 +137,14 @@ export abstract class BaseWeapon extends Weapon {
         offset: number = 0,
         maxSpread = 1,
         margin = 0,
+        random?: Random,
     ): void {
+        random ??= bullet.getWorld().randoms.bullet;
         const pos = attacker.positionRef;
         const yaw = attacker.getYaw();
 
         const spread = Math.max(maxSpread, 0) * 0.01745329;
-        const offsetYaw = yaw + rand(-spread, spread);
+        const offsetYaw = yaw + random.rangeFloat(-spread, spread);
         const f = Math.cos(offsetYaw);
         const g = Math.sin(offsetYaw);
 

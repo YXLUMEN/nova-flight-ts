@@ -16,7 +16,8 @@ import {DataComponents} from "../../../component/DataComponents.ts";
 import {ClusterRocketEntity} from "../../../entity/projectile/ClusterRocketEntity.ts";
 import {PlayerEntity} from "../../../entity/player/PlayerEntity.ts";
 import {Techs} from "../../../world/tech/Techs.ts";
-import {ExplosionConfigs, ExplosionTag} from "../../../world/element/explosion/ExplosionConfigs.ts";
+import {ExplosionTag} from "../../../world/element/explosion/ExplosionConfigs.ts";
+import {ExplosiveBuilder} from "../../../world/element/explosion/ExplosiveBuilder.ts";
 
 export class RocketLauncher extends BaseWeapon {
     private readonly specialRate = 0.3;
@@ -37,6 +38,8 @@ export class RocketLauncher extends BaseWeapon {
 
         const rocketCounts = stack.getOr(DataComponents.LAUNCH_COUNT, 8);
         const randomRocketEnable = stack.getOr(DataComponents.MISSILE_RANDOM_ENABLE, false);
+        const explosionDamage = stack.getOr(DataComponents.EXPLOSION_POWER, 12);
+        const explosionRadius = stack.getOr(DataComponents.EXPLOSION_RADIUS, 72);
         const fusion = attacker instanceof PlayerEntity && attacker.getTechs().isUnlocked(Techs.FUSION_BOMB);
 
         let i = 1;
@@ -62,15 +65,20 @@ export class RocketLauncher extends BaseWeapon {
                 rocket = this.randomRocket(world, attacker);
             }
             if (rocket === null) {
+                const configs = new ExplosiveBuilder()
+                    .tag(fusion ? ExplosionTag.FUSION : ExplosionTag.NONE)
+                    .useVisualRadius()
+                    .build();
+
                 rocket = new RocketEntity(
                     EntityTypes.ROCKET_ENTITY,
                     world,
                     attacker,
                     undefined, undefined,
-                    new ExplosionConfigs(undefined, fusion ? ExplosionTag.FUSION : ExplosionTag.NONE),
+                    configs,
                 );
-                rocket.explosionDamage = stack.getOr(DataComponents.EXPLOSION_POWER, 12);
-                rocket.explosionRadius = stack.getOr(DataComponents.EXPLOSION_RADIUS, 72);
+                rocket.explosionDamage = explosionDamage;
+                rocket.explosionRadius = explosionRadius;
             }
 
             this.setBulletByStack(rocket, attacker, stack, 4);

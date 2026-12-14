@@ -4,7 +4,7 @@ import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
 import type {Codec} from "../../serialization/Codec.ts";
 import type {NbtAccounter} from "../NbtAccounter.ts";
 import {isNbtNumber, type NbtType, NbtTypeId} from "../NbtType.ts";
-import {MAX_I32, MIN_I32} from "../../utils/math/numeric.ts";
+import {MAX_I16, MAX_I32, MAX_I8, MIN_I16, MIN_I32, MIN_I8} from "../../utils/math/numeric.ts";
 import {NbtInt8} from "./NbtInt8.ts";
 import {NbtInt16} from "./NbtInt16.ts";
 import {NbtInt32} from "./NbtInt32.ts";
@@ -84,13 +84,13 @@ export class NbtCompound implements NbtElement {
     }
 
     public setInt8(key: string, value: number): this {
-        console.assert(Number.isInteger(value) && value >= -128 && value <= 127, "Int8 out of range");
+        console.assert(Number.isInteger(value) && value >= MIN_I8 && value <= MAX_I8, "Int8 out of range");
         this.entries.set(key, NbtInt8.of(value));
         return this;
     }
 
     public setInt16(key: string, value: number): this {
-        console.assert(Number.isInteger(value) && value >= -32768 && value <= 32767, "Int16 out of range");
+        console.assert(Number.isInteger(value) && value >= MIN_I16 && value <= MAX_I16, "Int16 out of range");
         this.entries.set(key, NbtInt16.of(value));
         return this;
     }
@@ -223,7 +223,7 @@ export class NbtCompound implements NbtElement {
     public contains(key: string, type: NbtTypeId): boolean {
         const i = this.getKeyType(key);
         if (i === type) return true;
-        return type !== NbtTypeId.Number ? false : 1 <= i && i <= 6;
+        return type !== NbtTypeId.Number ? false : i >= NbtTypeId.Int8 && i <= NbtTypeId.Uint32;
     }
 
     public getInt8(key: string, d = 0): number {

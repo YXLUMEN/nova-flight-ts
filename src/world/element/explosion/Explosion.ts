@@ -105,9 +105,9 @@ export class Explosion {
     }
 
     private damageEntities() {
-        // power * 2 * 8
+        // power * 8
         // 系数 * 方块大小
-        const radius = this.power * 16;
+        const radius = this.configs.visualRadius ? this.visual.radius : this.power * 8;
         const radiusSq = radius * radius;
 
         const box = new AABB(
@@ -155,6 +155,7 @@ export class Explosion {
         const map = this.world.getMap();
 
         const rayCount = 32;
+        const random = this.world.randoms.mutation;
         const changes: BlockChange[] = [];
         const start = new Vec2(this.x, this.y);
 
@@ -162,14 +163,14 @@ export class Explosion {
 
         for (let i = 0; i < rayCount; i++) {
             const angle = (i / rayCount) * TAU;
-            const radius = baseRadius * (0.8 + Math.random() * 0.4); // 0.8-1.2
+            const radius = baseRadius * random.rangeFloat(0.8, 1.2);
 
             const end = new Vec2(
                 this.x + Math.cos(angle) * radius,
                 this.y + Math.sin(angle) * radius
             );
 
-            const power = this.power * (0.9 + Math.random() * 0.2); // 0.9-1.1
+            const power = this.power * random.rangeFloat(0.9, 1.1); // 0.9-1.1
             BlockCollision.raycast(
                 start,
                 end,
@@ -216,18 +217,19 @@ export class Explosion {
             this.visual.fastSparks
         );
 
+        const radius = this.configs.visualRadius ? this.visual.radius : this.power * 8;
         const vec = new Vec2(this.x, this.y);
         world.addEffect(null, new RadialRing(
             vec,
-            this.visual.radius * 0.2, this.visual.radius * 1.1,
+            radius * 0.2, radius * 1.1,
             8, this.visual.color
         ));
 
         if (this.configs.tag === ExplosionTag.FUSION) {
-            const r = this.visual.radius / 2;
+            const halfRadius = radius * 0.5;
             world.addEffect(null, new RadialRing(
                 vec,
-                r * 0.1, r * 1.1,
+                halfRadius * 0.1, halfRadius * 1.1,
                 16, '#e13600'
             ));
         }

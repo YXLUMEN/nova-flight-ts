@@ -55,11 +55,12 @@ export class BlockMapRender {
 
     private cmdRender(ctx: CanvasRenderingContext2D, view: ViewRect): void {
         ctx.fillStyle = '#555';
-        for (let i = 0; i < this.command.length; i += 4) {
-            const x = this.command[i];
-            const y = this.command[i + 1];
-            const w = this.command[i + 2];
-            const h = this.command[i + 3];
+        const command = this.command;
+        for (let i = 0; i < command.length; i += 4) {
+            const x = command[i];
+            const y = command[i + 1];
+            const w = command[i + 2];
+            const h = command[i + 3];
 
             if (x + w < view.left || x > view.right ||
                 y + h < view.top || y > view.bottom

@@ -27,6 +27,7 @@ import {GameOver} from "../event/events/game/GameOver.ts";
 import {PlayerEntity} from "../entity/player/PlayerEntity.ts";
 import {RandomXor32} from "../utils/math/random/RandomXor32.ts";
 import {SeedScope} from "../world/SeedScope.ts";
+import {Log} from "../utils/Log.ts";
 
 export class ClientWorld extends World {
     public readonly worldName: string;
@@ -104,7 +105,7 @@ export class ClientWorld extends World {
             version: DEFAULT_CONFIG.version,
             recordTime: Temporal.Now.instant().epochMilliseconds,
             devMode: this.client.player!.isUsedBeDev(),
-        }).catch(console.error);
+        }).catch(Log.warn);
 
         this.events.emit(new GameOver());
         setTimeout(() => {

@@ -35,7 +35,7 @@ export class ClientMultiGameManger extends PageSection {
         appEvent.on('ui:lang', () => bind.refresh());
         bind.refresh();
 
-        this.loadDB().catch(console.error);
+        this.loadDB().catch(Log.error);
     }
 
     protected override onClosed() {

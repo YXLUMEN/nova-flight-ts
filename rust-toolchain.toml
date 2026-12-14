@@ -1,0 +1,6 @@
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+# rustfmt: CI 的格式检查步骤需要
+# clippy: 本地开发用
+components = ["rustfmt", "clippy"]

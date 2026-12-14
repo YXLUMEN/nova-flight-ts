@@ -1,14 +1,15 @@
-import {EntityTypes} from "../EntityTypes.ts";
-import {FuseRocketEntity} from "./FuseRocketEntity.ts";
+import type {RocketEntity} from "./RocketEntity.ts";
+import type {Entity} from "../Entity.ts";
+import type {EntityType} from "../EntityType.ts";
 import type {ServerWorld} from "../../server/ServerWorld.ts";
 import {HALF_PI, randInt} from "../../utils/math/math.ts";
+import {isClient} from "../../configs/RuntimeConfig.ts";
 import {SoundEvents} from "../../sound/SoundEvents.ts";
-import type {EntityType} from "../EntityType.ts";
 import {World} from "../../world/World.ts";
-import type {Entity} from "../Entity.ts";
 import {ExplosionConfigs} from "../../world/element/explosion/ExplosionConfigs.ts";
-import type {RocketEntity} from "./RocketEntity.ts";
 import {ExplosiveBuilder} from "../../world/element/explosion/ExplosiveBuilder.ts";
+import {EntityTypes} from "../EntityTypes.ts";
+import {FuseRocketEntity} from "./FuseRocketEntity.ts";
 
 export class ClusterRocketEntity extends FuseRocketEntity {
     private static readonly CLUSTER_BEHAVIOUR = new ExplosiveBuilder()
@@ -33,7 +34,7 @@ export class ClusterRocketEntity extends FuseRocketEntity {
         super.explode();
 
         const world = this.getWorld() as ServerWorld;
-        if (world.isClient) return;
+        if (isClient) return;
 
         const yaw = this.getYaw();
         const pos = this.positionRef;

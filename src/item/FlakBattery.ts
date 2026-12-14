@@ -3,7 +3,6 @@ import type {ItemStack} from "./ItemStack.ts";
 import type {Entity} from "../entity/Entity.ts";
 import type {ServerWorld} from "../server/ServerWorld.ts";
 import type {ServerPlayerEntity} from "../server/entity/ServerPlayerEntity.ts";
-import {rand} from "../utils/math/math.ts";
 import {isClient} from "../configs/RuntimeConfig.ts";
 import {ProjectileEntity} from "../entity/projectile/ProjectileEntity.ts";
 import {Item} from "./Item.ts";
@@ -92,7 +91,7 @@ export class FlakBattery extends Item {
             target.positionRef,
             target.velocityRef,
             ballisticSpeed
-        ) + rand(-0.03490658, 0.03490658);
+        ) + world.randoms.bullet.rangeFloat(-0.03490658, 0.03490658);
 
         const bullet = new CIWSBulletEntity(EntityTypes.CIWS_BULLET_ENTITY, world, defender, damage, 10);
 

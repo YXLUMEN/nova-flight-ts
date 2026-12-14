@@ -4,7 +4,7 @@ import type {World} from "../../world/World.ts";
 import type {Entity} from "../../entity/Entity.ts";
 import {DecoyEntity} from "../../entity/DecoyEntity.ts";
 import {EntityTypes} from "../../entity/EntityTypes.ts";
-import {HALF_PI, rand} from "../../utils/math/math.ts";
+import {HALF_PI} from "../../utils/math/math.ts";
 import {SoundEvents} from "../../sound/SoundEvents.ts";
 import type {ServerWorld} from "../../server/ServerWorld.ts";
 import {ServerPlayerEntity} from "../../server/entity/ServerPlayerEntity.ts";
@@ -22,6 +22,7 @@ export class DecoyReleaser extends SpecialWeapon {
             return;
         }
 
+        const random = world.randoms.entity;
         const pos = attacker.positionRef;
         const yaw = attacker.getYaw();
         const f = Math.cos(yaw) * -0.5;
@@ -35,7 +36,7 @@ export class DecoyReleaser extends SpecialWeapon {
 
             const offsetX = Math.cos(angle) * 1.5 + f;
             const offsetY = Math.sin(angle) * 1.5 + g;
-            const sideAngle = yaw + rand(-0.26179935, 0.26179935) + HALF_PI * (t >= 0 ? 1 : -1);
+            const sideAngle = yaw + random.rangeFloat(-0.26179935, 0.26179935) + HALF_PI * (t >= 0 ? 1 : -1);
 
             decoy.snapTo(pos.x + offsetX, pos.y + offsetY, sideAngle);
             decoy.updateVelocity(8, Math.cos(sideAngle), Math.sin(sideAngle));

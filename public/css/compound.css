@@ -85,7 +85,7 @@
 
 .c-button.primary:hover {
     background: rgb(94 200 255 / 0.6);
-    border-color: rgb(94 200 255 / 0.8);
+    color: var(--text);
 }
 
 .c-button.primary:active {
@@ -99,8 +99,8 @@
 }
 
 .c-button.danger:hover {
-    background: rgb(255 92 92 / 0.24);
-    border-color: #ff5c5c;
+    background: rgb(255 92 92 / 0.6);
+    color: var(--text);
 }
 
 /* 背景样式 */

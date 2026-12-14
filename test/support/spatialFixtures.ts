@@ -1,48 +1,28 @@
 /**
- * PackedSpatialIndex / SetPool 的测试与基准共用夹具。
+ * PackedSpatialIndex / SetPool 的测试与基准共用夹具.
  *
- * 这里只放"与断言框架无关"的东西（假实体、确定性随机、暴力参照、内部结构探针），
- * 测试文件用 vitest 的 describe/it 组织，基准文件直接调用同一套夹具，
- * 保证两边跑的是同一份负载与同一份参照实现。
+ * 这里只放"与断言框架无关"的东西(假实体、确定性随机、暴力参照、内部结构探针),
+ * 测试文件用 vitest 的 describe/it 组织, 基准文件直接调用同一套夹具,
+ * 保证两边跑的是同一份负载与同一份参照实现.
  *
- * 命名空间注意：
- *   `entity.searchGen` 是索引私有的去重命名空间，两个索引实例共享同一批实体对象时
- *   会互相污染（A 索引搜完，B 索引会认为"本代已产出"而漏掉实体）。
- *   对拍时必须给每个索引各自创建一批实体，或每轮重置 searchGen。
+ * 命名空间注意:
+ *   `entity.searchGen` 是索引私有的去重命名空间, 两个索引实例共享同一批实体对象时
+ *   会互相污染(A 索引搜完, B 索引会认为"本代已产出"而漏掉实体).
+ *   对拍时必须给每个索引各自创建一批实体, 或每轮重置 searchGen.
  */
 
 import type {UUID} from "../../src/type/types.ts";
 import type {EntityLike} from "../../src/world/entity/EntityLike.ts";
 import type {EntityIndex} from "../../src/world/entity/EntityIndex.ts";
 import {AABB} from "../../src/utils/math/AABB.ts";
+import {collect} from "./general.ts";
 
 // ---------------------------------------------------------------------------
-// 1. 运行时补齐
+// 1. 运行时补齐(移除)
 // ---------------------------------------------------------------------------
 
-/**
- * Node 22 的 Map 没有 `getOrInsertComputed`（V8 13.7 / Chrome 138 才有），
- * 而 PackedSpatialIndex.insert 依赖它。幂等，浏览器里是空操作。
- */
-export function installRuntimePolyfills(): void {
-    const proto = Map.prototype as typeof Map.prototype & {
-        getOrInsertComputed?: <K, V>(this: Map<K, V>, key: K, fn: (key: K) => V) => V;
-    };
-    if (typeof proto.getOrInsertComputed === "function") return;
-
-    console.warn('Patch "Map.getOrInsertComputed"');
-    proto.getOrInsertComputed = function <K, V>(this: Map<K, V>, key: K, fn: (key: K) => V): V {
-        let value = this.get(key);
-        if (value === undefined) {
-            value = fn(key);
-            this.set(key, value);
-        }
-        return value;
-    };
-}
-
 // ---------------------------------------------------------------------------
-// 2. 确定性随机（xorshift32，同种子同序列，跨平台可复现）
+// 2. 确定性随机(xorshift32, 同种子同序列, 跨平台可复现)
 // ---------------------------------------------------------------------------
 
 export class Rng {
@@ -91,7 +71,7 @@ export class Rng {
 export class TestEntity implements EntityLike {
     public searchGen = 0;
 
-    /** getBoundingBox() 被调用次数（= 索引扫描到的候选实体数，用于测扫描放大） */
+    /** getBoundingBox() 被调用次数(= 索引扫描到的候选实体数, 用于测扫描放大) */
     public boxCalls = 0;
 
     public readonly id: number;
@@ -104,7 +84,7 @@ export class TestEntity implements EntityLike {
         this.boxValue = new AABB(centerX - halfW, centerY - halfH, centerX + halfW, centerY + halfH);
     }
 
-    /** 不进索引，只读当前盒（避免污染 boxCalls 统计） */
+    /** 不进索引, 只读当前盒(避免污染 boxCalls 统计) */
     public get box(): AABB {
         return this.boxValue;
     }
@@ -141,12 +121,12 @@ export class TestEntity implements EntityLike {
     }
 }
 
-/** 造一批实体：多数是小盒（1 格内），少数跨多格 */
+/** 造一批实体: 多数是小盒(1 格内), 少数跨多格 */
 export function makeEntities(rng: Rng, count: number, span: number, bigRatio: number = 0.1, halfSize: number = 8): TestEntity[] {
     return makeEntitiesInRect(rng, count, -span, -span, span, span, bigRatio, halfSize);
 }
 
-/** 在给定矩形内均匀撒点（真实地图用这个：实体只出现在世界范围内） */
+/** 在给定矩形内均匀撒点(真实地图用这个: 实体只出现在世界范围内) */
 export function makeEntitiesInRect(
     rng: Rng,
     count: number,
@@ -167,7 +147,7 @@ export function makeEntitiesInRect(
 }
 
 // ---------------------------------------------------------------------------
-// 4. 参照实现（暴力 O(n) 扫描）
+// 4. 参照实现(暴力 O(n) 扫描)
 // ---------------------------------------------------------------------------
 
 export function bruteForce<T extends EntityLike>(entities: Iterable<T>, region: AABB): T[] {
@@ -178,17 +158,11 @@ export function bruteForce<T extends EntityLike>(entities: Iterable<T>, region: 
     return out;
 }
 
-export function collect<T>(iterable: Iterable<T>): T[] {
-    const out: T[] = [];
-    for (const item of iterable) out.push(item);
-    return out;
-}
-
 export function sortedIds(entities: Iterable<EntityLike>): number[] {
     return collect(entities).map(e => e.getId()).sort((a, b) => a - b);
 }
 
-/** 与暴力实现按 id 集合比对，不一致时抛出带上下文的错误 */
+/** 与暴力实现按 id 集合比对, 不一致时抛出带上下文的错误 */
 export function assertSameAsBruteForce(
     label: string,
     index: { search(region: AABB): Generator<EntityLike, void> },
@@ -203,7 +177,7 @@ export function assertSameAsBruteForce(
 }
 
 // ---------------------------------------------------------------------------
-// 5. 内部结构探针（测试专用：穿透 private 读取实现细节）
+// 5. 内部结构探针(测试专用: 穿透 private 读取实现细节)
 // ---------------------------------------------------------------------------
 
 export interface PoolInternals<E> {
@@ -232,7 +206,7 @@ export interface IndexInternals<T extends EntityLike> {
     stride: number;
 }
 
-/** 读索引私有字段。TS 的 private 只是编译期约束，运行时就是普通属性。 */
+/** 读索引私有字段.TS 的 private 只是编译期约束, 运行时就是普通属性. */
 export function internals<T extends EntityLike>(index: EntityIndex<T>): IndexInternals<T> {
     return index as unknown as IndexInternals<T>;
 }
@@ -245,7 +219,7 @@ export function poolInternals<E>(pool: object): PoolInternals<E> {
 // 6. 不变量检查
 // ---------------------------------------------------------------------------
 
-/** 活跃桶里不允许出现空 Set（池化后最容易漏的点：桶空了却没从 Map 摘掉） */
+/** 活跃桶里不允许出现空 Set(池化后最容易漏的点: 桶空了却没从 Map 摘掉) */
 export function assertNoEmptyBuckets<T extends EntityLike>(index: EntityIndex<T>): void {
     for (const [key, bucket] of internals(index).buckets) {
         if (bucket.size === 0) throw new Error(`不变量破坏: 活跃桶为空, key=${key}`);
@@ -253,10 +227,10 @@ export function assertNoEmptyBuckets<T extends EntityLike>(index: EntityIndex<T>
 }
 
 /**
- * 池化安全的核心不变量：
+ * 池化安全的核心不变量:
  *   1. 活跃桶两两不共享同一个 Set 实例；
- *   2. 活跃桶与池中闲置 Set 不重叠（否则会出现"桶被清空后又被别人取走写入"的串写）；
- *   3. 池中每个闲置 Set 都必须是空的。
+ *   2. 活跃桶与池中闲置 Set 不重叠(否则会出现"桶被清空后又被别人取走写入"的串写)；
+ *   3. 池中每个闲置 Set 都必须是空的.
  */
 export function assertPoolAliasingSafe<T extends EntityLike>(index: EntityIndex<T>): void {
     const {buckets, pool} = internals(index);
@@ -268,7 +242,7 @@ export function assertPoolAliasingSafe<T extends EntityLike>(index: EntityIndex<
     }
 
     for (const idleSet of pool.idle) {
-        if (live.has(idleSet)) throw new Error("不变量破坏: 活跃桶与池中闲置 Set 是同一个对象（存在串写风险）");
+        if (live.has(idleSet)) throw new Error("不变量破坏: 活跃桶与池中闲置 Set 是同一个对象(存在串写风险)");
         if (idleSet.size !== 0) throw new Error(`不变量破坏: 池中闲置 Set 不为空, size=${idleSet.size}`);
     }
 }

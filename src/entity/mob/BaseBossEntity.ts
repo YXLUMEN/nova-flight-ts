@@ -1,6 +1,6 @@
 import type {ServerWorld} from "../../server/ServerWorld.ts";
 import type {Entity} from "../Entity.ts";
-import {HALF_PI, rand, randInt} from "../../utils/math/math.ts";
+import {HALF_PI} from "../../utils/math/math.ts";
 import {getNearestEntityByVec, thickLineCircleHit} from "../../utils/math/collide.ts";
 import {spawnFancyLaser, spawnLaser} from "../../utils/render/LaserFx.ts";
 import {Vec2} from "../../utils/math/Vec2.ts";
@@ -96,7 +96,7 @@ export class BaseBossEntity extends BossEntity {
 
     private fireMainBarrage(world: ServerWorld): void {
         const extraCD = this.hasStatusEffect(StatusEffects.EMC_STATUS) ? 50 : 0;
-        this.attackCooldown = randInt(15, 40) + extraCD;
+        this.attackCooldown = this.random.nextInt(15, 40) + extraCD;
 
         const basePos = this.positionRef.clone().add(0, this.getDimensions().halfHeight);
 
@@ -132,7 +132,7 @@ export class BaseBossEntity extends BossEntity {
     }
 
     private releaseSmoke(world: ServerWorld): void {
-        this.smokeCooldown = randInt(500, 600);
+        this.smokeCooldown = this.random.nextInt(500, 600);
 
         const basePos = this.positionRef.clone().add(-58, 0);
 
@@ -143,7 +143,7 @@ export class BaseBossEntity extends BossEntity {
                 return;
             }
 
-            const yaw = this.targetYaw + rand(-0.785398, 0.785398);
+            const yaw = this.targetYaw + this.random.rangeFloat(-0.785398, 0.785398);
             const smoke = new SmokeBomb(EntityTypes.SMOKE_BOMB, world, this, 0);
             smoke.setPositionByVec(basePos);
             smoke.setVelocity(Math.cos(yaw) * 8, Math.sin(yaw) * 8);
@@ -157,7 +157,7 @@ export class BaseBossEntity extends BossEntity {
         if (Math.random() > 0.4) return;
 
         this.releasingMissile = true;
-        this.missileCooldown = randInt(320, 400);
+        this.missileCooldown = this.random.nextInt(320, 400);
 
         const pos = this.positionRef.clone().add(56, this.getDimensions().halfHeight);
         let i = 1;
@@ -179,7 +179,7 @@ export class BaseBossEntity extends BossEntity {
     }
 
     private laser(world: ServerWorld) {
-        this.laserCooldown = randInt(450, 500);
+        this.laserCooldown = this.random.nextInt(450, 500);
         if (!this.primaryTarget) return;
 
         const start = this.positionRef.clone().add(58, 0);
