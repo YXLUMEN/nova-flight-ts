@@ -4,13 +4,11 @@ import type {ProjectileEntity} from "../../projectile/ProjectileEntity.ts";
 import type {EntityAi} from "../EntityAi.ts";
 import type {DevourerBoss} from "../../mob/DevourerBoss.ts";
 import type {ServerWorld} from "../../../server/ServerWorld.ts";
-import type {Random} from "../../../utils/math/random/Random.ts";
 import {MutVec2} from "../../../utils/math/MutVec2.ts";
 import {Vec2} from "../../../utils/math/Vec2.ts";
 import {DevourerAttack} from "./DevourerAttack.ts";
 
 export class DevourerBossAI implements EntityAi {
-    private readonly random: Random
     private readonly entity: DevourerBoss;
     private readonly attack: DevourerAttack;
     private readonly bulletSupplier: Supplier<ProjectileEntity>;
@@ -29,11 +27,10 @@ export class DevourerBossAI implements EntityAi {
 
     public readonly targetPos: MutVec2 = MutVec2.zero();
 
-    public constructor(entity: DevourerBoss, random: Random, bulletSupplier: Supplier<ProjectileEntity>) {
+    public constructor(entity: DevourerBoss, bulletSupplier: Supplier<ProjectileEntity>) {
         this.entity = entity;
-        this.random = random;
         this.bulletSupplier = bulletSupplier.bind(this.entity);
-        this.attack = new DevourerAttack(entity, random);
+        this.attack = new DevourerAttack(entity);
     }
 
     public tick() {
@@ -76,12 +73,12 @@ export class DevourerBossAI implements EntityAi {
         }
 
         if (phase === DevourerPhase.PHASE_2 && this.laserGridCD-- <= 0) {
-            this.laserGridCD = this.random.nextInt(260, 320);
+            this.laserGridCD = this.entity.random.nextInt(260, 320);
             this.attack.fireLaserGrid(world);
         }
 
         if (phase === DevourerPhase.PHASE_3 && this.laserCD-- <= 0) {
-            this.laserCD = this.random.nextInt(240, 300);
+            this.laserCD = this.entity.random.nextInt(240, 300);
             this.attack.fireSkyLaser(world, target);
 
             let counts = 0;

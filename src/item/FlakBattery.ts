@@ -84,7 +84,13 @@ export class FlakBattery extends Item {
         player.syncStack(stack);
     }
 
-    private intercept(world: ServerWorld, defender: Entity, target: ProjectileEntity, damage: number, ballisticSpeed: number) {
+    private intercept(
+        world: ServerWorld,
+        defender: Entity,
+        target: ProjectileEntity,
+        damage: number,
+        ballisticSpeed: number,
+    ) {
         const pos = defender.positionRef;
         const yaw = BallisticsUtils.getLeadYaw(
             pos,

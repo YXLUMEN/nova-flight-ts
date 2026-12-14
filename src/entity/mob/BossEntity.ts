@@ -35,7 +35,7 @@ export abstract class BossEntity extends MobEntity {
         BossEntity.hasBoss = true;
         super(type, world, worth);
 
-        this.random = world.randoms.mobs.split();
+        this.random = world.randoms.boss.split();
         this.maxDamageCanTake = Math.floor(this.getMaxHealth() / maxKillTime);
 
         world.events.emit(new BossSpawn(this));

@@ -504,7 +504,7 @@ export class ClientPlayHandler extends ClientCommonHandler {
 
     public onTranslateText(packet: TranslatableTextS2CPacket): void {
         const text = new TranslatableText(packet.key, packet.args);
-        this.client.clientCommandManager.addPlainMessage(text.toString());
+        this.client.clientCommandManager.addPlainMessage(text.asString());
     }
 
     public onSyncProfile(packet: PlayerProfileSyncS2CPacket): void {
@@ -588,7 +588,7 @@ export class ClientPlayHandler extends ClientCommonHandler {
         const notice = this.client.layer.showNotice('');
 
         this.world.schedule(2, () => {
-            const text = TranslatableText.of(`entity.player.respawn_${randInt(0, 6)}`);
+            const text = TranslatableText.of(`player.respawn_${randInt(0, 7)}`);
             notice.setMessage(text, 'Minecraft', '48px');
         });
         this.world.schedule(5, () => notice.setBackground('rgb(0 0 0 / 0)'));

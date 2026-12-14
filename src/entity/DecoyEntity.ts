@@ -1,6 +1,5 @@
 import type {EntityType} from "./EntityType.ts";
 import type {Ownable} from "./Ownable.ts";
-import {randInt} from "../utils/math/math.ts";
 import {isClient} from "../configs/RuntimeConfig.ts";
 import {Entity} from "./Entity.ts";
 import {World} from "../world/World.ts";
@@ -10,12 +9,13 @@ import {ParticleEffects} from "../effect/particle/ParticleEffects.ts";
 export class DecoyEntity extends Entity implements Ownable {
     public static readonly Entities = new Set<DecoyEntity>();
 
-    private readonly life = randInt(120, 160);
+    private readonly life: number;
     private owner: Entity | null = null;
 
     public constructor(type: EntityType<DecoyEntity>, world: World, owner: Entity | null = null) {
         super(type, world);
         this.owner = owner;
+        this.life = world.randoms.entity.nextInt(120, 160);
         DecoyEntity.Entities.add(this);
     }
 

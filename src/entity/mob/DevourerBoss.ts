@@ -44,6 +44,7 @@ export class DevourerBoss extends BossEntity {
 
     private currentPhase: DevourerPhase = DevourerPhase.PHASE_1;
     declare protected readonly AI: DevourerBossAI;
+    declare public readonly random;
 
     public readonly segPoses: Float32Array;
     public readonly prevSegPoses: Float32Array;
@@ -76,7 +77,7 @@ export class DevourerBoss extends BossEntity {
     }
 
     protected override createAi() {
-        return new DevourerBossAI(this, this.random, this.createBullet);
+        return new DevourerBossAI(this, this.createBullet);
     }
 
     public override tick(): void {

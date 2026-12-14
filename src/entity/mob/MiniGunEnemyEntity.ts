@@ -1,14 +1,14 @@
+import type {EntityType} from "../EntityType.ts";
+import type {World} from "../../world/World.ts";
+import type {ServerWorld} from "../../server/ServerWorld.ts";
+import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
+import {isClient} from "../../configs/RuntimeConfig.ts";
 import {StatusEffects} from "../effect/StatusEffects.ts";
 import {EntityTypes} from "../EntityTypes.ts";
 import {MobEntity} from "./MobEntity.ts";
-import type {EntityType} from "../EntityType.ts";
-import type {World} from "../../world/World.ts";
 import {EntityAttributes} from "../attribute/EntityAttributes.ts";
-import type {ServerWorld} from "../../server/ServerWorld.ts";
-import {randInt} from "../../utils/math/math.ts";
-import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import {MobBulletEntity} from "../projectile/MobBulletEntity.ts";
-import {isClient} from "../../configs/RuntimeConfig.ts";
+
 
 export class MiniGunEnemyEntity extends MobEntity {
     private cooldown: number;
@@ -17,7 +17,7 @@ export class MiniGunEnemyEntity extends MobEntity {
 
     public constructor(type: EntityType<MiniGunEnemyEntity>, world: World) {
         super(type, world, 10);
-        this.cooldown = randInt(100, 200);
+        this.cooldown = world.randoms.entity.nextInt(100, 200);
     }
 
     public override createLivingAttributes() {

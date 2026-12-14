@@ -1,12 +1,12 @@
+import type {UnaryOperator} from "../type/types.ts";
+import type {NbtCompound} from "../nbt/element/NbtCompound.ts";
 import {Registry} from "../registry/Registry.ts";
 import {Registries} from "../registry/Registries.ts";
 import {Identifier} from "../registry/Identifier.ts";
-import {ComponentTypeBuilder, DataComponentType} from "./DataComponentType.ts";
+import {type ComponentBuilder, DataComponentType} from "./DataComponentType.ts";
 import {Codecs} from "../serialization/Codecs.ts";
-import type {UnaryOperator} from "../type/types.ts";
 import {PacketCodecs} from "../network/codec/PacketCodecs.ts";
 import {AttributeModifier} from "./type/AttributeModifier.ts";
-import type {NbtCompound} from "../nbt/element/NbtCompound.ts";
 
 export class DataComponents {
     public static readonly CUSTOM_DATA: DataComponentType<NbtCompound> = this.register('custom_data',
@@ -77,9 +77,6 @@ export class DataComponents {
     public static readonly FIRING: DataComponentType<boolean> = this.register('firing',
         builder => builder.persistent(Codecs.BOOLEAN).network(PacketCodecs.BOOL)
     );
-    public static readonly OVERHEAT: DataComponentType<boolean> = this.register('overheat',
-        builder => builder.persistent(Codecs.BOOLEAN).network(PacketCodecs.BOOL)
-    );
     public static readonly MAX_HEAT: DataComponentType<number> = this.register('max_heat',
         builder => builder.persistent(Codecs.INT32).network(PacketCodecs.INT32)
     );
@@ -108,9 +105,6 @@ export class DataComponents {
         builder => builder.persistent(Codecs.INT32).network(PacketCodecs.INT32)
     );
     public static readonly MISSILE_RANDOM_ENABLE: DataComponentType<boolean> = this.register('random_enable',
-        builder => builder.persistent(Codecs.BOOLEAN).network(PacketCodecs.BOOL)
-    );
-    public static readonly WEAPON_CAN_COOLDOWN: DataComponentType<boolean> = this.register('finished_shooting',
         builder => builder.persistent(Codecs.BOOLEAN).network(PacketCodecs.BOOL)
     );
 
@@ -150,9 +144,9 @@ export class DataComponents {
         builder => builder.persistent(Codecs.BOOLEAN).network(PacketCodecs.BOOL)
     );
 
-    private static register<T>(id: string, builderOperator: UnaryOperator<ComponentTypeBuilder<T>>): DataComponentType<T> {
+    private static register<T>(id: string, builderOperator: UnaryOperator<ComponentBuilder<T>>): DataComponentType<T> {
         const ide = Identifier.ofVanilla(id);
-        const builder = new ComponentTypeBuilder<T>();
+        const builder = DataComponentType.builder<T>();
         const built = builderOperator(builder).build();
         return Registry.registerReferenceById(Registries.DATA_COMPONENT_TYPE, ide, built).getValue();
     }
