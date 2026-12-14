@@ -73,7 +73,7 @@ export class ArcEmitter extends BaseWeapon {
     private randomArc(world: ServerWorld, x: number, y: number, yaw: number) {
         // 在 ±60° 内随机偏移
         const offset = yaw + (Math.random() - 0.5) * Math.PI / 1.5;
-        const length = 48 + Math.random() * 64; // 48～112 像素
+        const length = randInt(48, 112); // 48～112 像素
 
         const endX = x + Math.cos(offset) * length;
         const endY = y + Math.sin(offset) * length;

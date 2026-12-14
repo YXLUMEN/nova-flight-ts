@@ -1,11 +1,10 @@
-import {MobEntity} from "./MobEntity.ts";
 import type {World} from "../../world/World.ts";
+import type {ServerWorld} from "../../server/ServerWorld.ts";
+import {MobEntity} from "./MobEntity.ts";
 import {StatusEffects} from "../effect/StatusEffects.ts";
 import {EntityType} from "../EntityType.ts";
 import {EntityTypes} from "../EntityTypes.ts";
 import {EntityAttributes} from "../attribute/EntityAttributes.ts";
-import type {ServerWorld} from "../../server/ServerWorld.ts";
-import {randInt} from "../../utils/math/math.ts";
 import {MobBulletEntity} from "../projectile/MobBulletEntity.ts";
 
 export class GunEnemyEntity extends MobEntity {
@@ -14,7 +13,7 @@ export class GunEnemyEntity extends MobEntity {
 
     public constructor(type: EntityType<GunEnemyEntity>, world: World) {
         super(type, world, 5);
-        this.cooldown = randInt(0, 200);
+        this.cooldown = world.randoms.entity.nextInt(0, 200);
     }
 
     public override createLivingAttributes() {

@@ -75,6 +75,7 @@ export class PatchComponentMap implements ComponentMap {
         }
     }
 
+    /** @deprecated */
     public removeChange<T>(type: DataComponentType<T>): boolean {
         this.onWrite();
         return this.changedComponents.delete(type);

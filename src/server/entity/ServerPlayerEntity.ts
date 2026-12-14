@@ -5,7 +5,6 @@ import type {ServerWorld} from "../ServerWorld.ts";
 import type {Entity} from "../../entity/Entity.ts";
 import type {Item} from "../../item/Item.ts";
 import type {EntityType} from "../../entity/EntityType.ts";
-import {randInt} from "../../utils/math/math.ts";
 import {ServerTechTree} from "../tech/ServerTechTree.ts";
 import {ItemStack} from "../../item/ItemStack.ts";
 import {PlayerEntity} from "../../entity/player/PlayerEntity.ts";
@@ -22,6 +21,7 @@ import {InventoryS2CPacket} from "../../network/packet/s2c/InventoryS2CPacket.ts
 import {SpecialWeapon} from "../../item/weapon/SpecialWeapon.ts";
 import {DataComponents} from "../../component/DataComponents.ts";
 import {SetPlayerInventoryS2CPacket} from "../../network/packet/s2c/SetPlayerInventoryPacket.ts";
+import {PlayerDeathMessage} from "./PlayerDeathMessage.ts";
 
 export class ServerPlayerEntity extends PlayerEntity {
     public readonly playerProfile: GameProfile;
@@ -90,7 +90,7 @@ export class ServerPlayerEntity extends PlayerEntity {
 
     public override onDeath(damageSource: DamageSource) {
         super.onDeath(damageSource);
-        const packet = new TranslatableTextS2CPacket(`entity.player.death_${randInt(0, 6)}`, [this.profile().name]);
+        const packet = PlayerDeathMessage.choose(damageSource, this.profile().name);
         this.networkHandler.broadcast(packet);
     }
 

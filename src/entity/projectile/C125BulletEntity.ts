@@ -21,7 +21,9 @@ export class C125BulletEntity extends ExplodeBulletEntity {
         const box = AABB.fromCenter(this.getX(), this.getY(), 64, 64);
         const search = this.getWorld().searchOtherEntities(this, box);
         for (const entity of search) {
-            if (entity.isRemoved() || squareDistVec2(pos, entity.positionRef) > 4096) continue;
+            if (entity.isRemoved() ||
+                this.getOwner() === entity || 
+                squareDistVec2(pos, entity.positionRef) > 4096) continue;
             entity.updateVelocity(12, f, g);
         }
 

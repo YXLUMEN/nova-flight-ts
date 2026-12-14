@@ -1,0 +1,17 @@
+{
+  "death_0": "{} ship destroyed, all hands lost",
+  "death_1": "{} crashed",
+  "death_2": "{} couldn't elbow their way back to life",
+  "death_3": "{}'s insides became outsides",
+  "death_4": "{} was torn to shreds",
+  "death_5": "{} became space junk",
+  "death_6": "{} was reduced to elementary particles",
+  "respawn_0": "Not Give Up Now.",
+  "respawn_1": "Not now",
+  "respawn_2": "Your mission isn't over yet",
+  "respawn_3": "You can't stop here",
+  "respawn_4": "Take a deep breath",
+  "respawn_5": "Let's not give up just yet.",
+  "respawn_6": "Hang in there, comrade",
+  "respawn_7": "会赢的"
+}

@@ -68,14 +68,11 @@ export class BallisticCalculator {
 
     private findTargetUnderCursor(): Entity | null {
         const world = this.owner.getWorld();
-        const mobs = world.getMobs();
-        if (mobs.size === 0) return null;
-
         const {x, y} = this.owner.input.getWorldPointer();
         const candidates = world.searchOtherEntities(
             this.owner,
             AABB.fromCenter(x, y, 16, 16),
-            EntityPredicates.MOB
+            EntityPredicates.IS_ALIVE
         )
 
         return getNearestEntity(x, y, candidates);

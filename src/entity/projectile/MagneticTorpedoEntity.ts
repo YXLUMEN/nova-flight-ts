@@ -2,7 +2,7 @@ import type {EntityHitResult} from "../../world/collision/EntityHitResult.ts";
 import type {BlockHitResult} from "../../world/collision/BlockHitResult.ts";
 import type {ServerWorld} from "../../server/ServerWorld.ts";
 import type {EntityType} from "../EntityType.ts";
-import {rand, wrapRadians} from "../../utils/math/math.ts";
+import {wrapRadians} from "../../utils/math/math.ts";
 import {isServer} from "../../configs/RuntimeConfig.ts";
 import {World} from "../../world/World.ts";
 import {Entity} from "../Entity.ts";
@@ -28,7 +28,7 @@ export class MagneticTorpedoEntity extends ProjectileEntity {
         owner: Entity | null,
         damage: number,
         power: number,
-        countdown: number = 40,
+        countdown: number = 60,
     ) {
         super(type, world, owner, damage);
         this.power = power;
@@ -67,9 +67,10 @@ export class MagneticTorpedoEntity extends ProjectileEntity {
         // 目标失效
         if (this.hitEntity.isRemoved()) {
             MagneticTorpedoEntity.hitEntities.delete(this.hitEntity);
+            const random = this.getWorld().randoms.bullet;
             this.hitEntity = null;
             this.hitOffset = null;
-            this.setVelocity(rand(-1, 1), rand(-1, 1));
+            this.setVelocity(random.rangeFloat(-1, 1), random.rangeFloat(-1, 1));
             return;
         }
 
@@ -80,15 +81,16 @@ export class MagneticTorpedoEntity extends ProjectileEntity {
 
     protected override onEntityHit(hitResult: EntityHitResult): void {
         this.triggered = true;
-        this.hitEntity = hitResult.entity;
-        this.hitEntity.takeDamage(
+        const hit = hitResult.entity;
+        this.hitEntity = hit;
+        hit.takeDamage(
             this.getWorld().getDamageSources().projectile(this, this.getOwner()),
             this.getHitDamage()
         );
-        this.relativeYaw = wrapRadians(this.getYaw() - this.hitEntity.getYaw());
+        this.relativeYaw = wrapRadians(this.getYaw() - hit.getYaw());
 
-        const targetPos = this.hitEntity.positionRef;
-        const targetYaw = this.hitEntity.getYaw();
+        const targetPos = hit.positionRef;
+        const targetYaw = hit.getYaw();
         const collisionPos = hitResult.pos.equals(targetPos) ? this.positionRef : hitResult.pos;
 
         const offsetX = collisionPos.x - targetPos.x;
@@ -103,8 +105,8 @@ export class MagneticTorpedoEntity extends ProjectileEntity {
         this.hitOffset = new Vec2(localOffsetX, localOffsetY);
         this.setVelocity(0, 0);
 
-        const count = MagneticTorpedoEntity.hitEntities.get(this.hitEntity) ?? 0;
-        MagneticTorpedoEntity.hitEntities.set(this.hitEntity, count + 1);
+        const count = MagneticTorpedoEntity.hitEntities.get(hit) ?? 0;
+        MagneticTorpedoEntity.hitEntities.set(hit, count + 1);
 
         if (this.isClient()) return;
         (this.getWorld() as ServerWorld).spawnRawParticle(

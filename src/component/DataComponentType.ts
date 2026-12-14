@@ -15,12 +15,12 @@ export class DataComponentType<T> {
         Object.freeze(this);
     }
 
-    public isTransient() {
-        return this.codec === null;
+    public static builder<T>(): ComponentBuilder<T> {
+        return new ComponentTypeBuilder<T>();
     }
 }
 
-export class ComponentTypeBuilder<T> {
+class ComponentTypeBuilder<T> implements ComponentBuilder<T> {
     public codec: Codec<T> | null = null;
     public packetCodec: PacketCodec<T> | null = null;
 
@@ -41,4 +41,12 @@ export class ComponentTypeBuilder<T> {
         }
         return new DataComponentType<T>(this);
     }
+}
+
+export interface ComponentBuilder<T> {
+    persistent(codec: Codec<T>): this;
+
+    network(packetCodec: PacketCodec<T>): this;
+
+    build(): DataComponentType<T>;
 }

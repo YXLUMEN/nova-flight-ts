@@ -2,7 +2,7 @@ import type {RocketEntity} from "./RocketEntity.ts";
 import type {Entity} from "../Entity.ts";
 import type {EntityType} from "../EntityType.ts";
 import type {ServerWorld} from "../../server/ServerWorld.ts";
-import {HALF_PI, randInt} from "../../utils/math/math.ts";
+import {HALF_PI} from "../../utils/math/math.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
 import {SoundEvents} from "../../sound/SoundEvents.ts";
 import {World} from "../../world/World.ts";
@@ -39,6 +39,7 @@ export class ClusterRocketEntity extends FuseRocketEntity {
         const yaw = this.getYaw();
         const pos = this.positionRef;
         const configs = this.behaviour ?? ClusterRocketEntity.CLUSTER_BEHAVIOUR;
+        const random = world.randoms.bullet;
 
         for (let i = this.rocketCounts; i--;) {
             const rocket = new FuseRocketEntity(
@@ -48,7 +49,7 @@ export class ClusterRocketEntity extends FuseRocketEntity {
                 8,
                 undefined,
                 configs,
-                randInt(8, 30),
+                random.nextInt(8, 30),
             );
             rocket.explosionDamage = this.explosionDamage;
 

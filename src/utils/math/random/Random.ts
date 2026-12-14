@@ -60,14 +60,14 @@ export abstract class Random {
     }
 
     public range(min: number, max: number) {
-        if (max < min) {
+        if (!(max >= min)) {
             throw new RangeError(`requires min <= max, got (${min}, ${max})`);
         }
         return min + this.nextDouble() * (max - min);
     }
 
     public rangeFloat(min: number, max: number) {
-        if (max < min) {
+        if (!(max >= min)) {
             throw new RangeError(`requires min <= max, got (${min}, ${max})`);
         }
         return min + this.nextFloat() * (max - min);
@@ -100,15 +100,12 @@ export abstract class Random {
     public shuffleInplace<T>(arr: T[]): T[] {
         for (let i = arr.length - 1; i > 0; i--) {
             const j = this.nextIntBelow(i + 1);
-            const tmp = arr[i];
-            arr[i] = arr[j];
-            arr[j] = tmp;
+            [arr[i], arr[j]] = [arr[j], arr[i]];
         }
         return arr;
     }
 
-    /** Generate a sub-generator of the same type but unrelated to statistics from the current genre. */
-    public split(): this {
+    public derive(): Seed {
         // Take 3 outputs to reduce the residual correlation of weak low-bit subclasses
         const words = new Uint32Array(3);
         for (let i = 0; i < words.length; i++) {
@@ -116,7 +113,12 @@ export abstract class Random {
             const b = this.next() >>> 0;
             words[i] = (Math.imul(a ^ (a >>> 16), 0x85EBCA6B) ^ b) >>> 0;
         }
-        const seed = new Seed(words);
+        return new Seed(words);
+    }
+
+    /** Generate a sub-generator of the same type but unrelated to statistics from the current genre. */
+    public split(): this {
+        const seed = this.derive();
         const Ctor = this.constructor as new (seed: Seed, stream?: number) => this;
         return new Ctor(seed, 0);
     }
