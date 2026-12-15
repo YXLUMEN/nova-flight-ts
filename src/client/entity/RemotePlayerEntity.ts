@@ -37,7 +37,7 @@ export class RemotePlayerEntity extends PlayerEntity {
 
     public override setVelocityClient(x: number, y: number) {
         this.clientVelocity.set(x, y);
-        this.velocityLerpDivisor = this.getType().getTrackingTickInterval();
+        this.velocityLerpDivisor = this.getType().trackTickInterval;
     }
 
     public override onSpawnPacket(packet: EntitySpawnS2CPacket) {

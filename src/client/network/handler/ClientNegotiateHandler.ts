@@ -73,7 +73,7 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
         this.send(new PubKeyC2SPacket(new Uint8Array(pubKey)));
 
         // bound protocol for new channel
-        this.encryptChannel = new ClientEncryptChannel(this.client.getBus(), this.session);
+        this.encryptChannel = new ClientEncryptChannel(this.client.netBus(), this.session);
         this.client.setChannel(this.encryptChannel);
         this.connection.setInbound(NegotiateProtocols.SERVER_BOUND, this);
         this.connection.setOutBound(NegotiateProtocols.CLIENT_BOUND);

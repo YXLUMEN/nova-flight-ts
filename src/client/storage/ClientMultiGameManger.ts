@@ -1,25 +1,24 @@
-import type {Consumer} from "../type/types.ts";
-import {isLanSniffing, listLanServers, startLanSniff, stopLanSniff} from "./ipc/lan_discovery.ts";
-import {as, assert, bindFrom} from "../utils/dom_util.ts";
-import {empty} from "../utils/util.ts";
-import {appEvent} from "../event/EventBus.ts";
-import {ClientStorage} from "./storage/ClientStorage.ts";
-import {PageSection} from "./page/PageSection.ts";
-import {TranslatableText} from "../i18n/TranslatableText.ts";
-import {Log} from "../utils/Log.ts";
+import type {Consumer} from "../../type/types.ts";
+import type {LanServer} from "../ipc/lan_discovery.ts";
+import {as, assert, bindFrom} from "../../utils/dom_util.ts";
+import {empty} from "../../utils/util.ts";
+import {appEvent} from "../../event/EventBus.ts";
+import {ClientStorage} from "./ClientStorage.ts";
+import {PageSection} from "../page/PageSection.ts";
+import {TranslatableText} from "../../i18n/TranslatableText.ts";
+import {Log} from "../../utils/Log.ts";
+import {ClientLANPoll} from "./ClientLANPoll.ts";
 
 export class ClientMultiGameManger extends PageSection {
-    private static readonly LAN_POLL_MS = 1000;
-    private static readonly LAN_STALE_MS = 5000;
-
     private readonly serverList: HTMLElement;
     private readonly addrInput: HTMLInputElement;
     private readonly connectBtn: HTMLElement;
     private readonly cancelBtn: HTMLElement;
 
+    private readonly LAN: ClientLANPoll;
+
     private commit: Consumer<string | null> = empty;
     private lanHint: HTMLDivElement | null = null;
-    private lanTimer: ReturnType<typeof setInterval> | undefined;
 
     public constructor() {
         super('multi-game');
@@ -35,6 +34,7 @@ export class ClientMultiGameManger extends PageSection {
         appEvent.on('ui:lang', () => bind.refresh());
         bind.refresh();
 
+        this.LAN = new ClientLANPoll();
         this.loadDB().catch(Log.error);
     }
 
@@ -146,63 +146,31 @@ export class ClientMultiGameManger extends PageSection {
         this.serverList.appendChild(frag);
     }
 
-    private async loadLANRooms() {
-        try {
-            await this.scanLAN();
-
-            const rooms = await listLanServers();
-            const now = Temporal.Now.instant().epochMilliseconds;
-
-            this.serverList.querySelectorAll<HTMLDivElement>('[data-lan]')
-                .forEach(el => el.remove());
-
-            const frag = document.createDocumentFragment();
-            for (const room of rooms) {
-                if (now - room.last_seen_ms > ClientMultiGameManger.LAN_STALE_MS) continue;
-
-                const element = this.createServerSelect(room.addr, room.name);
-                element.setAttribute('data-lan', '');
-                frag.appendChild(element);
-            }
-
-            this.serverList.insertBefore(frag, this.lanHint);
-        } catch (err) {
-            Log.warn(`[Client] Fail to list LAN servers:\n  ${err}`);
-        }
-    }
-
-    private async scanLAN() {
-        try {
-            const scanning = await isLanSniffing();
-            if (scanning) return;
-            await startLanSniff();
-        } catch (err) {
-            Log.warn(`[Client] Fail to open scanner:\n  ${err}`);
-        }
-    }
-
     private async startLANPolling() {
-        await this.stopLANPolling();
         this.showSearchHint();
-        await this.loadLANRooms();
-
-        this.lanTimer = setInterval(() => this.loadLANRooms(), ClientMultiGameManger.LAN_POLL_MS);
+        await this.LAN.startPoll(this.renderRooms.bind(this));
     }
 
     private async stopLANPolling() {
-        const running = await isLanSniffing();
-        const success = await stopLanSniff();
-
-        clearInterval(this.lanTimer);
-        this.lanTimer = undefined;
+        await this.LAN.stop();
 
         this.lanHint?.remove();
         this.lanHint = null;
         this.serverList.querySelectorAll<HTMLDivElement>('[data-lan="true"]')
             .forEach(el => el.remove());
+    }
 
-        const msg = running ? success ? 'Success' : 'Fail' : 'Inactive';
-        console.log('[Client] MultiGame stop sniffing', msg);
+    private renderRooms(rooms: Iterable<LanServer>) {
+        const frag = document.createDocumentFragment();
+        for (const room of rooms) {
+            const element = this.createServerSelect(room.addr, room.name);
+            element.setAttribute('data-lan', '');
+            frag.appendChild(element);
+        }
+
+        this.serverList.querySelectorAll<HTMLDivElement>('[data-lan]')
+            .forEach(el => el.remove());
+        this.serverList.insertBefore(frag, this.lanHint);
     }
 
     private showSearchHint() {

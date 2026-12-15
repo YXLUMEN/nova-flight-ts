@@ -2,7 +2,6 @@ import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
 import type {Tech} from "../../world/tech/Tech.ts";
 import type {ApplyTech} from "./ApplyTech.ts";
 import type {ServerPlayerEntity} from "../entity/ServerPlayerEntity.ts";
-import {isDev} from "../../configs/RuntimeConfig.ts";
 import {Items} from "../../item/Items.ts";
 import {Techs} from "../../world/tech/Techs.ts";
 import {TechGiveItem} from "./apply/TechGiveItem.ts";
@@ -33,12 +32,10 @@ export class ServerTechManager {
     private static readonly techMap: Map<RegistryEntry<Tech>, ApplyTech> = new Map();
 
     public static apply(tech: RegistryEntry<Tech>, player: ServerPlayerEntity): void {
-        if (isDev && !this.techMap.has(tech)) console.warn('Can not apply: ', tech);
         this.techMap.get(tech)?.apply(player);
     }
 
     public static remove(tech: RegistryEntry<Tech>, player: ServerPlayerEntity): void {
-        if (isDev && !this.techMap.has(tech)) console.warn('Can not remove: ', tech);
         this.techMap.get(tech)?.remove(player);
     }
 

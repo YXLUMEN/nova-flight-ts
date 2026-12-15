@@ -10,16 +10,17 @@ import {PacketCodecs} from "../network/codec/PacketCodecs.ts";
 export class EntityType<T extends Entity, F extends Constructor<T> = Constructor<T>> implements Comparable {
     public static readonly PACKET_CODEC = PacketCodecs.registryValue(Registries.ENTITY_TYPE);
 
-    private readonly id: Identifier;
-    private readonly factory: F;
-    private readonly trackTickInterval: number;
-    private readonly dimensions: EntityDimensions;
+    public readonly id: Identifier;
+    public readonly factory: F;
+    public readonly trackTickInterval: number;
+    public readonly dimensions: EntityDimensions;
 
     public constructor(id: Identifier, factory: F, dimensions: EntityDimensions, trackTickInterval: number) {
         this.id = id;
         this.factory = factory;
         this.dimensions = dimensions;
         this.trackTickInterval = trackTickInterval;
+        Object.freeze(this);
     }
 
     public static register<T extends Entity>(id: string, type: InstanceType<typeof EntityType.Builder<T>>): EntityType<T> {
@@ -38,12 +39,8 @@ export class EntityType<T extends Entity, F extends Constructor<T> = Constructor
         return Registries.ENTITY_TYPE.getById(Identifier.tryParse(id));
     }
 
-    public getDimensions(): EntityDimensions {
-        return this.dimensions;
-    }
-
-    public getTrackingTickInterval(): number {
-        return this.trackTickInterval;
+    public static build<T extends Entity>(factory: Constructor<T>) {
+        return new EntityType.Builder(factory);
     }
 
     public create(...args: ConstructorParameters<F>): T {
@@ -54,12 +51,13 @@ export class EntityType<T extends Entity, F extends Constructor<T> = Constructor
         return this.id.toString();
     }
 
+    public translateKey(): string {
+        return `entity.${this.toString()}`;
+    }
+
     public equals(other: unknown): boolean {
         if (other === this) return true;
-        if (other instanceof EntityType) {
-            return other.id.equals(this.id);
-        }
-        return false;
+        return other instanceof EntityType ? other.id.equals(this.id) : false;
     }
 
     public hashCode(): number {
@@ -73,10 +71,6 @@ export class EntityType<T extends Entity, F extends Constructor<T> = Constructor
 
         public constructor(factory: Constructor<T>) {
             this.factory = factory;
-        }
-
-        public static create<T extends Entity>(factory: Constructor<T>): Builder<T> {
-            return new Builder(factory);
         }
 
         public sized(width: number, height?: number) {

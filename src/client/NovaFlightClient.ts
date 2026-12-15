@@ -17,7 +17,7 @@ import {BGMManager} from "../sound/BGMManager.ts";
 import {ClientWorld} from "./ClientWorld.ts";
 import {RegistryManager} from "../registry/RegistryManager.ts";
 import {ClientCommandManager} from "./command/ClientCommandManager.ts";
-import {ClientMultiGameManger} from "./ClientMultiGameManger.ts";
+import {ClientMultiGameManger} from "./storage/ClientMultiGameManger.ts";
 import {ClientChat} from "./command/ClientChat.ts";
 import {ClientSavesManager} from "./storage/ClientSavesManager.ts";
 import {AudioManager} from "../sound/AudioManager.ts";
@@ -407,7 +407,7 @@ export class NovaFlightClient {
         this.clientBus = bus;
     }
 
-    public getBus() {
+    public netBus() {
         return this.clientBus;
     }
 
@@ -429,10 +429,6 @@ export class NovaFlightClient {
             this.client.layer.gui.open(this.client.multiGameManager);
             const str = await this.client.multiGameManager.getServerAddress();
             return str ? SocketAddr.from(str) : null;
-        }
-
-        public bus() {
-            return this.client.clientBus;
         }
 
         public hasWorker(): boolean {

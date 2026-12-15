@@ -3,6 +3,7 @@ import type {Consumer, UUID} from "../type/types.ts";
 import type {CommandOutput} from "./command/CommandOutput.ts";
 import type {ServerBus} from "./network/bus/ServerBus.ts";
 import type {NbtCompound} from "../nbt/element/NbtCompound.ts";
+import type {TranslatableTextArg} from "../i18n/TranslatableText.ts";
 import {DEFAULT_CONFIG} from "../configs/RuntimeConfig.ts";
 import {ServerWorld} from "./ServerWorld.ts";
 import {ServerCommandSource} from "./command/ServerCommandSource.ts";
@@ -217,8 +218,8 @@ export abstract class NovaFlightServer implements CommandOutput {
         this.networkBus.enqueue(new GameMessageS2CPacket(msg));
     }
 
-    public sendTranslatable(key: string, args?: string[]): void {
-        this.networkBus.enqueue(new TranslatableTextS2CPacket(key, args ?? []));
+    public sendTranslatable(key: string, args?: TranslatableTextArg[]): void {
+        this.networkBus.enqueue(new TranslatableTextS2CPacket(key, args));
     }
 
     public shouldTrackOutput(): boolean {

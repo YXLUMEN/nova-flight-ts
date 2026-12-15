@@ -162,7 +162,7 @@ export class ClientConnector {
         notice.setLabel(TranslatableText.of('start.cancel'));
 
         const client = this.ctx.client;
-        const bus = this.ctx.bus();
+        const bus = client.netBus();
         const confirm = notice.waitClose();
         const canConnect = await Promise.race([bus.sniff(), confirm]);
 

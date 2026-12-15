@@ -4,6 +4,7 @@ import type {VisualEffect} from "../../effect/VisualEffect.ts";
 import type {Consumer} from "../../type/types.ts";
 import {lerp} from "../../utils/math/math.ts";
 import {defaultLayers} from "../../configs/StarfieldConfig.ts";
+import {appEvent} from "../../event/EventBus.ts";
 import {ClientWindow} from "./ClientWindow.ts";
 import {StarField} from "../../effect/StarField.ts";
 import {EntityRenderers} from "./entity/EntityRenderers.ts";
@@ -14,7 +15,6 @@ import {DebugRenderer} from "./DebugRenderer.ts";
 import {DamagePopup} from "./ui/DamagePopup.ts";
 import {ParticleEngine} from "../../effect/particle/ParticleEngine.ts";
 import {Flags} from "../../utils/collection/Flags.ts";
-import {appEvent} from "../../event/EventBus.ts";
 import {ClearRenderCacheEvent} from "../../event/events/ClearRenderCacheEvent.ts";
 
 export class WorldRenderer {

@@ -2,6 +2,7 @@ import type {NovaFlightServer} from "../../server/NovaFlightServer.ts";
 import type {ServerPlayerEntity} from "../../server/entity/ServerPlayerEntity.ts";
 import type {CancelToken} from "./CancelToken.ts";
 import type {Consumer} from "../../type/types.ts";
+import type {TranslatableTextArg} from "../../i18n/TranslatableText.ts";
 
 export class SequenceContext {
     public readonly server: NovaFlightServer;
@@ -20,7 +21,7 @@ export class SequenceContext {
         return this.cancelToken.delay(ms);
     }
 
-    public say(key: string, args?: string[]): void {
+    public say(key: string, args?: TranslatableTextArg[]): void {
         this.server.sendTranslatable(key, args);
     }
 

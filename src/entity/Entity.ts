@@ -15,9 +15,11 @@ import type {CommandOutput} from "../server/command/CommandOutput.ts";
 import type {EntityRenderer} from "../client/render/entity/EntityRenderer.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
 import type {InterpolationHandler} from "../world/entity/InterpolationHandler.ts";
+import type {TranslatableTextArg} from "../i18n/TranslatableText.ts";
 import {clamp, doubleEquals, lerp, lerpRadians, wrapRadians} from "../utils/math/math.ts";
 import {isBoxInView} from "../utils/render/render.ts";
 import {appEvent} from "../event/EventBus.ts";
+import {EMPTY_LISTENER, type EntityChangeListener} from "../world/entity/EntityChangeListener.ts";
 import {Vec2} from "../utils/math/Vec2.ts";
 import {MutVec2} from "../utils/math/MutVec2.ts";
 import {AABB} from "../utils/math/AABB.ts";
@@ -27,7 +29,6 @@ import {EntitySpawnS2CPacket} from "../network/packet/s2c/EntitySpawnS2CPacket.t
 import {VecDeltaCodec} from "../world/entity/VecDeltaCodec.ts";
 import {ServerCommandSource} from "../server/command/ServerCommandSource.ts";
 import {IllegalArgumentError, IllegalStateError} from "../type/errors.ts";
-import {EMPTY_LISTENER, type EntityChangeListener} from "../world/entity/EntityChangeListener.ts";
 import {BlockCollision} from "../world/collision/BlockCollision.ts";
 import {EntityColor} from "../world/entity/EntityColor.ts";
 import {ExtraCodec} from "../serialization/ExtraCodec.ts";
@@ -77,7 +78,7 @@ export abstract class Entity implements EntityLike, DataTracked, Comparable, Nbt
         this.type = type;
         this.world = world;
         this.pos = MutVec2.zero();
-        this.dimensions = type.getDimensions();
+        this.dimensions = type.dimensions;
 
         const builder = new DataTrackerBuilder(this);
         this.defineSyncedData(builder);
@@ -289,7 +290,7 @@ export abstract class Entity implements EntityLike, DataTracked, Comparable, Nbt
             return;
         }
 
-        handler.setSteps(this.type.getTrackingTickInterval());
+        handler.setSteps(this.type.trackTickInterval);
         handler.interpolateTo(
             pos ?? handler.position(),
             yaw ?? handler.yaw()
@@ -605,7 +606,7 @@ export abstract class Entity implements EntityLike, DataTracked, Comparable, Nbt
     public sendMessage(_msg: string): void {
     }
 
-    public sendTranslatable(_key: string, _args?: string[]) {
+    public sendTranslatable(_key: string, _args?: TranslatableTextArg[]) {
     }
 
     public shouldTrackOutput(): boolean {

@@ -108,7 +108,7 @@ export function spawnFormation(members: MobBlueprint[], startY: number = -48): M
 }
 
 export function spawnInMap(bp: MobBlueprint, margin: number = 24, safeRadius: number = 128): MobFactory {
-    const {halfWidth, halfHeight} = bp.type.getDimensions();
+    const {halfWidth, halfHeight} = bp.type.dimensions;
     const safeRadiusSq = safeRadius * safeRadius;
     const blockMinX = Math.ceil(margin / 8);
     const blockMaxX = Math.floor((World.MAP_WIDTH - margin) / 8) - 1;
