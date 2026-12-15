@@ -104,6 +104,14 @@ export class PlayerCommand {
                                     if (player) player.setDevMode(!player.isDevMode());
                                 })
                         )
+                        .then(
+                            literal<T>('tp')
+                                .executes(ctx => {
+                                    if (isClient) return;
+                                    const player = getFakePlayer(ctx);
+                                    if (player) player.setPositionByVec(ctx.source.position);
+                                })
+                        )
                 )
                 .requires(source => {
                     return source.hasPermissionLevel(8);

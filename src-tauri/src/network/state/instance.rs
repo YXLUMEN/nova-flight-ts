@@ -16,10 +16,9 @@ pub(crate) struct InstanceRecord {
 }
 
 impl RelayInstance {
-    pub fn create(port: u16) -> InstanceRecord {
+    pub(crate) fn create(port: u16) -> InstanceRecord {
         let (tx, rx) = channel::<()>();
-        let mut secret = [0u8; 32];
-        rand::thread_rng().fill_bytes(&mut secret);
+        let secret = Self::gen_secret();
 
         let instance = RelayInstance {
             port,
@@ -48,5 +47,11 @@ impl RelayInstance {
             let _ = tx.send(());
             true
         })
+    }
+
+    fn gen_secret() -> [u8; 32] {
+        let mut secret = [0u8; 32];
+        rand::thread_rng().fill_bytes(&mut secret);
+        secret
     }
 }

@@ -588,7 +588,7 @@ export class ClientPlayHandler extends ClientCommonHandler {
         const notice = this.client.layer.showNotice('');
 
         this.world.schedule(2, () => {
-            const text = TranslatableText.of(`player.respawn_${randInt(0, 7)}`);
+            const text = TranslatableText.of(`player.respawn_${randInt(0, 9)}`);
             notice.setMessage(text, 'Minecraft', '48px');
         });
         this.world.schedule(5, () => notice.setBackground('rgb(0 0 0 / 0)'));

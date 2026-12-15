@@ -6,7 +6,15 @@
   "death_4": "{} 被撕碎了",
   "death_5": "{} 变成了太空垃圾",
   "death_6": "{} 变成了基本粒子",
-  "death.explode": "{} 爆炸了",
+  "death_7": "{} 坠毁了",
+  "death.explode_0": "{} 爆炸了",
+  "death.explode_1": "{} 殉爆了",
+  "death.explode_2": "{} 在巨响中化作灰烬",
+  "death.explode_3": "搞半天还得自己拼, {}",
+  "kill_by.general_0": "{} 坠毁了, 凶手是 {}",
+  "kill_by.general_1": "{} 被 {} 击毁了",
+  "kill_by.general_2": "{} 遭到 {} 致命一击",
+  "kill_by.explode_0": "{} 被 {} 炸飞了",
   "respawn_0": "Not Give Up Now.",
   "respawn_1": "不是现在",
   "respawn_2": "你的使命还没有结束",
@@ -14,5 +22,7 @@
   "respawn_4": "深呼吸",
   "respawn_5": "Let's not give up just yet.",
   "respawn_6": "坚持住,同志",
-  "respawn_7": "会赢的"
+  "respawn_7": "会赢的",
+  "respawn_8": "我从来都不会输",
+  "respawn_9": "输了可不好玩"
 }

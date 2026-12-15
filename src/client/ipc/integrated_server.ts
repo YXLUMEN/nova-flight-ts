@@ -4,12 +4,12 @@ import {Result} from "../../utils/Result.ts";
 
 export async function startServer(port: number): Promise<Result<ArrayBuffer, Error>> {
     try {
-        const obj: number[] = await invoke('start_server', {port});
-        if (!Array.isArray(obj)) {
+        const array = await invoke<number[]>('start_server', {port});
+        if (!Array.isArray(array)) {
             return Result.err(new TypeError('Key must be an number array'));
         }
 
-        const buffer = new Uint8Array(obj).buffer;
+        const buffer = new Uint8Array(array).buffer;
         return Result.ok(buffer);
     } catch (err) {
         return Result.err(Result.mapErr(err));

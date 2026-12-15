@@ -32,6 +32,15 @@ const IMPLS: readonly Impl[] = [
     {label: 'RandomBuiltin', make: () => new RandomBuiltin()},
 ];
 
+const nextFloatFn = [
+    {label: 'Float', fn: (r: Random) => r.nextFloat()},
+    {label: 'Double', fn: (r: Random) => r.nextDouble()},
+];
+const RangeFn = [
+    {label: 'Float', fn: (r: Random, min: number, max: number) => r.rangeFloat(min, max)},
+    {label: 'Double', fn: (r: Random, min: number, max: number) => r.range(min, max)},
+];
+
 const SEED = new Seed(seed);
 
 /** 跨实现共用的'典型调用序列'指纹 */
@@ -57,21 +66,22 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
     const rng = (stream = 0): Random => make(SEED, stream);
 
     // ---- nextFloat / nextDouble ----
+    describe.each(nextFloatFn)('next$label', ({label, fn}) => {
+        it('全部落在 [0, 1)', () => {
+            const r = rng();
+            for (let i = 0; i < 100_000; i++) {
+                const value = fn(r);
+                assert.ok(value >= 0 && value < 1, `${label}: 第 ${i} 个样本越界 ${value}`);
+            }
+        });
 
-    it('nextFloat 全部落在 [0, 1)', () => {
-        const r = rng();
-        for (let i = 0; i < 100_000; i++) {
-            const value = r.nextFloat();
-            assert.ok(value >= 0 && value < 1, `${label}: 第 ${i} 个样本越界 ${value}`);
-        }
-    });
-
-    it('nextFloat 均值 ≈ 0.5', () => {
-        const r = rng();
-        // 均值必须取自同一实例的连续输出, 否则测的不是同一个流
-        const mean = meanOf(100_000, () => r.nextFloat());
-        // console.log(`mean=${mean.toFixed(6)}`);
-        assert.ok(Math.abs(mean - 0.5) < 0.005, `${label}: 均值 ${mean.toFixed(6)} 偏离 0.5`);
+        it('均值 ≈ 0.5', () => {
+            const r = rng();
+            // 均值必须取自同一实例的连续输出, 否则测的不是同一个流
+            const mean = meanOf(100_000, () => fn(r));
+            // console.log(`mean=${mean.toFixed(6)}`);
+            assert.ok(Math.abs(mean - 0.5) < 0.005, `${label}: 均值 ${mean.toFixed(6)} 偏离 0.5`);
+        });
     });
 
     it('nextDouble 的值域 / 53 bit 精度 / 均值 / 覆盖', () => {
@@ -98,37 +108,37 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
         );
     });
 
-    // ---- nextInt ----
+    describe('nextInt', () => {
+        it('nextInt 取遍闭区间两端', () => {
+            const r = rng();
+            let sawMin = false;
+            let sawMax = false;
+            for (let i = 0; i < 20_000; i++) {
+                const value = r.nextInt(3, 7);
+                assert.ok(value >= 3 && value <= 7, `${label}: nextInt(3, 7) 越界 ${value}`);
+                sawMin ||= value === 3;
+                sawMax ||= value === 7;
+            }
+            assert.ok(sawMin && sawMax, `${label}: 20000 次采样未取到全部端点`);
+        });
 
-    it('nextInt 取遍闭区间两端', () => {
-        const r = rng();
-        let sawMin = false;
-        let sawMax = false;
-        for (let i = 0; i < 20_000; i++) {
-            const value = r.nextInt(3, 7);
-            assert.ok(value >= 3 && value <= 7, `${label}: nextInt(3, 7) 越界 ${value}`);
-            sawMin ||= value === 3;
-            sawMax ||= value === 7;
-        }
-        assert.ok(sawMin && sawMax, `${label}: 20000 次采样未取到全部端点`);
-    });
+        it('nextInt 在 min == max 时返回 min', () => {
+            assert.strictEqual(rng().nextInt(5, 5), 5);
+        });
 
-    it('nextInt 在 min == max 时返回 min', () => {
-        assert.strictEqual(rng().nextInt(5, 5), 5);
-    });
+        it('nextInt 拒绝非法参数', () => {
+            assert.throws(() => rng().nextInt(5, 4), /min <= max/);
+            assert.throws(() => rng().nextInt(1.5, 4), /must be integers/);
+            assert.throws(() => rng().nextInt(0, 0x100000000), /span must be/);
+        });
 
-    it('nextInt 拒绝非法参数', () => {
-        assert.throws(() => rng().nextInt(5, 4), /min <= max/);
-        assert.throws(() => rng().nextInt(1.5, 4), /must be integers/);
-        assert.throws(() => rng().nextInt(0, 0x100000000), /span must be/);
-    });
-
-    it('nextInt 支持整个 32 bit 值域', () => {
-        const value = rng().nextInt(0, 0xFFFFFFFF);
-        assert.ok(
-            Number.isInteger(value) && value >= 0 && value <= 0xFFFFFFFF,
-            `${label}: nextInt(0, 0xFFFFFFFF) 越界 ${value}`,
-        );
+        it('nextInt 支持整个 32 bit 值域', () => {
+            const value = rng().nextInt(0, 0xFFFFFFFF);
+            assert.ok(
+                Number.isInteger(value) && value >= 0 && value <= 0xFFFFFFFF,
+                `${label}: nextInt(0, 0xFFFFFFFF) 越界 ${value}`,
+            );
+        });
     });
 
     // ---- nextIntBelow: 均匀性与拒绝采样 ----
@@ -215,21 +225,34 @@ describe.each(IMPLS)('$label - Random 语义', ({label, make}) => {
 
     // ---- nextBool ----
 
-    it('nextBool(0.2) 命中率 ≈ 20%', () => {
-        const r = rng();
-        const samples = 100_000;
-        let hits = 0;
-        for (let i = 0; i < samples; i++) if (r.nextBool(0.2)) hits++;
-        const rate = hits / samples;
-        // console.log(`rate=${rate.toFixed(4)}`);
-        assert.ok(Math.abs(rate - 0.2) < 0.01, `${label}: 命中率 ${rate.toFixed(4)} 偏离 0.2`);
+    describe('nextBool', () => {
+        it('nextBool(0.2) 命中率 ≈ 20%', () => {
+            const r = rng();
+            const samples = 100_000;
+            let hits = 0;
+            for (let i = 0; i < samples; i++) if (r.nextBool(0.2)) hits++;
+            const rate = hits / samples;
+            // console.log(`rate=${rate.toFixed(4)}`);
+            assert.ok(Math.abs(rate - 0.2) < 0.01, `${label}: 命中率 ${rate.toFixed(4)} 偏离 0.2`);
+        });
+
+        it('nextBool 在边界恒真/恒假, NaN 报错', () => {
+            const r = rng();
+            assert.strictEqual(r.nextBool(0), false);
+            assert.strictEqual(r.nextBool(1), true);
+            assert.throws(() => r.nextBool(NaN), /probability/);
+        });
     });
 
-    it('nextBool 在边界恒真/恒假, NaN 报错', () => {
-        const r = rng();
-        assert.strictEqual(r.nextBool(0), false);
-        assert.strictEqual(r.nextBool(1), true);
-        assert.throws(() => r.nextBool(NaN), /probability/);
+    describe.each(RangeFn)('range$label', ({label: _, fn}) => {
+        it('range 在 min == max 时返回 min', () => {
+            assert.strictEqual(fn(rng(), 5, 5), 5);
+        });
+
+        it('range 拒绝非法参数', () => {
+            assert.throws(() => fn(rng(), 5, 4), /min <= max/);
+            assert.throws(() => fn(rng(), NaN, 4), /min <= max/);
+        });
     });
 
     // ---- pick ----

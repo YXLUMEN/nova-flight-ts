@@ -393,7 +393,7 @@ export class ServerWorld extends World implements NbtSerializable {
             this.entities.remove(entity);
         },
         startTracking: (entity: Entity) => {
-            const interval = entity.getType().getTrackingTickInterval();
+            const interval = entity.getType().trackTickInterval;
             if (interval < 0) return;
 
             const tracker = new EntityTrackerEntry(this, entity, interval, false);

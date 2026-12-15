@@ -1,6 +1,6 @@
+import type {World} from "../../world/World.ts";
+import type {EntityType} from "../EntityType.ts";
 import {MobEntity} from "./MobEntity.ts";
-import {type World} from "../../world/World.ts";
-import {type EntityType} from "../EntityType.ts";
 import {EntityAttributes} from "../attribute/EntityAttributes.ts";
 
 export class BaseEnemy extends MobEntity {

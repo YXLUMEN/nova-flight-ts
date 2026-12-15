@@ -3,7 +3,7 @@ import type {BlockHitResult} from "../../world/collision/BlockHitResult.ts";
 import type {ServerWorld} from "../../server/ServerWorld.ts";
 import type {EntityType} from "../EntityType.ts";
 import {wrapRadians} from "../../utils/math/math.ts";
-import {isServer} from "../../configs/RuntimeConfig.ts";
+import {isClient, isServer} from "../../configs/RuntimeConfig.ts";
 import {World} from "../../world/World.ts";
 import {Entity} from "../Entity.ts";
 import {ProjectileEntity} from "./ProjectileEntity.ts";
@@ -60,6 +60,7 @@ export class MagneticTorpedoEntity extends ProjectileEntity {
 
         // 命中方块
         if (!this.hitEntity) {
+            if (isClient) return;
             this.setPositionByVec(this.hitOffset);
             return;
         }
@@ -75,6 +76,7 @@ export class MagneticTorpedoEntity extends ProjectileEntity {
         }
 
         // 吸附目标
+        if (isClient) return;
         const targetPos = this.hitEntity.positionRef;
         this.setPositionByVec(targetPos);
     }
@@ -105,10 +107,9 @@ export class MagneticTorpedoEntity extends ProjectileEntity {
         this.hitOffset = new Vec2(localOffsetX, localOffsetY);
         this.setVelocity(0, 0);
 
+        if (isClient) return;
         const count = MagneticTorpedoEntity.hitEntities.get(hit) ?? 0;
         MagneticTorpedoEntity.hitEntities.set(hit, count + 1);
-
-        if (this.isClient()) return;
         (this.getWorld() as ServerWorld).spawnRawParticle(
             collisionPos.x, collisionPos.y, 1, 1,
             6, 1.2, 20, 3, '#a8cbff'
@@ -120,7 +121,7 @@ export class MagneticTorpedoEntity extends ProjectileEntity {
         this.hitOffset = hitResult.pos;
         this.setVelocity(0, 0);
 
-        if (this.isClient()) return;
+        if (isClient) return;
         (this.getWorld() as ServerWorld).spawnRawParticle(
             hitResult.pos.x, hitResult.pos.y, 1, 1,
             6, 1.2, 20, 3, '#a8cbff'
@@ -137,7 +138,7 @@ export class MagneticTorpedoEntity extends ProjectileEntity {
             power += count * 0.8;
         }
 
-        if (this.isClient()) {
+        if (isClient) {
             this.discard();
             return;
         }

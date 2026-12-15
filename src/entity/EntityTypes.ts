@@ -1,10 +1,10 @@
+import {EntityType} from "./EntityType.ts";
 import {PlayerEntity} from "./player/PlayerEntity.ts";
 import {ExplodeBulletEntity} from "./projectile/ExplodeBulletEntity.ts";
 import {BulletEntity} from "./projectile/BulletEntity.ts";
 import {TankEnemy} from "./mob/TankEnemy.ts";
 import {GunEnemyEntity} from "./mob/GunEnemyEntity.ts";
 import {BaseEnemy} from "./mob/BaseEnemy.ts";
-import {EntityType} from "./EntityType.ts";
 import {MiniBulletEntity} from "./projectile/MiniBulletEntity.ts";
 import {MiniGunEnemyEntity} from "./mob/MiniGunEnemyEntity.ts";
 import {MissileEntity} from "./projectile/MissileEntity.ts";
@@ -32,138 +32,138 @@ import {BlastBullet} from "./projectile/BlastBullet.ts";
 export class EntityTypes {
     public static readonly PLAYER: EntityType<PlayerEntity> = EntityType.register('player',
         // @ts-ignore
-        EntityType.Builder.create(PlayerEntity)
+        EntityType.build(PlayerEntity)
             .sized(32)
     );
     public static readonly BASE_ENEMY = EntityType.register('base_enemy',
-        EntityType.Builder.create(BaseEnemy)
+        EntityType.build(BaseEnemy)
             .sized(30)
     );
     public static readonly GUN_ENEMY_ENTITY = EntityType.register('gun_enemy',
-        EntityType.Builder.create(GunEnemyEntity)
+        EntityType.build(GunEnemyEntity)
             .sized(20)
     );
     public static readonly MINIGUN_ENEMY_ENTITY = EntityType.register('minigun_enemy',
-        EntityType.Builder.create(MiniGunEnemyEntity)
+        EntityType.build(MiniGunEnemyEntity)
             .sized(32)
     );
     public static readonly MISSILE_ENEMY_ENTITY = EntityType.register('missile_enemy',
-        EntityType.Builder.create(MissileEnemyEntity)
+        EntityType.build(MissileEnemyEntity)
             .sized(24)
             .setTrackingTickInterval(4)
     );
     public static readonly TANK_ENEMY_ENTITY = EntityType.register('tank_enemy',
-        EntityType.Builder.create(TankEnemy)
+        EntityType.build(TankEnemy)
             .sized(30)
     );
     public static readonly BULLET_ENTITY = EntityType.register('bullet',
-        EntityType.Builder.create(BulletEntity)
+        EntityType.build(BulletEntity)
             .sized(10)
             .setTrackingTickInterval(10)
     );
     public static readonly FAST_BULLET_ENTITY = EntityType.register('fast_bullet',
-        EntityType.Builder.create(FastBulletEntity)
+        EntityType.build(FastBulletEntity)
             .sized(6)
             .setTrackingTickInterval(10)
     );
     public static readonly KINETIC_ARTILLERY_ENTITY = EntityType.register('kinetic_artillery',
-        EntityType.Builder.create(ArtilleryEntity)
+        EntityType.build(ArtilleryEntity)
             .sized(10)
     );
     public static readonly ENEMY_BULLET_ENTITY = EntityType.register('enemy_bullet',
-        EntityType.Builder.create(MobBulletEntity)
+        EntityType.build(MobBulletEntity)
             .sized(8)
             .setTrackingTickInterval(10)
     );
     public static readonly MINI_BULLET_ENTITY = EntityType.register('mini_bullet',
-        EntityType.Builder.create(MiniBulletEntity)
+        EntityType.build(MiniBulletEntity)
             .sized(4)
             .setTrackingTickInterval(10)
     );
     public static readonly EXPLODE_BULLET_ENTITY = EntityType.register('explode_bullet',
-        EntityType.Builder.create(ExplodeBulletEntity)
+        EntityType.build(ExplodeBulletEntity)
             .sized(16, 18)
     );
     public static readonly MISSILE_ENTITY = EntityType.register('missile_entity',
-        EntityType.Builder.create(MissileEntity)
+        EntityType.build(MissileEntity)
             .sized(16)
     );
     public static readonly MOB_MISSILE_ENTITY = EntityType.register('mob_missile_entity',
-        EntityType.Builder.create(MobMissileEntity)
+        EntityType.build(MobMissileEntity)
             .sized(16)
             .setTrackingTickInterval(6)
     );
     public static readonly ROCKET_ENTITY = EntityType.register('rocket_entity',
-        EntityType.Builder.create(RocketEntity)
+        EntityType.build(RocketEntity)
             .sized(16)
             .setTrackingTickInterval(10)
     );
     public static readonly SPAWN_MARK_ENTITY = EntityType.register('spawn_marker_entity',
-        EntityType.Builder.create(SpawnMarkerEntity)
+        EntityType.build(SpawnMarkerEntity)
             .sized(24)
             .setTrackingTickInterval(20)
     );
     public static readonly DECOY_ENTITY = EntityType.register('decoy_entity',
-        EntityType.Builder.create(DecoyEntity)
+        EntityType.build(DecoyEntity)
             .sized(6)
             .setTrackingTickInterval(10)
     );
     public static readonly CIWS_BULLET_ENTITY = EntityType.register('ciws_bullet',
-        EntityType.Builder.create(CIWSBulletEntity)
+        EntityType.build(CIWSBulletEntity)
             .sized(4)
             .setTrackingTickInterval(10)
     );
     public static readonly ADS_ENTITY = EntityType.register('ads_entity',
-        EntityType.Builder.create(ADSEntity)
+        EntityType.build(ADSEntity)
             .sized(16)
             .setTrackingTickInterval(20)
     );
     public static readonly CLOUD_LIGHTNING_ENTITY = EntityType.register('cloud_lightning',
-        EntityType.Builder.create(CloudLightningEntity)
+        EntityType.build(CloudLightningEntity)
             .sized(40)
             .setTrackingTickInterval(10)
     );
     public static readonly TORPEDO_ENTITY = EntityType.register('torpedo',
-        EntityType.Builder.create(TorpedoEntity)
+        EntityType.build(TorpedoEntity)
             .sized(10)
     );
     public static readonly EXPLOSION_ENTITY = EntityType.register('explosion',
-        EntityType.Builder.create(ExplosionEntity)
+        EntityType.build(ExplosionEntity)
             .sized(0)
             .setTrackingTickInterval(40)
     );
     public static readonly TARGET_DRONE = EntityType.register('target_drone',
-        EntityType.Builder.create(TargetDrone)
+        EntityType.build(TargetDrone)
             .sized(32)
             .setTrackingTickInterval(40)
     );
     public static readonly BASE_BOSS_ENTITY = EntityType.register('base_boss_entity',
-        EntityType.Builder.create(BaseBossEntity)
+        EntityType.build(BaseBossEntity)
             .sized(180)
     );
     // public static readonly TNT_BOSS_ENTITY = EntityType.register('tnt_boss',
-    //     EntityType.Builder.create(TNTBossEntity)
+    //     EntityType.build(TNTBossEntity)
     //         .sized(128)
     // );
     public static readonly MAGNETIC_TORPEDO_ENTITY = EntityType.register('magnetic_torpedo_entity',
-        EntityType.Builder.create(MagneticTorpedoEntity)
+        EntityType.build(MagneticTorpedoEntity)
             .sized(12)
     );
     public static readonly DEVOURER_BOSS_ENTITY = EntityType.register('devourer_boss',
-        EntityType.Builder.create(DevourerBoss)
+        EntityType.build(DevourerBoss)
             .sized(48)
     );
     public static readonly TRAILBLAZER_ENTITY = EntityType.register('trailblazer_entity',
-        EntityType.Builder.create(TrailblazerEntity)
+        EntityType.build(TrailblazerEntity)
             .sized(24)
     );
     public static readonly SMOKE_BOMB = EntityType.register('smoke_bomb',
-        EntityType.Builder.create(SmokeBomb)
+        EntityType.build(SmokeBomb)
             .sized(20)
             .setTrackingTickInterval(10)
     );
     public static readonly BLAST_BULLET = EntityType.register('blast_bullet',
-        EntityType.Builder.create(BlastBullet)
+        EntityType.build(BlastBullet)
             .sized(4)
             .setTrackingTickInterval(10)
     );
