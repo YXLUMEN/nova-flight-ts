@@ -25,6 +25,7 @@ import {Vec2} from "../../utils/math/Vec2.ts";
 import {MutVec2} from "../../utils/math/MutVec2.ts";
 import {ParticleEffects} from "../../effect/particle/ParticleEffects.ts";
 import {EntityPredicates} from "../../world/predicate/EntityPredicates.ts";
+import {EmptyAi} from "../ai/EmptyAi.ts";
 
 export class DevourerBoss extends BossEntity {
     private static readonly PHASE_TRACKER = DataTracker.registerData(Object(DevourerBoss),
@@ -44,7 +45,6 @@ export class DevourerBoss extends BossEntity {
 
     private currentPhase: DevourerPhase = DevourerPhase.PHASE_1;
     declare protected readonly AI: DevourerBossAI;
-    declare public readonly random;
 
     public readonly segPoses: Float32Array;
     public readonly prevSegPoses: Float32Array;
@@ -60,7 +60,7 @@ export class DevourerBoss extends BossEntity {
         this.noClip = true;
         this.segPoses = new Float32Array(this.segmentCount * 2);
         this.prevSegPoses = new Float32Array(this.segmentCount * 2);
-
+        this.setAi(new DevourerBossAI(this, this.getRandom(), this.createBullet));
         this.setMovementSpeed(12);
     }
 
@@ -77,7 +77,7 @@ export class DevourerBoss extends BossEntity {
     }
 
     protected override createAi() {
-        return new DevourerBossAI(this, this.createBullet);
+        return EmptyAi.INSTANCE;
     }
 
     public override tick(): void {
@@ -145,13 +145,14 @@ export class DevourerBoss extends BossEntity {
             return;
         }
 
+        const random = this.getRandom();
         const pos = this.positionRef;
         const particleCount = phase === DevourerPhase.PHASE_3 ? 48 : 32;
         world.spawnRawParticle(
             pos.x, pos.y,
             1, 1, particleCount,
-            this.random.rangeFloat(15, 21),
-            this.random.nextInt(12, 20), this.random.rangeFloat(8, 16),
+            random.rangeFloat(15, 21),
+            random.nextInt(12, 20), random.rangeFloat(8, 16),
             phase === DevourerPhase.PHASE_3 ? '#ff2200' : '#ff6600',
             phase === DevourerPhase.PHASE_3 ? '#660000' : '#ffaa00'
         );
@@ -254,7 +255,7 @@ export class DevourerBoss extends BossEntity {
                 return;
             }
 
-            const random = this.random;
+            const random = this.getRandom();
             const ox = random.rangeFloat(-120, 120);
             const oy = random.rangeFloat(-120, 120);
             world.spawnRawParticle(

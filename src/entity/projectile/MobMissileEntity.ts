@@ -60,9 +60,9 @@ export class MobMissileEntity extends MissileEntity {
         if (!this.shouldApplyDecoy()) return;
 
         const decoyEntities = DecoyEntity.Entities;
-        if (decoyEntities.size <= 0) return
-        const rand = Math.random();
+        if (decoyEntities.size <= 0) return;
 
+        const rand = this.getWorld().randoms.battle.nextFloat();
         if (rand < 0.2) {
             this.relockCooldown = 40;
             this.target = null;

@@ -26,9 +26,7 @@ export abstract class MobEntity extends LivingEntity {
         super(type, world);
 
         this.worth = worth;
-        this.age += (Math.random() * 10) | 0;
         this.setYaw(1.57079);
-
         this.AI = this.createAi();
     }
 

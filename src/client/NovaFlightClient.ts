@@ -17,7 +17,7 @@ import {BGMManager} from "../sound/BGMManager.ts";
 import {ClientWorld} from "./ClientWorld.ts";
 import {RegistryManager} from "../registry/RegistryManager.ts";
 import {ClientCommandManager} from "./command/ClientCommandManager.ts";
-import {ClientMultiGameManger} from "./storage/ClientMultiGameManger.ts";
+import {ClientMultiGameManger} from "./ClientMultiGameManger.ts";
 import {ClientChat} from "./command/ClientChat.ts";
 import {ClientSavesManager} from "./storage/ClientSavesManager.ts";
 import {AudioManager} from "../sound/AudioManager.ts";
@@ -121,6 +121,7 @@ export class NovaFlightClient {
         this.layer.gui.input = this.input;
         ClientInputEvents.registryAll(this, this.input);
 
+        this.safeExit = this.safeExit.bind(this);
         this.runTick = this.runTick.bind(this);
     }
 
@@ -306,14 +307,19 @@ export class NovaFlightClient {
         this.playing = false;
     }
 
+    private safeExit() {
+        if (this.playing) this.requireStop();
+        else this.stopWorld();
+    }
+
     // show exit message and then leave world
     public leaveGame(): void {
         this.layer.showNotice(TranslatableText.of('start.leave'));
-        this.stopWorld();
+        this.safeExit();
     }
 
     public leaveAndShow(message: string | TranslatableText): void {
-        this.layer.showNotice(message, TranslatableText.of('start.confirm'), this.stopWorld);
+        this.layer.showNotice(message, TranslatableText.of('start.confirm'), this.safeExit);
     }
 
     public async joinGame(world: ClientWorld): Promise<void> {

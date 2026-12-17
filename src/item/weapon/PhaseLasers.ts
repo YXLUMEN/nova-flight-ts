@@ -75,10 +75,12 @@ export class PhaseLasers extends SpecialWeapon {
             return;
         }
 
+        const manager = PhaseLasers.MANAGER;
+
         // 光束端点
         let laserId = stack.getOr(DataComponents.LASER_ID, -1);
         if (laserId < 0) {
-            laserId = PhaseLasers.MANAGER.allocate();
+            laserId = manager.allocate();
             stack.set(DataComponents.LASER_ID, laserId);
         }
 
@@ -90,12 +92,12 @@ export class PhaseLasers extends SpecialWeapon {
         );
 
         if (world.isClient) {
-            const beamFx = PhaseLasers.MANAGER.get(laserId);
+            const beamFx = manager.get(laserId);
             if (beamFx && beamFx.isAlive()) beamFx.setByVec(start, end);
             return;
         }
 
-        if (!PhaseLasers.MANAGER.isActivated(laserId)) {
+        if (!manager.isActivated(laserId)) {
             world.sendPacket(new LaserWeaponActivate(
                 laserId,
                 start,
@@ -103,7 +105,7 @@ export class PhaseLasers extends SpecialWeapon {
                 this.width,
                 stack.getOr(DataComponents.UI_COLOR, this.COLOR)
             ));
-            PhaseLasers.MANAGER.markActivated(laserId);
+            manager.markActivated(laserId);
         }
 
         this.damage(world as ServerWorld, stack, holder, start, end);
@@ -189,10 +191,6 @@ export class PhaseLasers extends SpecialWeapon {
         return stack.getOr(DataComponents.MAX_HEAT, 0);
     }
 
-    public setMaxHeat(stack: ItemStack, maxHeat: number): void {
-        stack.set(DataComponents.MAX_HEAT, Math.floor(maxHeat));
-    }
-
     public getHeat(stack: ItemStack): number {
         return stack.getOr(DataComponents.HEAT, 0);
     }
@@ -205,15 +203,7 @@ export class PhaseLasers extends SpecialWeapon {
         return stack.getOr(DataComponents.DRAIN_RATE, 2);
     }
 
-    public setDrainRate(stack: ItemStack, value: number) {
-        stack.set(DataComponents.DRAIN_RATE, value);
-    }
-
     public getCoolRate(stack: ItemStack): number {
         return stack.getOr(DataComponents.COOLDOWN_RATE, 1);
-    }
-
-    public setCoolRate(stack: ItemStack, value: number) {
-        stack.set(DataComponents.COOLDOWN_RATE, value);
     }
 }

@@ -77,8 +77,6 @@ export abstract class LivingEntity extends Entity {
     protected aiStep() {
         if (this.isInterpolating()) {
             this.getInterpolation()!.interpolate();
-        } else if (!this.isLogicalSide()) {
-            this.setDeltaMovement(this.getX(), this.getY());
         }
 
         const velocity = this.velocityRef.multiply(0.9);
@@ -86,7 +84,7 @@ export abstract class LivingEntity extends Entity {
         const vy = Math.abs(velocity.y) < 0.003 ? 0 : velocity.y;
         velocity.set(vx, vy);
 
-        if (this.canMoveVoluntarily()) {
+        if (isServer && this.canMoveVoluntarily()) {
             this.tickAi();
         }
 
@@ -105,7 +103,6 @@ export abstract class LivingEntity extends Entity {
     }
 
     protected tickCramming(): void {
-        if (isClient) return;
         const entities = this.getWorld()
             .searchOtherEntities(this, this.getBoundingBox(), entity => entity.isPushAble())
             .take(32); // 过多实体进行挤压反而观察不出挤压效果,并且开销过大
@@ -190,7 +187,7 @@ export abstract class LivingEntity extends Entity {
         return this.shieldAmount;
     }
 
-    /** @readonly **Do not override** */
+    /** @sealed **Do not override** */
     public setShieldAmount(amount: number): void {
         this.setShieldAmountUnclamped(clamp(amount, 0, this.getMaxShield()));
     }

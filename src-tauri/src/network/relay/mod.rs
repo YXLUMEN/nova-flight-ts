@@ -1,5 +1,5 @@
+mod attach_client;
+mod attach_server;
 mod client;
-mod for_client;
-mod for_server;
 pub(crate) mod relay_server;
 mod server;

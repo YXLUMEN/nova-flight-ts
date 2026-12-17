@@ -106,8 +106,8 @@ export class LaserBeamEffect implements VisualEffect {
     }
 
     public set(startX: number, startY: number, endX: number, endY: number) {
-        this.prevStart.set(this.start.x, this.start.y);
-        this.prevEnd.set(this.end.x, this.end.y);
+        this.prevStart.setVec(this.start);
+        this.prevEnd.setVec(this.end);
         this.start.set(startX, startY);
         this.end.set(endX, endY);
         this.age = 0;

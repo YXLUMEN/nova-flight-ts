@@ -1,14 +1,13 @@
 import type {Entity} from "../../../entity/Entity.ts";
 import type {ServerWorld} from "../../../server/ServerWorld.ts";
 import type {ItemStack} from "../../ItemStack.ts";
+import type {MobEntity} from "../../../entity/mob/MobEntity.ts";
+import {thickLineCircleHit} from "../../../utils/math/collide.ts";
 import {BaseWeapon} from "./BaseWeapon.ts";
-import {randInt, squareDistVec2} from "../../../utils/math/math.ts";
 import {DataComponents} from "../../../component/DataComponents.ts";
 import {World} from "../../../world/World.ts";
 import {ArcEffect} from "../../../effect/ArcEffect.ts";
-import type {MobEntity} from "../../../entity/mob/MobEntity.ts";
 import {SoundEvents} from "../../../sound/SoundEvents.ts";
-import {thickLineCircleHit} from "../../../utils/math/collide.ts";
 
 export class FocusedArcEmitter extends BaseWeapon {
     private readonly arcWidth = 5;
@@ -20,7 +19,8 @@ export class FocusedArcEmitter extends BaseWeapon {
         const endX = start.x + Math.cos(yaw) * this.arcLength;
         const endY = start.y + Math.sin(yaw) * this.arcLength;
 
-        const damage = randInt(4, stack.getOr(DataComponents.ATTACK_DAMAGE, 48));
+        const random = stack.getRandom(world);
+        const damage = random.nextInt(4, stack.getOr(DataComponents.ATTACK_DAMAGE, 48));
         const damageSource = world.getDamageSources().arc(attacker);
 
         const initialTargets: MobEntity[] = [];
@@ -66,7 +66,7 @@ export class FocusedArcEmitter extends BaseWeapon {
                 if (hitTime >= 2) continue;
 
                 const mobPos = mob.positionRef;
-                if (squareDistVec2(sourcePos, mobPos) <= range) {
+                if (sourcePos.distSqTo(mobPos) <= range) {
                     targetCount++;
                     subHitCount.set(mob, hitTime + 1);
 

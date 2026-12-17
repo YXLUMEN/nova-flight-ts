@@ -4,25 +4,31 @@ import type {Entity} from "../../../entity/Entity.ts";
 import type {ServerWorld} from "../../../server/ServerWorld.ts";
 import type {ItemStack} from "../../ItemStack.ts";
 import {randInt, wrapRadians} from "../../../utils/math/math.ts";
+import {sectorBounds} from "../../../utils/math/collide.ts";
 import {BaseWeapon} from "./BaseWeapon.ts";
 import {DataComponents} from "../../../component/DataComponents.ts";
 import {ArcEffect} from "../../../effect/ArcEffect.ts";
 import {SoundEvents} from "../../../sound/SoundEvents.ts";
+import {EntityPredicates} from "../../../world/predicate/EntityPredicates.ts";
 
 export class ArcEmitter extends BaseWeapon {
     protected override onFire(stack: ItemStack, world: ServerWorld, attacker: Entity): void {
-        const {x, y} = attacker.positionRef;
+        const pos = attacker.positionRef;
         const yaw = attacker.getYaw();
+        const {x, y} = pos;
 
-        const range = stack.getOr(DataComponents.ATTACK_RANGE, 65536);
+        // 54
+        const angle = 0.94247;
+        const radius = stack.getOr(DataComponents.ATTACK_RANGE, 256);
+        const range = radius * radius;
+        const box = sectorBounds(x, y, radius, yaw, angle);
+        const search = world.searchOtherEntities(attacker, box, EntityPredicates.ONLY_LIVING);
+
         const candidates: EntityDist<Entity>[] = [];
-
-        for (const entity of world.getMobs()) {
-            if (entity.isRemoved()) continue;
-
-            const mobPos = entity.positionRef;
-            const dx = mobPos.x - x;
-            const dy = mobPos.y - y;
+        for (const entity of search) {
+            const entityPos = entity.positionRef;
+            const dx = entityPos.x - x;
+            const dy = entityPos.y - y;
             const distSq = dx * dx + dy * dy;
 
             if (distSq > range) continue;
@@ -31,7 +37,7 @@ export class ArcEmitter extends BaseWeapon {
             const diff = wrapRadians(angleToMob - yaw);
 
             // 54
-            if (Math.abs(diff) <= 0.94247) {
+            if (Math.abs(diff) <= angle) {
                 candidates.push({entity, distSq});
             }
         }
@@ -43,18 +49,19 @@ export class ArcEmitter extends BaseWeapon {
 
         candidates.sort((a, b) => a.distSq - b.distSq);
 
-        const damage = randInt(1, stack.getOr(DataComponents.ATTACK_DAMAGE, 10));
+        const random = stack.getRandom(world);
+        const damage = random.nextInt(1, stack.getOr(DataComponents.ATTACK_DAMAGE, 10));
         const damageSource = world.getDamageSources().arc(attacker);
         const maxTarget = Math.min(6, candidates.length);
 
         for (let i = 0; i < maxTarget; i++) {
             const entity = candidates[i].entity;
-            const mobPos = entity.positionRef;
+            const target = entity.positionRef;
 
             entity.takeDamage(damageSource, damage);
             world.spawnVisual(null, new ArcEffect(
                 x, y,
-                mobPos.x, mobPos.y,
+                target.x, target.y,
                 5, 2,
                 '#5d9cff',
                 1, 16

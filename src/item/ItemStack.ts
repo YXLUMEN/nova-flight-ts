@@ -8,6 +8,7 @@ import type {DataComponentType} from "../component/DataComponentType.ts";
 import type {LivingEntity} from "../entity/LivingEntity.ts";
 import type {Consumer} from "../type/types.ts";
 import type {ComponentChanges} from "../component/ComponentChanges.ts";
+import type {Random} from "../utils/math/random/Random.ts";
 import {clamp} from "../utils/math/math.ts";
 import {Items} from "./Items.ts";
 import {SimpleComponentMap} from "../component/SimpleComponentMap.ts";
@@ -23,6 +24,7 @@ export class ItemStack {
 
     private count: number;
     private holder: Entity | null = null;
+    private random: Random | null = null;
 
     public constructor(item: Item, count: number = 1, components: PatchComponentMap | ComponentChanges | null = null) {
         this.item = item;
@@ -60,6 +62,10 @@ export class ItemStack {
 
     public getComponents(): PatchComponentMap {
         return this.components;
+    }
+
+    public getRandom(world: World) {
+        return this.random ??= world.randoms.item.split();
     }
 
     public has(type: DataComponentType<any>): boolean {

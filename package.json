@@ -6,7 +6,7 @@
   "repository": "https://github.com/YXLUMEN/nova-flight-ts",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --bypass-lock",
     "dev:multiplayer": "vite --bypass-lock",
     "build": "tsc && vite build",
     "tauri": "tauri",
@@ -27,7 +27,7 @@
     "@tauri-apps/cli": "^2.13.0",
     "typescript": "^7.0.2",
     "unplugin-inline-enum": "~0.8.4",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }

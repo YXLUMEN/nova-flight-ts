@@ -16,6 +16,7 @@ import type {EntityRenderer} from "../client/render/entity/EntityRenderer.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
 import type {InterpolationHandler} from "../world/entity/InterpolationHandler.ts";
 import type {TranslatableTextArg} from "../i18n/TranslatableText.ts";
+import type {Random} from "../utils/math/random/Random.ts";
 import {clamp, doubleEquals, lerp, lerpRadians, wrapRadians} from "../utils/math/math.ts";
 import {isBoxInView} from "../utils/render/render.ts";
 import {appEvent} from "../event/EventBus.ts";
@@ -58,6 +59,7 @@ export abstract class Entity implements EntityLike, DataTracked, Comparable, Nbt
     private uuid: UUID = crypto.randomUUID();
     private id: number = Entity.ENTITY_COUNTER.incrementAndGet();
 
+    private random: Random | null = null;
     private readonly world: World;
     protected readonly dataTracker: DataTracker;
 
@@ -125,7 +127,7 @@ export abstract class Entity implements EntityLike, DataTracked, Comparable, Nbt
     }
 
     public kill(): void {
-        const damage = this.getWorld().getDamageSources().kill();
+        const damage = this.world.getDamageSources().kill();
         this.onDeath(damage);
     }
 
@@ -410,7 +412,7 @@ export abstract class Entity implements EntityLike, DataTracked, Comparable, Nbt
         return movement;
     }
 
-    /** @readonly call this at tick tail */
+    /** @sealed call this at tick tail */
     protected clampPosition(): boolean {
         const dim = this.dimensions;
         let x = this.pos.x;
@@ -525,12 +527,18 @@ export abstract class Entity implements EntityLike, DataTracked, Comparable, Nbt
 
     // 世界与环境
 
+    /** @sealed */
     public getWorld(): World {
         return this.world;
     }
 
+    /** @sealed */
     public isClient(): boolean {
         return this.world.isClient;
+    }
+
+    public getRandom() {
+        return this.random ??= this.world.randoms.entity.split();
     }
 
     // 行为逻辑

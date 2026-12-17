@@ -147,7 +147,7 @@ export class Items {
         .maxDurability(100)
         .type(WeaponType.ENERGY, WeaponType.ARC)
         .component(DataComponents.MAX_RELOAD_TIME, 46)
-        .component(DataComponents.ATTACK_RANGE, 65536) // 平方距离
+        .component(DataComponents.ATTACK_RANGE, 256) // 半径
     ));
     public static readonly FOCUSED_ARC_EMITTER = this.register('focused_arc_emitter', new FocusedArcEmitter(new Item.Properties()
         .attackDamage(48)

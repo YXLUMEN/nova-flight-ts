@@ -1,15 +1,15 @@
 import type {LaserBeamEffect} from "../effect/LaserBeamEffect.ts";
+import {NumericType, wrappingTo} from "../utils/math/numeric.ts";
 
 export class LaserBeamManger {
-    private readonly maxLasers = 65536;
     private readonly activated = new Set<number>();
     private readonly effects = new Map<number, LaserBeamEffect>();
     private nextId = 0;
 
     public allocate(): number {
         const id = this.nextId;
-        this.nextId = (this.nextId + 1) % this.maxLasers;
         this.release(id);
+        this.nextId = wrappingTo(id + 1, NumericType.UINT16);
         return id;
     }
 
