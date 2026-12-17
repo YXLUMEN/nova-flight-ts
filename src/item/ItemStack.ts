@@ -6,7 +6,7 @@ import type {World} from "../world/World.ts";
 import type {PlayerEntity} from "../entity/player/PlayerEntity.ts";
 import type {DataComponentType} from "../component/DataComponentType.ts";
 import type {LivingEntity} from "../entity/LivingEntity.ts";
-import type {Consumer} from "../type/types.ts";
+import type {Consumer, Supplier} from "../type/types.ts";
 import type {ComponentChanges} from "../component/ComponentChanges.ts";
 import type {Random} from "../utils/math/random/Random.ts";
 import {clamp} from "../utils/math/math.ts";
@@ -82,6 +82,11 @@ export class ItemStack {
 
     public getOr<T>(type: DataComponentType<T>, fallback: T): T {
         return this.components.getOr(type, fallback);
+    }
+
+    public getOrElse<T>(type: DataComponentType<T>, supplier: Supplier<T>): T {
+        const data = this.components.get(type);
+        return data === null ? supplier() : data;
     }
 
     public remove<T>(type: DataComponentType<T>): void {

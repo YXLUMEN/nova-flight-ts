@@ -91,9 +91,9 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
             return;
         }
 
+        const salt = this.salt!;
         const pubkey = await this.agreement.publicKey();
         const peer = await this.agreement.importPublicKey(packet.pubKey);
-        const salt = this.salt!;
         const info = await X25519KeyAgreement.transcriptInfo(pubkey, packet.pubKey);
         const key = await this.agreement.deriveKey(
             peer,

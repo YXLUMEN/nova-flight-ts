@@ -50,7 +50,8 @@ export class ArcEmitter extends BaseWeapon {
         candidates.sort((a, b) => a.distSq - b.distSq);
 
         const random = stack.getRandom(world);
-        const damage = random.nextInt(1, stack.getOr(DataComponents.ATTACK_DAMAGE, 10));
+        const maxDamage = Math.ceil(stack.getOr(DataComponents.ATTACK_DAMAGE, 10));
+        const damage = random.nextInt(1, maxDamage);
         const damageSource = world.getDamageSources().arc(attacker);
         const maxTarget = Math.min(6, candidates.length);
 
