@@ -2,7 +2,6 @@ import type {ServerWorld} from "../../server/ServerWorld.ts";
 import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import type {World} from "../../world/World.ts";
 import type {EntityType} from "../EntityType.ts";
-import type {Random} from "../../utils/math/random/Random.ts";
 import {MobEntity} from "./MobEntity.ts";
 import {EntityAttributes} from "../attribute/EntityAttributes.ts";
 import {StatusEffects} from "../effect/StatusEffects.ts";
@@ -10,13 +9,11 @@ import {EntityTypes} from "../EntityTypes.ts";
 import {MobMissileEntity} from "../projectile/MobMissileEntity.ts";
 
 export class MissileEnemyEntity extends MobEntity {
-    private readonly random: Random;
     private cooldown = 0;
 
     public constructor(type: EntityType<MissileEnemyEntity>, world: World) {
         super(type, world, 12);
-        this.random = world.randoms.entity.split();
-        this.cooldown = this.random.nextInt(200, 400);
+        this.cooldown = this.getRandom().nextInt(200, 400);
     }
 
     public override createLivingAttributes() {
@@ -33,7 +30,7 @@ export class MissileEnemyEntity extends MobEntity {
 
         if (world.empBurst > 0 || this.hasStatusEffect(StatusEffects.EMC_STATUS)) return;
         if (this.cooldown-- > 0) return;
-        this.cooldown = this.random.nextInt(500, 700);
+        this.cooldown = this.getRandom().nextInt(500, 700);
 
         const pos = this.positionRef;
         const yaw = this.getYaw();

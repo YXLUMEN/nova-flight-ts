@@ -106,7 +106,7 @@ export abstract class PlayerEntity extends LivingEntity {
         this.invulnerableTime = 10;
 
         const world = this.getWorld() as ServerWorld;
-        if (this.techTree!.isUnlocked(Techs.EMERGENCY_WARP) && Math.random() < 0.2) {
+        if (this.techTree!.isUnlocked(Techs.EMERGENCY_WARP) && this.getRandom().nextBool(0.2)) {
             world.spawnParticle(ParticleEffects.FLUSH, this.positionRef, 5);
             this.invulnerableTime = 30;
             return false;

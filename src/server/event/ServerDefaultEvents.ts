@@ -66,7 +66,7 @@ export class ServerDefaultEvents {
             }
 
             if (techTree.isUnlocked(Techs.EMERGENCY_REPAIR)) {
-                if (Math.random() <= 0.15) {
+                if (mob.getWorld().randoms.battle.nextBool(0.15)) {
                     const heal = 2 + Math.ceil(player.getMaxHealth() * 0.01);
                     player.heal(heal);
                 }

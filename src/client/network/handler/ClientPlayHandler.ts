@@ -552,7 +552,7 @@ export class ClientPlayHandler extends ClientCommonHandler {
         } else if (packet.change) {
             const beamFx = manager.get(packet.laserId);
             if (beamFx && beamFx.isAlive()) {
-                beamFx?.setByVec(packet.start, packet.end);
+                beamFx.setByVec(packet.start, packet.end);
             }
         } else {
             manager.release(packet.laserId);

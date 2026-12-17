@@ -62,7 +62,7 @@ export class RocketLauncher extends BaseWeapon {
 
             let rocket: RocketEntity | null = null;
             if (randomRocketEnable) {
-                rocket = this.randomRocket(world, attacker);
+                rocket = this.randomRocket(world, attacker, stack);
             }
             if (rocket === null) {
                 const configs = new ExplosiveBuilder()
@@ -98,11 +98,12 @@ export class RocketLauncher extends BaseWeapon {
         return !stack.getOr(DataComponents.FIRING, false);
     }
 
-    private randomRocket(world: World, attacker: Entity): RocketEntity | null {
-        if (Math.random() >= this.specialRate) return null;
+    private randomRocket(world: World, attacker: Entity, stack: ItemStack): RocketEntity | null {
+        const random = stack.getRandom(world);
+        if (random.nextBool(this.specialRate)) return null;
 
         const total = this.specialTable.reduce((s, e) => s + e.weight, 0);
-        let r = Math.random() * total;
+        let r = random.nextFloat() * total;
         for (const entry of this.specialTable) {
             r -= entry.weight;
             if (r > 0) continue;

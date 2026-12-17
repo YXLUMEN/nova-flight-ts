@@ -2,7 +2,7 @@
  * Random / RandomXor / RandomLcg 单元测试 (vitest)
  *
  * 结构: 通用语义 (nextFloat / nextDouble / nextInt / nextIntBelow / nextBool / pick /
- * shuffleInplace / split / 生日碰撞 / 一阶转移 / 确定性) 对 Xor 与 Lcg 两个实现各跑一遍;
+ * shuffleInplace / split / 生日碰撞 / 一阶转移 / 确定性) ;
  *
  * 说明: 所有阈值都建立在固定种子(20261001)的确定性输出上, 因此断言本身是确定性的.
  */

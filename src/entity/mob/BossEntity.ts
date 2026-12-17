@@ -2,7 +2,6 @@ import type {ServerWorld} from "../../server/ServerWorld.ts";
 import type {World} from "../../world/World.ts";
 import type {DamageSource} from "../damage/DamageSource.ts";
 import type {StatusEffectInstance} from "../effect/StatusEffectInstance.ts";
-import type {Random} from "../../utils/math/random/Random.ts";
 import {clamp} from "../../utils/math/math.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
 import {MobEntity} from "./MobEntity.ts";
@@ -21,8 +20,6 @@ export abstract class BossEntity extends MobEntity {
     public static hasBoss: boolean = false;
 
     public override verticalMovementDir = 0;
-
-    protected readonly random: Random;
     protected readonly maxDamageCanTake: number;
     protected damageCooldown: number = 0;
 
@@ -35,9 +32,7 @@ export abstract class BossEntity extends MobEntity {
         BossEntity.hasBoss = true;
         super(type, world, worth);
 
-        this.random = world.randoms.boss.split();
         this.maxDamageCanTake = Math.floor(this.getMaxHealth() / maxKillTime);
-
         world.events.emit(new BossSpawn(this));
     }
 
@@ -79,14 +74,15 @@ export abstract class BossEntity extends MobEntity {
         super.onDeath(damageSource);
         BossEntity.hasBoss = false;
 
-        const world = this.getWorld();
-        if (world.isClient) return;
+        if (isClient) return;
 
+        const world = this.getWorld() as ServerWorld;
+        const random = this.getRandom();
         const pos = this.positionRef;
-        (world as ServerWorld).spawnRawParticle(
+        world.spawnRawParticle(
             pos.x, pos.y, 1, 1, 32,
-            this.random.nextInt(12, 18),
-            this.random.nextInt(16, 28), this.random.nextInt(12, 24),
+            random.nextInt(12, 18),
+            random.nextInt(16, 28), random.nextInt(12, 24),
             "#ffaa33", "#ff5454",
         );
     }

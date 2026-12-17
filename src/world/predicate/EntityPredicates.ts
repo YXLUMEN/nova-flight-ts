@@ -5,6 +5,7 @@ import {squareDist, squareDistVec2} from "../../utils/math/math.ts";
 import {PlayerEntity} from "../../entity/player/PlayerEntity.ts";
 import {MobEntity} from "../../entity/mob/MobEntity.ts";
 import {ProjectileEntity} from "../../entity/projectile/ProjectileEntity.ts";
+import {LivingEntity} from "../../entity/LivingEntity.ts";
 
 export class EntityPredicates {
     public static readonly ONLY_PLAYER = (entity: Entity) => entity instanceof PlayerEntity;
@@ -12,6 +13,7 @@ export class EntityPredicates {
     public static readonly MOB = (entity: Entity) => entity instanceof MobEntity;
     public static readonly IS_ALIVE = (entity: Entity) => entity.isAlive();
     public static readonly CAN_DAMAGE = (entity: Entity) => !entity.invulnerable;
+    public static readonly ONLY_LIVING = (entity: Entity) => entity instanceof LivingEntity && entity.isAlive();
 
     public static inRangeVec(center: Vec2, radius: number) {
         const r2 = radius * radius;

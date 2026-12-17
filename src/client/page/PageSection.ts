@@ -35,7 +35,7 @@ export abstract class PageSection {
         return this.root.dispatchEvent(event);
     }
 
-    /** @readonly */
+    /** @sealed */
     public destroy(): void {
         if (this.destroyed) return;
         this.destroyed = true;
@@ -64,7 +64,7 @@ export abstract class PageSection {
     // 内部方法
 
     /**
-     * @readonly
+     * @sealed
      * @inner
      * 由管理器在 push / pop 时调用
      * */
@@ -74,7 +74,7 @@ export abstract class PageSection {
     }
 
     /**
-     * @readonly
+     * @sealed
      * @inner
      * 由管理器在 pop 时调用(保证只回调一次)
      * */
@@ -86,7 +86,7 @@ export abstract class PageSection {
     }
 
     /**
-     * @readonly
+     * @sealed
      * @inner
      * 层级.由管理器调用
      * */

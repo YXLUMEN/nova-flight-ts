@@ -13,8 +13,10 @@ import {EntityTypes} from "../../EntityTypes.ts";
 import {World} from "../../../world/World.ts";
 import {SoundEvents} from "../../../sound/SoundEvents.ts";
 import {ScreenShakeS2CPacket} from "../../../network/packet/s2c/ScreenShakeS2CPacket.ts";
+import type {Random} from "../../../utils/math/random/Random.ts";
 
 export class DevourerAttack {
+    private readonly random: Random;
     private readonly entity: DevourerBoss;
     private readonly segFireCds: Uint8Array;
     private readonly bulletWaves: FireWave[] = [
@@ -27,8 +29,9 @@ export class DevourerAttack {
         new FireWave(5, 10, 6, false, 0, TAU),
     ];
 
-    public constructor(entity: DevourerBoss) {
+    public constructor(entity: DevourerBoss, random: Random) {
         this.entity = entity;
+        this.random = random;
         this.segFireCds = new Uint8Array(48);
         for (let i = 0; i < this.segFireCds.length; i++) {
             this.segFireCds[i] = 1 + i * 3;
@@ -77,7 +80,7 @@ export class DevourerAttack {
     ): void {
         if (!target || (this.entity.age & 2) !== 0) return;
 
-        const random = this.entity.random;
+        const random = this.random;
         const pPos = target.positionRef;
         const wave = this.bulletWaves[0];
 
@@ -103,7 +106,7 @@ export class DevourerAttack {
         if (phase === DevourerPhase.PHASE_1) return;
         if (!target) return;
 
-        const random = this.entity.random;
+        const random = this.random;
         const missileCount = phase === DevourerPhase.PHASE_3 ? 4 : 2;
         const pos = this.entity.positionRef;
         let fired = 0;
@@ -129,7 +132,7 @@ export class DevourerAttack {
     public fireSkyLaser(world: ServerWorld, target: Entity | null): void {
         if (!target) return;
 
-        const offset = this.entity.random.rangeFloat(-50, 50);
+        const offset = this.random.rangeFloat(-50, 50);
         const tx = target.positionRef.x;
 
         const startX = tx + offset;
@@ -167,9 +170,9 @@ export class DevourerAttack {
         const margin = 80;
         const hitRadius = 4;
 
-        const minX = this.entity.random.nextInt(-32, 32);
+        const minX = this.random.nextInt(-32, 32);
         const maxX = World.MAP_WIDTH;
-        const minY = this.entity.random.nextInt(-32, 32);
+        const minY = this.random.nextInt(-32, 32);
         const maxY = World.MAP_HEIGHT;
 
         const lines: [number, number, number, number][] = [];
