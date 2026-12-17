@@ -10,7 +10,8 @@ import {SoundEvents} from "../../../sound/SoundEvents.ts";
 export class CloudLightningConduits extends BaseWeapon {
     protected override onFire(stack: ItemStack, world: ServerWorld, attacker: Entity): void {
         const random = stack.getRandom(world);
-        const damage = random.nextInt(4, stack.getOr(DataComponents.ATTACK_DAMAGE, 12));
+        const maxDamage = Math.ceil(stack.getOr(DataComponents.ATTACK_DAMAGE, 12));
+        const damage = random.nextInt(4, maxDamage);
         const range = stack.getOr(DataComponents.ATTACK_RANGE, 128);
 
         const cloud = new CloudLightningEntity(EntityTypes.CLOUD_LIGHTNING_ENTITY, world, attacker, damage, range);

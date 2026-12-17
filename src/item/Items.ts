@@ -139,7 +139,7 @@ export class Items {
         .type(WeaponType.ENERGY, WeaponType.ARC)
         .unbreakable()
         .ballisticSpeed(12)
-        .component(DataComponents.ATTACK_RANGE, 180) // 半径
+        .component(DataComponents.ATTACK_RANGE, 180)
     ));
     public static readonly ARC_EMITTER = this.register('arc_emitter', new ArcEmitter(new Item.Properties()
         .attackDamage(12)
@@ -147,14 +147,14 @@ export class Items {
         .maxDurability(100)
         .type(WeaponType.ENERGY, WeaponType.ARC)
         .component(DataComponents.MAX_RELOAD_TIME, 46)
-        .component(DataComponents.ATTACK_RANGE, 256) // 半径
+        .component(DataComponents.ATTACK_RANGE, 256)
     ));
     public static readonly FOCUSED_ARC_EMITTER = this.register('focused_arc_emitter', new FocusedArcEmitter(new Item.Properties()
         .attackDamage(48)
         .maxCooldown(32)
         .type(WeaponType.ENERGY, WeaponType.ARC)
         .unbreakable()
-        .component(DataComponents.ATTACK_RANGE, 16384) // 平方距离
+        .component(DataComponents.ATTACK_RANGE, 128)
     ));
     public static readonly ARTILLERY125 = this.register('artillery125', new Artillery125(new Item.Properties()
         .maxDurability(8)

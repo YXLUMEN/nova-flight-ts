@@ -100,7 +100,7 @@ export class RocketLauncher extends BaseWeapon {
 
     private randomRocket(world: World, attacker: Entity, stack: ItemStack): RocketEntity | null {
         const random = stack.getRandom(world);
-        if (random.nextBool(this.specialRate)) return null;
+        if (!random.nextBool(this.specialRate)) return null;
 
         const total = this.specialTable.reduce((s, e) => s + e.weight, 0);
         let r = random.nextFloat() * total;

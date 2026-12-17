@@ -20,7 +20,8 @@ export class FocusedArcEmitter extends BaseWeapon {
         const endY = start.y + Math.sin(yaw) * this.arcLength;
 
         const random = stack.getRandom(world);
-        const damage = random.nextInt(4, stack.getOr(DataComponents.ATTACK_DAMAGE, 48));
+        const maxDamage = Math.ceil(stack.getOr(DataComponents.ATTACK_DAMAGE, 48));
+        const damage = random.nextInt(4, maxDamage);
         const damageSource = world.getDamageSources().arc(attacker);
 
         const initialTargets: MobEntity[] = [];
@@ -48,7 +49,7 @@ export class FocusedArcEmitter extends BaseWeapon {
 
         if (initialTargets.length === 0) return;
 
-        const range = stack.getOr(DataComponents.ATTACK_RANGE, 16384);
+        const range = stack.getOr(DataComponents.ATTACK_RANGE, 128) ** 2;
         const subHitCount = new Map<Entity, number>();
         const chainDamage = damage * 0.5;
 
