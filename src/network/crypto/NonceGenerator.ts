@@ -42,7 +42,7 @@ export class NonceGenerator {
     }
 
     public nearExhaust(): boolean {
-        return this.hi === MAX_U32 && this.lo >= 0xFFFF_0000;
+        return this.exhausted || (this.hi === MAX_U32 && this.lo >= 0xFFFF_0000);
     }
 
     public used(): bigint {
