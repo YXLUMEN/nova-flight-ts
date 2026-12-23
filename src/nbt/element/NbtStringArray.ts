@@ -40,7 +40,7 @@ export class NbtStringArray implements NbtArray<string> {
         }
     }
 
-    public copy(): NbtStringArray {
+    public clone(): NbtStringArray {
         return new NbtStringArray(Array.from(this.elements));
     }
 
@@ -55,5 +55,9 @@ export class NbtStringArray implements NbtArray<string> {
             )
             .join(',');
         return `[${items}]`;
+    }
+
+    public toString(): string {
+        return `NbtStringArray[${this.elements.length}]`;
     }
 }

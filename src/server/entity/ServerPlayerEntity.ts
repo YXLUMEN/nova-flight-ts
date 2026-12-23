@@ -5,7 +5,7 @@ import type {ServerWorld} from "../ServerWorld.ts";
 import type {Entity} from "../../entity/Entity.ts";
 import type {Item} from "../../item/Item.ts";
 import type {EntityType} from "../../entity/EntityType.ts";
-import type {TranslatableTextArg} from "../../i18n/TranslatableText.ts";
+import type {TextComponent} from "../../i18n/TranslatableText.ts";
 import {ServerTechTree} from "../tech/ServerTechTree.ts";
 import {ItemStack} from "../../item/ItemStack.ts";
 import {PlayerEntity} from "../../entity/player/PlayerEntity.ts";
@@ -243,7 +243,7 @@ export class ServerPlayerEntity extends PlayerEntity {
         this.networkHandler.send(new GameMessageS2CPacket(msg));
     }
 
-    public override sendTranslatable(key: string, args?: TranslatableTextArg[]) {
+    public override sendTranslatable(key: string, args?: TextComponent[]) {
         this.networkHandler.send(new TranslatableTextS2CPacket(key, args));
     }
 }

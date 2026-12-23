@@ -38,15 +38,19 @@ export class NbtCompoundArray implements NbtArray<NbtCompound> {
         }
     }
 
-    public copy(): NbtCompoundArray {
-        const array = this.elements.map(compound => compound.copy());
+    public clone(): NbtCompoundArray {
+        const array = this.elements.map(compound => compound.clone());
         return new NbtCompoundArray(array);
     }
 
-    public toSNBT(): string {
+    public toSNBT(pretty?: boolean, color?: boolean): string {
         const listItems = this.elements
-            .map(comp => comp.toSNBT())
+            .map(comp => comp.toSNBT(pretty, color))
             .join(',');
         return `[${listItems}]`;
+    }
+
+    public toString(): string {
+        return `NbtCompoundArray[${this.elements.length}]`;
     }
 }

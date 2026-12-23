@@ -5,28 +5,21 @@ import {mapsEqual} from "../utils/collection/equal.ts";
 import {Optional} from "../utils/Optional.ts";
 
 export class PatchComponentMap implements ComponentMap {
-    private readonly baseComponents: Map<DataComponentType<any>, any>;
-    private changedComponents: Map<DataComponentType<any>, Optional<any>>;
+    private readonly prototype: Map<DataComponentType<any>, any>;
+    private patch: Map<DataComponentType<any>, Optional<any>>;
     private copyOnWrite: boolean;
 
-    public constructor(components?: ComponentMap, changedComponents?: Map<DataComponentType<any>, Optional<any>>, copyOnWrite = true) {
-        if (!components) {
-            this.baseComponents = new Map();
-        } else {
-            this.baseComponents = components.getComponents();
-        }
-
-        if (!changedComponents) {
-            this.changedComponents = new Map();
-        } else {
-            this.changedComponents = changedComponents;
-        }
+    public constructor(prototype: ComponentMap);
+    public constructor(prototype: ComponentMap, patch: Map<DataComponentType<any>, Optional<any>>, copyOnWrite: boolean);
+    public constructor(prototype: ComponentMap, patch?: Map<DataComponentType<any>, Optional<any>>, copyOnWrite = true) {
+        this.prototype = prototype.getComponents();
+        this.patch = patch ?? new Map();
         this.copyOnWrite = copyOnWrite;
     }
 
     public static create(base: ComponentMap, changes: ComponentChanges) {
         if (this.shouldReuseChangesMap(base, changes)) {
-            return new PatchComponentMap(base, changes);
+            return new PatchComponentMap(base, changes, true);
         }
 
         const cMap = new PatchComponentMap(base);
@@ -49,36 +42,41 @@ export class PatchComponentMap implements ComponentMap {
     }
 
     public get<T>(type: DataComponentType<T>): T | null {
-        const changed = this.changedComponents.get(type);
-        return changed !== undefined ? changed.orElse(null) : this.baseComponents.get(type) ?? null;
+        const changed = this.patch.get(type);
+        return changed !== undefined ? changed.orElse(null) : this.prototype.get(type) ?? null;
+    }
+
+    public getOr<T>(type: DataComponentType<T>, fallback: T): T {
+        const component = this.get(type);
+        return component !== null ? component : fallback;
     }
 
     public set<T>(type: DataComponentType<T>, value: T | null): void {
         this.onWrite();
 
-        const object = this.baseComponents.get(type);
+        const object = this.prototype.get(type);
         if (value === object) {
-            this.changedComponents.delete(type);
+            this.patch.delete(type);
         } else {
-            this.changedComponents.set(type, Optional.ofNullable(value));
+            this.patch.set(type, Optional.ofNullable(value));
         }
     }
 
     public remove<T>(type: DataComponentType<T>): void {
         this.onWrite();
 
-        const object = this.baseComponents.get(type);
+        const object = this.prototype.get(type);
         if (object !== null) {
-            this.changedComponents.set(type, Optional.empty());
+            this.patch.set(type, Optional.empty());
         } else {
-            this.changedComponents.delete(type);
+            this.patch.delete(type);
         }
     }
 
     /** @deprecated */
     public removeChange<T>(type: DataComponentType<T>): boolean {
         this.onWrite();
-        return this.changedComponents.delete(type);
+        return this.patch.delete(type);
     }
 
     public applyChanges(changes: ComponentChanges): void {
@@ -90,35 +88,30 @@ export class PatchComponentMap implements ComponentMap {
     }
 
     public applyChange(type: DataComponentType<any>, optional: Optional<any>) {
-        const value = this.baseComponents.get(type) ?? null;
+        const value = this.prototype.get(type) ?? null;
         if (optional.isPresent()) {
             if (optional.get() === value) {
-                this.changedComponents.delete(type);
+                this.patch.delete(type);
             } else {
-                this.changedComponents.set(type, optional);
+                this.patch.set(type, optional);
             }
         } else if (value !== null) {
-            this.changedComponents.set(type, Optional.empty());
+            this.patch.set(type, Optional.empty());
         } else {
-            this.changedComponents.delete(type);
+            this.patch.delete(type);
         }
     }
 
     public setChanges(changes: ComponentChanges): void {
         this.onWrite();
-        this.changedComponents.clear();
+        this.patch.clear();
         changes.entries().forEach(component => {
-            this.changedComponents.set(component[0], component[1]);
+            this.patch.set(component[0], component[1]);
         });
     }
 
     public has<T>(type: DataComponentType<T>): boolean {
-        return this.baseComponents.has(type);
-    }
-
-    public getOr<T>(type: DataComponentType<T>, fallback: T): T {
-        const component = this.get(type);
-        return component !== null ? component : fallback;
+        return this.prototype.has(type);
     }
 
     public contains(type: DataComponentType<any>): boolean {
@@ -126,36 +119,36 @@ export class PatchComponentMap implements ComponentMap {
     }
 
     public size(): number {
-        return this.baseComponents.size;
+        return this.prototype.size;
     }
 
     public getComponents(): Map<DataComponentType<any>, any> {
-        return this.baseComponents;
+        return this.prototype;
     }
 
     public getChanges(): ComponentChanges {
-        if (this.changedComponents.size === 0) {
+        if (this.patch.size === 0) {
             return ComponentChange.EMPTY;
         }
         this.copyOnWrite = true;
-        return this.changedComponents;
+        return this.patch;
     }
 
     private onWrite(): void {
         if (this.copyOnWrite) {
-            this.changedComponents = new Map(this.changedComponents);
+            this.patch = new Map(this.patch);
             this.copyOnWrite = false;
         }
     }
 
     public copy() {
         this.copyOnWrite = true;
-        return new PatchComponentMap(this, this.changedComponents, true);
+        return new PatchComponentMap(this, this.patch, true);
     }
 
     public equals(o: Object): boolean {
         return this === o ? true :
             o instanceof PatchComponentMap &&
-            mapsEqual(this.baseComponents, o.baseComponents);
+            mapsEqual(this.prototype, o.prototype);
     }
 }

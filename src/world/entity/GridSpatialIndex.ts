@@ -104,9 +104,9 @@ export class GridSpatialIndex<T extends EntityLike> implements EntityIndex<T> {
         for (let r = r0; r <= r1; r++) {
             for (let c = c0; c <= c1; c++) {
                 for (const entity of this.grid[r][c]) {
-                    if (entity.searchGen === gen) continue;
-                    if (!region.intersectsByBox(entity.getBoundingBox())) continue;
-
+                    if (entity.searchGen === gen ||
+                        !region.intersectsByBox(entity.getBoundingBox())
+                    ) continue;
                     entity.searchGen = gen;
                     yield entity;
                 }

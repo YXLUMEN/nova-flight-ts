@@ -22,9 +22,8 @@ export class FieldCodec<A> extends MapCodec<A> {
 
     public override decode(input: NbtCompound): DataResult<A> {
         const element = input.get(this.key);
-        if (element === null) {
-            return DataResult.err(`Missing required field "${this.key}"`);
-        }
-        return this.codec.decode(element);
+        return element == null
+            ? DataResult.err(`Missing required field "${this.key}"`)
+            : this.codec.decode(element);
     }
 }

@@ -18,6 +18,8 @@ import {BanCommand} from "../../command/cmd/BanCommand.ts";
 import {UnbanCommand} from "../../command/cmd/UnbanCommand.ts";
 import {LoginCommand} from "../../command/cmd/LoginCommand.ts";
 import {PlayerCommand} from "../../command/cmd/PlayerCommand.ts";
+import {ItemDataCommand} from "../../command/cmd/ItemDataCommand.ts";
+import {EntityDataCommand} from "../../command/cmd/EntityDataCommand.ts";
 
 export class ServerCommandManager extends CommandManager {
     public readonly source: ServerCommandSource;
@@ -51,5 +53,7 @@ export class ServerCommandManager extends CommandManager {
         UnbanCommand.registry(this.dispatcher);
         LoginCommand.registry(this.dispatcher);
         PlayerCommand.registry(this.dispatcher);
+        ItemDataCommand.registry(this.dispatcher);
+        EntityDataCommand.registry(this.dispatcher);
     }
 }

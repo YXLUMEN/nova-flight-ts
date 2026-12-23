@@ -41,8 +41,12 @@ export class NbtInt32Array implements NbtArray<number> {
         }
     }
 
-    public copy(): NbtInt32Array {
+    public clone(): NbtInt32Array {
         return new NbtInt32Array(new Int32Array(this.elements));
+    }
+
+    public toString(): string {
+        return `NbtInt32Array[${this.elements.length}]`;
     }
 
     public toSNBT(): string {

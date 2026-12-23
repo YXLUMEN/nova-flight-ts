@@ -41,11 +41,15 @@ export class NbtUint8Array implements NbtArray<number> {
         }
     }
 
-    public copy(): NbtUint8Array {
+    public clone(): NbtUint8Array {
         return new NbtUint8Array(new Uint8Array(this.elements));
     }
 
     public toSNBT(): string {
         return `[B;${this.elements.join(',')}]`;
+    }
+
+    public toString(): string {
+        return `NbtUint8Array[${this.elements.length}]`;
     }
 }

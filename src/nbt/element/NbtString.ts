@@ -22,7 +22,7 @@ export class NbtString implements NbtElement {
 
     public readonly value: string;
 
-    private constructor(value: string) {
+    protected constructor(value: string) {
         this.value = value;
     }
 
@@ -34,7 +34,7 @@ export class NbtString implements NbtElement {
         writer.writeString(this.value);
     }
 
-    public copy(): NbtString {
+    public clone(): NbtString {
         return this;
     }
 
@@ -42,7 +42,11 @@ export class NbtString implements NbtElement {
         const escaped = this.value
             .replace(/\\/g, '\\\\')
             .replace(/"/g, '\\"');
-        return `"${escaped}"`
+        return `"${escaped}"`;
+    }
+
+    public toString(): string {
+        return 'NbtString';
     }
 
     public [Symbol.toPrimitive](): string {

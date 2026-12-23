@@ -6,9 +6,11 @@ export interface NbtElement {
 
     write(writer: BinaryWriter): void;
 
-    copy(): NbtElement;
+    clone(): NbtElement;
 
-    toSNBT(): string;
+    toSNBT(pretty?: boolean, color?: boolean): string;
+
+    toString(): string;
 }
 
 export interface NbtNumber extends NbtElement {

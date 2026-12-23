@@ -19,6 +19,7 @@ export class Registries {
     public static readonly BLOCK = this.simpleCreate(RegistryKeys.BLOCK);
     public static readonly PARTICLES = this.simpleCreate(RegistryKeys.PARTICLES);
     public static readonly MUTATION = this.simpleCreate(RegistryKeys.MUTATION);
+    public static readonly UPGRADE = this.simpleCreate(RegistryKeys.UPGRADE);
 
     private static simpleCreate<T>(key: RegistryKey<Registry<T>>): Registry<T> {
         return this.create(key, new Registry(key));

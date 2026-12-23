@@ -13,7 +13,11 @@ export class Registry<T> implements IndexedIterable<T> {
     }
 
     public static registerReferenceById<T>(registry: Registry<T>, id: Identifier, entry: T): RegistryEntry<T> {
-        return this.registerReference(registry, RegistryKey.of(registry.getKey(), id), entry);
+        return this.registerReference(registry, RegistryKey.of(registry.key, id), entry);
+    }
+
+    public static byIdWithTags<T>(registry: Registry<T>, id: Identifier, entry: T, ...tags: TagKey<T>[]): RegistryEntry<T> {
+        return registry.add(RegistryKey.of(registry.key, id), entry, ...tags);
     }
 
     private static getValue<T>(entry: RegistryEntry<T> | null): T | null {
@@ -37,10 +41,6 @@ export class Registry<T> implements IndexedIterable<T> {
         this.valueToEntry = new Map();
     }
 
-    public getKey(): RegistryKey<T> {
-        return this.key;
-    }
-
     private assertNotFrozen() {
         if (Object.isFrozen(this)) {
             throw new IllegalStateError('Registry is already frozen');
@@ -54,7 +54,7 @@ export class Registry<T> implements IndexedIterable<T> {
         if (this.valueToEntry.has(value)) throw new Error(`Value is already registered: ${value}`);
 
         const entry = new RegistryEntry(key, value);
-        if (tags.length > 0) entry.setTags(new Set(tags));
+        if (tags.length > 0) entry.setTags(tags);
 
         this.keyToEntry.set(key, entry);
         this.idToEntry.set(key.getValue(), entry);
@@ -155,8 +155,26 @@ export class Registry<T> implements IndexedIterable<T> {
         return this.idToEntry.values();
     }
 
+    public groupByTag() {
+        const group: Map<TagKey<any>, Set<RegistryEntry<T>>> = new Map();
+        const newSet = () => new Set<RegistryEntry<T>>();
+
+        for (const entry of this.indexToEntry) {
+            for (const tag of entry.iterTags()) {
+                const tags = group.getOrInsertComputed(tag, newSet);
+                tags.add(entry);
+            }
+        }
+
+        return group;
+    }
+
     public [Symbol.iterator](): IteratorObject<T> {
         return this.valueToEntry.keys();
+    }
+
+    public toString(): string {
+        return `Registry[${this.key},size=${this.size()}]`;
     }
 
     public getIndexedEntries(): IndexedIterable<RegistryEntry<T>> {
@@ -173,7 +191,7 @@ export class Registry<T> implements IndexedIterable<T> {
             .toArray()
             .sort();
         if (unbound.length > 0) {
-            throw new IllegalStateError(`Unbound values in registry ${this.getKey()}:\n ${unbound}`);
+            throw new IllegalStateError(`Unbound values in registry ${this.key}:\n ${unbound}`);
         }
     }
 

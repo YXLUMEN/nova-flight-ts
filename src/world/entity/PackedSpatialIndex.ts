@@ -132,9 +132,9 @@ export class PackedSpatialIndex<T extends EntityLike> implements EntityIndex<T> 
                 if (!bucket) continue;
 
                 for (const entity of bucket) {
-                    if (entity.searchGen === gen) continue;
-                    if (!region.intersectsByBox(entity.getBoundingBox())) continue;
-
+                    if (entity.searchGen === gen ||
+                        !region.intersectsByBox(entity.getBoundingBox())
+                    ) continue;
                     entity.searchGen = gen;
                     yield entity;
                 }

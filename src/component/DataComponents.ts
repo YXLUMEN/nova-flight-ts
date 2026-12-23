@@ -7,6 +7,7 @@ import {type ComponentBuilder, DataComponentType} from "./DataComponentType.ts";
 import {Codecs} from "../serialization/Codecs.ts";
 import {PacketCodecs} from "../network/codec/PacketCodecs.ts";
 import {AttributeModifier} from "./type/AttributeModifier.ts";
+import {ItemUpgrades} from "../item/upgrade/ItemUpgrades.ts";
 
 export class DataComponents {
     public static readonly CUSTOM_DATA: DataComponentType<NbtCompound> = this.register('custom_data',
@@ -30,6 +31,9 @@ export class DataComponents {
     );
     public static readonly ATTRIBUTE_MODIFIERS: DataComponentType<AttributeModifier> = this.register('attribute_modifiers',
         builder => builder.persistent(AttributeModifier.CODEC).network(AttributeModifier.PACKET_CODEC)
+    );
+    public static readonly UPGRADES: DataComponentType<ItemUpgrades> = this.register('upgrades',
+        builder => builder.persistent(ItemUpgrades.CODEC).network(ItemUpgrades.PACKET_CODEC)
     );
 
     public static readonly CUSTOM_NAME: DataComponentType<string> = this.register('custom_name',

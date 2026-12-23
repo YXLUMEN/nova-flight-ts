@@ -39,7 +39,7 @@ export class ItemCodec {
     public static readonly CODEC: Codec<ItemStack> = Codecs.group<ItemStack>(
         Codecs.field('type', Codecs.registry(Registries.ITEM)).for(v => v.getItem().getRegistryEntry()),
         Codecs.field('counts', Codecs.INT8).for(v => v.getCount()),
-        Codecs.optionalField('compounds', ComponentChange.CODEC).for(v =>
+        Codecs.optionField('compounds', ComponentChange.CODEC).for(v =>
             v.isEmpty() ? Optional.empty() : Optional.of(v.getComponents().getChanges())),
     ).apply((v1: RegistryEntry<Item>, v2: number, v3: Optional<PatchComponentMap | ComponentChanges>) => {
         return new ItemStack(v1.getValue(), v2, v3.getOrNull());

@@ -31,23 +31,22 @@ export abstract class DataResult<R> {
 
     public abstract setPartial(partial: R): DataResult<R>;
 
-    public abstract isOk(): boolean;
+    public abstract mapError(fn: Return<string, string>): DataResult<R>;
+
+    public abstract isOk(): this is SuccessResult<R>;
+
+    public abstract isErr(): this is ErrorResult<R>;
 
     public map<B>(fn: Return<R, B>): DataResult<B> {
-        const result = this.result();
-        if (result.isPresent()) {
-            return DataResult.ok(fn(result.get()));
+        if (this.isOk()) {
+            return DataResult.ok(fn(this.value));
         }
-
         const err = this.error().get();
         return new ErrorResult(err.message, err.partial.map(fn));
     }
 
     public flatMap<B>(fn: Return<R, DataResult<B>>): DataResult<B> {
-        const result = this.result();
-        if (result.isPresent()) {
-            return fn(result.get());
-        }
+        if (this.isOk()) return fn(this.value);
 
         const err = this.error().get();
         const partial = err.partial.map(value => fn(value).result()).orElse(Optional.empty());
@@ -61,6 +60,20 @@ export abstract class DataResult<R> {
     public getOrNull(): R | null {
         const result = this.result();
         return result.isPresent() ? result.get() : null;
+    }
+
+    public and<B>(other: DataResult<B>): DataResult<B> {
+        return this.isOk() ? other : this as any;
+    }
+
+    public combine<B>(other: DataResult<B>): DataResult<[R, B]> {
+        if (this.isOk()) {
+            if (other.isOk()) {
+                return new SuccessResult([this.value, other.value]);
+            }
+            return other as any;
+        }
+        return this as any;
     }
 }
 
@@ -92,12 +105,20 @@ export class SuccessResult<R> extends DataResult<R> {
         return Optional.of(this.value);
     }
 
-    public override setPartial(): DataResult<R> {
+    public override setPartial(): SuccessResult<R> {
         return this;
     }
 
-    public override isOk(): boolean {
+    public override mapError(): SuccessResult<R> {
+        return this;
+    }
+
+    public override isOk(): this is SuccessResult<R> {
         return true;
+    }
+
+    public override isErr(): this is ErrorResult<R> {
+        return false;
     }
 }
 
@@ -132,12 +153,20 @@ export class ErrorResult<R> extends DataResult<R> {
         return this.partial;
     }
 
-    public override setPartial(partial: R): DataResult<R> {
+    public override setPartial(partial: R): ErrorResult<R> {
         return new ErrorResult(this.message, Optional.of(partial));
     }
 
-    public override isOk(): boolean {
+    public override mapError(fn: Return<string, string>): ErrorResult<R> {
+        return new ErrorResult(() => fn(this.message()), this.partial);
+    }
+
+    public override isOk(): this is SuccessResult<R> {
         return false;
+    }
+
+    public override isErr(): this is ErrorResult<R> {
+        return true;
     }
 
     public override toString() {

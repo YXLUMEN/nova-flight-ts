@@ -40,6 +40,8 @@ import {UnbanCommand} from "../../command/cmd/UnbanCommand.ts";
 import {LoginCommand} from "../../command/cmd/LoginCommand.ts";
 import {PlayerCommand} from "../../command/cmd/PlayerCommand.ts";
 import {ClientDebugCommand} from "../../command/cmd/ClientDebugCommand.ts";
+import {ItemDataCommand} from "../../command/cmd/ItemDataCommand.ts";
+import {EntityDataCommand} from "../../command/cmd/EntityDataCommand.ts";
 
 const COMMAND_HISTORY_ID = 'history';
 const MAX_CHAT_HISTORY = 128;
@@ -387,6 +389,8 @@ export class ClientCommandManager extends CommandManager implements EventListene
         UnbanCommand.registry(this.dispatcher);
         LoginCommand.registry(this.dispatcher);
         PlayerCommand.registry(this.dispatcher);
+        ItemDataCommand.registry(this.dispatcher);
+        EntityDataCommand.registry(this.dispatcher);
     }
 
     public override executeWithPrefix(source: CommandSource, input: string): void {

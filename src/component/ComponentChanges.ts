@@ -33,7 +33,7 @@ export class ComponentChange {
             const map: ComponentChanges = new Map();
             for (const key of input.iterKeys()) {
                 const nbt = input.get(key);
-                if (nbt === null) continue;
+                if (nbt == null) continue;
 
                 const id = Identifier.tryParse(key);
                 if (!id) continue;

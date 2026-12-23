@@ -53,7 +53,6 @@ export class RegistryResponses {
 
             let clear = false;
             const done = async () => {
-                console.log('done', clear);
                 if (clear) return;
                 clear = true;
                 await handle.close();

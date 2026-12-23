@@ -1,14 +1,14 @@
-import {DamageSource} from "./DamageSource.ts";
 import type {Entity} from "../Entity.ts";
 import type {DamageType} from "./DamageType.ts";
-import {DamageTypes} from "./DamageTypes.ts";
 import type {RegistryKey} from "../../registry/RegistryKey.ts";
-import {Registry} from "../../registry/Registry.ts";
-import {RegistryManager} from "../../registry/RegistryManager.ts";
-import {RegistryKeys} from "../../registry/RegistryKeys.ts";
 import type {PlayerEntity} from "../player/PlayerEntity.ts";
 import type {MobEntity} from "../mob/MobEntity.ts";
 import type {Explosion} from "../../world/element/explosion/Explosion.ts";
+import {Registry} from "../../registry/Registry.ts";
+import {RegistryManager} from "../../registry/RegistryManager.ts";
+import {RegistryKeys} from "../../registry/RegistryKeys.ts";
+import {DamageTypes} from "./DamageTypes.ts";
+import {DamageSource} from "./DamageSource.ts";
 
 export class DamageSources {
     private readonly registry: Registry<DamageType>;

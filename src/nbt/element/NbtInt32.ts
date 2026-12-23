@@ -31,12 +31,16 @@ export class NbtInt32 implements NbtNumber {
         writer.writeInt32(this.value);
     }
 
-    public copy(): NbtInt32 {
+    public clone(): NbtInt32 {
         return this;
     }
 
     public toSNBT(): string {
         return `${this.value}i`;
+    }
+
+    public toString(): string {
+        return `NbtInt32[${this.value}]`;
     }
 
     public [Symbol.toPrimitive](): number {

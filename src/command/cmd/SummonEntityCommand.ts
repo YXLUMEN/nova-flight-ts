@@ -113,7 +113,7 @@ export class SummonEntityCommand {
                 const entity = type.create(world) as Entity;
 
                 if (nbt) {
-                    const compound = nbt.copy();
+                    const compound = nbt.clone();
                     entity.readNBT(compound);
                 }
 
@@ -174,7 +174,7 @@ class BatchTask {
             const entity = type.create(world) as Entity;
 
             if (nbt) {
-                const compound = nbt.copy();
+                const compound = nbt.clone();
                 entity.readNBT(compound);
             }
 
