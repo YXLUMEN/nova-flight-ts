@@ -2,9 +2,9 @@ import type {TagKey} from "./TagKey.ts";
 import type {RegistryKey} from "../RegistryKey.ts";
 
 export class RegistryEntry<T> {
-    private tags = new Set<TagKey<T>>();
-    private registryKey: RegistryKey<T> | null;
     private readonly value: T | null;
+    private tags: Set<TagKey<T>> | null = null;
+    private registryKey: RegistryKey<T> | null;
 
     public constructor(registryKey: RegistryKey<T> | null, value: T | null = null) {
         this.registryKey = registryKey;
@@ -26,11 +26,7 @@ export class RegistryEntry<T> {
     }
 
     public isIn(tag: TagKey<T>): boolean {
-        return this.tags.has(tag);
-    }
-
-    public iterTags() {
-        return this.tags.values();
+        return this.tags === null ? false : this.tags.has(tag);
     }
 
     public setRegistryKey(registryKey: RegistryKey<T>): void {
@@ -50,6 +46,10 @@ export class RegistryEntry<T> {
 
     public setTags(tags: Iterable<TagKey<T>>): void {
         this.tags = new Set(tags);
+    }
+
+    public iterTags() {
+        return this.tags === null ? [] : this.tags.values();
     }
 
     public hasKeyAndValue(): boolean {

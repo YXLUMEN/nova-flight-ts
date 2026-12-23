@@ -182,6 +182,10 @@ export function rgb([r, g, b]: RGB): string {
     return `rgb(${r},${g},${b})`;
 }
 
+export function plainRGB(red: number, green: number, blue: number): string {
+    return `rgb(${red},${green},${blue})`;
+}
+
 export function hexToRgba(hex: string, a: number): string {
     const s = hex.replace('#', "");
     const n = s.length === 3

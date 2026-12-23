@@ -16,8 +16,8 @@ import {Log} from "../../../utils/Log.ts";
 
 export class PendingSpawn implements Disposable {
     private static readonly POS_CODEC = Codecs.group<PlayerPosition>(
-        Codecs.optionalField('pos', ExtraCodec.VEC2D).for(val => val.pos),
-        Codecs.optionalField('yaw', Codecs.FLOAT).for(val => val.yaw),
+        Codecs.optionField('pos', ExtraCodec.VEC2D).for(val => val.pos),
+        Codecs.optionField('yaw', Codecs.FLOAT).for(val => val.yaw),
     ).apply((pos: Optional<Vec2>, yaw: Optional<number>): PlayerPosition => ({pos, yaw}));
 
     private static readonly EMPTY_POS: PlayerPosition = {

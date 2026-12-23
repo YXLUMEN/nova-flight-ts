@@ -1,14 +1,14 @@
 import type {ServerCommandSource} from "../../server/command/ServerCommandSource.ts";
 import type {CommandDispatcher} from "../../brigadier/CommandDispatcher.ts";
 import {argument, literal} from "../../brigadier/builder/CommandNodeBuilder.ts";
+import {isClient} from "../../configs/RuntimeConfig.ts";
 import {CommandError} from "../../type/errors.ts";
 import {PlayerSelectorArgumentType} from "../argument/PlayerSelectorArgumentType.ts";
 import {CommandUtil} from "../CommandUtil.ts";
-import {isClient} from "../../configs/RuntimeConfig.ts";
+
+const KICK = 'network.disconnect.kicked';
 
 export class KickCommand {
-    private static readonly KICK = 'network.disconnect.kicked';
-
     public static registry<T extends ServerCommandSource>(dispatcher: CommandDispatcher<T>) {
         dispatcher.registry(
             literal<T>('kick')
@@ -29,7 +29,7 @@ export class KickCommand {
                                     continue;
                                 }
 
-                                player.networkHandler!.disconnect(this.KICK);
+                                player.networkHandler!.disconnect(KICK);
                                 ctx.source.outPut.sendMessage(`Kick ${playerName}`);
                             }
                         })

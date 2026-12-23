@@ -9,11 +9,13 @@ import type {LivingEntity} from "../entity/LivingEntity.ts";
 import type {Consumer, Supplier} from "../type/types.ts";
 import type {ComponentChanges} from "../component/ComponentChanges.ts";
 import type {Random} from "../utils/math/random/Random.ts";
+import type {Upgrade} from "./upgrade/Upgrade.ts";
 import {clamp} from "../utils/math/math.ts";
 import {Items} from "./Items.ts";
 import {SimpleComponentMap} from "../component/SimpleComponentMap.ts";
 import {DataComponents} from "../component/DataComponents.ts";
 import {PatchComponentMap} from "../component/PatchComponentMap.ts";
+import {UpgradeUtil} from "./upgrade/UpgradeUtil.ts";
 
 export class ItemStack {
     // @ts-ignore
@@ -99,6 +101,10 @@ export class ItemStack {
 
     public applyUnvalidatedChanges(changes: ComponentChanges): void {
         this.components.applyChanges(changes);
+    }
+
+    public upgrade(upgrade: RegistryEntry<Upgrade>, level: number) {
+        UpgradeUtil.update(this, m => m.set(upgrade, level));
     }
 
     public getRegistryEntry(): RegistryEntry<Item> {

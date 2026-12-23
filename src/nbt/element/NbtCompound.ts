@@ -3,6 +3,7 @@ import type {NbtElement} from "./NbtElement.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
 import type {Codec} from "../../serialization/Codec.ts";
 import type {NbtAccounter} from "../NbtAccounter.ts";
+import type {MapLike} from "../../serialization/MapLike.ts";
 import {isNbtNumber, type NbtType, NbtTypeId} from "../NbtType.ts";
 import {MAX_I16, MAX_I32, MAX_I8, MIN_I16, MIN_I32, MIN_I8} from "../../utils/math/numeric.ts";
 import {NbtInt8} from "./NbtInt8.ts";
@@ -27,7 +28,7 @@ import {Optional} from "../../utils/Optional.ts";
 import {ErrorResult, SuccessResult} from "../../serialization/DataResult.ts";
 import {Log} from "../../utils/Log.ts";
 
-export class NbtCompound implements NbtElement {
+export class NbtCompound implements NbtElement, MapLike<string, NbtElement> {
     public static readonly MAGIC = 0x6E627430;
     public static readonly VERSION = 8;
     public static readonly TYPE = new class implements NbtType<NbtCompound> {
@@ -78,7 +79,7 @@ export class NbtCompound implements NbtElement {
         throw new Error('MatchException');
     }
 
-    public set(key: string, nbt: NbtElement) {
+    public set(key: string, nbt: NbtElement): this {
         this.entries.set(key, nbt);
         return this;
     }
@@ -207,8 +208,8 @@ export class NbtCompound implements NbtElement {
         throw new Error('MatchException');
     }
 
-    public get(key: string): NbtElement | null {
-        return this.entries.get(key) ?? null;
+    public get(key: string): NbtElement | undefined {
+        return this.entries.get(key);
     }
 
     public getKeyType(key: string): NbtTypeId {
@@ -332,6 +333,10 @@ export class NbtCompound implements NbtElement {
         return this;
     }
 
+    public delete(key: string): boolean {
+        return this.entries.delete(key);
+    }
+
     public clear(): this {
         this.entries.clear();
         return this;
@@ -349,14 +354,22 @@ export class NbtCompound implements NbtElement {
         return this.entries.keys();
     }
 
+    public [Symbol.iterator](): Iterator<[string, NbtElement]> {
+        return this.entries.entries();
+    }
+
     public size(): number {
         return this.entries.size;
     }
 
-    public copy() {
+    public copy(): NbtCompound {
+        return new NbtCompound(new Map(this.entries));
+    }
+
+    public clone(): NbtCompound {
         const map = new Map<string, NbtElement>();
         for (const entry of this.entries) {
-            map.set(entry[0], entry[1].copy());
+            map.set(entry[0], entry[1].clone());
         }
         return new NbtCompound(map);
     }
@@ -377,7 +390,11 @@ export class NbtCompound implements NbtElement {
         writer.writeInt8(0);
     }
 
-    public toSNBT() {
-        return NbtSerialization.toSNbt(this);
+    public toSNBT(pretty?: boolean, color?: boolean) {
+        return NbtSerialization.toSNbt(this, pretty, undefined, color);
+    }
+
+    public toString(): string {
+        return `NbtCompound[${this.entries.size}]`;
     }
 }

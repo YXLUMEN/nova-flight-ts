@@ -3,9 +3,9 @@ import type {PacketCodec} from "../../codec/PacketCodec.ts";
 import type {ClientPlayHandler} from "../../../client/network/handler/ClientPlayHandler.ts";
 import {payloadType, type PayloadType} from "../../PayloadType.ts";
 import {PacketCodecs} from "../../codec/PacketCodecs.ts";
-import {MAX_TRANSLATION_DEPTH, TranslatableText, type TranslatableTextArg} from "../../../i18n/TranslatableText.ts";
+import {MAX_TRANSLATION_DEPTH, TranslatableText, type TextComponent} from "../../../i18n/TranslatableText.ts";
 
-const ARGUMENT_CODECS: PacketCodec<TranslatableTextArg>[] = new Array(17).fill(null);
+const ARGUMENT_CODECS: PacketCodec<TextComponent>[] = new Array(17).fill(null);
 
 export class TranslatableTextS2CPacket implements Payload {
     public static readonly ID: PayloadType<TranslatableTextS2CPacket> = payloadType('translatable_text');
@@ -18,14 +18,14 @@ export class TranslatableTextS2CPacket implements Payload {
     );
 
     public readonly key: string;
-    public readonly args: TranslatableTextArg[];
+    public readonly args: TextComponent[];
 
-    public constructor(key: string, args?: TranslatableTextArg[]) {
+    public constructor(key: string, args?: TextComponent[]) {
         this.key = key;
         this.args = args ?? [];
     }
 
-    public static new(key: string, args: TranslatableTextArg[]): TranslatableTextS2CPacket {
+    public static new(key: string, args: TextComponent[]): TranslatableTextS2CPacket {
         return new TranslatableTextS2CPacket(key, args);
     }
 
@@ -43,7 +43,7 @@ export class TranslatableTextS2CPacket implements Payload {
  * `depth` is the nesting level of the argument inside the root text
  * (root arguments are depth 0). A nested text at depth N becomes level N + 1.
  * */
-function argumentCodec(depth: number): PacketCodec<TranslatableTextArg> {
+function argumentCodec(depth: number): PacketCodec<TextComponent> {
     const cached = ARGUMENT_CODECS[depth];
     if (cached) return cached;
 
@@ -53,7 +53,7 @@ function argumentCodec(depth: number): PacketCodec<TranslatableTextArg> {
         ? PacketCodecs.listOf(argumentCodec(depth + 1))
         : null;
 
-    const codec = PacketCodecs.of<TranslatableTextArg>(
+    const codec = PacketCodecs.of<TextComponent>(
         (writer, arg) => {
             if (typeof arg === 'string') {
                 writer.writeBoolean(false);
@@ -67,7 +67,7 @@ function argumentCodec(depth: number): PacketCodec<TranslatableTextArg> {
 
             writer.writeBoolean(true);
             writer.writeString(arg.key);
-            argsCodec.encode(writer, (arg.args as TranslatableTextArg[] | null) ?? []);
+            argsCodec.encode(writer, (arg.args as TextComponent[] | null) ?? []);
         },
         reader => {
             if (!reader.readBoolean()) return reader.readString();

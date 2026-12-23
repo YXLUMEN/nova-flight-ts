@@ -1,7 +1,7 @@
 import {LangManager} from "./LangManager.ts";
 import {StringReader} from "../brigadier/StringReader.ts";
 
-export type TranslatableTextArg = string | TranslatableText;
+export type TextComponent = string | TranslatableText;
 
 /**
  * Root text is depth 0. Limits both local and network-decoded nesting so
@@ -13,12 +13,12 @@ export class TranslatableText {
     public static readonly NONE = TranslatableText.of('');
 
     public readonly key: string;
-    public readonly args: readonly TranslatableTextArg[] | null;
+    public readonly args: TextComponent[] | null;
 
     private ordered: string = '';
     private lang: string = '';
 
-    public constructor(key: string, args: TranslatableTextArg[] | null) {
+    public constructor(key: string, args: TextComponent[] | null) {
         this.key = key;
         this.args = args;
     }

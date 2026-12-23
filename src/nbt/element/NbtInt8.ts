@@ -40,12 +40,16 @@ export class NbtInt8 implements NbtNumber {
         writer.writeInt8(this.value);
     }
 
-    public copy(): NbtInt8 {
+    public clone(): NbtInt8 {
         return this;
     }
 
     public toSNBT(): string {
         return `${this.value}b`;
+    }
+
+    public toString(): string {
+        return `NbtInt8[${this.value}]`;
     }
 
     public [Symbol.toPrimitive]() {

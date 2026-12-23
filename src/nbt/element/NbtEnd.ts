@@ -20,7 +20,7 @@ export class NbtEnd implements NbtElement {
         return NbtTypeId.End;
     }
 
-    public copy(): NbtEnd {
+    public clone(): NbtEnd {
         return this;
     }
 
@@ -29,5 +29,9 @@ export class NbtEnd implements NbtElement {
 
     public toSNBT(): string {
         return '';
+    }
+
+    public toString(): string {
+        return 'NbtEnd';
     }
 }

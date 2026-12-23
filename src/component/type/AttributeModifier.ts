@@ -26,12 +26,6 @@ export class AttributeModifier {
         AttributeModifier.new
     );
 
-    public static readonly DEFAULT = new AttributeModifier(
-        Identifier.ofVanilla('default_attribute_component'),
-        0,
-        Operation.ADD
-    );
-
     public readonly id: Identifier;
     public readonly amount: number;
     public readonly operation: Operation;

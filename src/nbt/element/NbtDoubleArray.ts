@@ -41,12 +41,16 @@ export class NbtDoubleArray implements NbtArray<number> {
         }
     }
 
-    public copy(): NbtDoubleArray {
+    public clone(): NbtDoubleArray {
         const array = new Float64Array(this.elements);
         return new NbtDoubleArray(array);
     }
 
     public toSNBT(): string {
         return `[D;${this.elements.join(',')}]`;
+    }
+
+    public toString(): string {
+        return `NbtDoubleArray[${this.elements.length}]`;
     }
 }

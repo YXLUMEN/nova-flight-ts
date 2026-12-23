@@ -15,7 +15,7 @@ import type {CommandOutput} from "../server/command/CommandOutput.ts";
 import type {EntityRenderer} from "../client/render/entity/EntityRenderer.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
 import type {InterpolationHandler} from "../world/entity/InterpolationHandler.ts";
-import type {TranslatableTextArg} from "../i18n/TranslatableText.ts";
+import type {TextComponent} from "../i18n/TranslatableText.ts";
 import type {Random} from "../utils/math/random/Random.ts";
 import {clamp, doubleEquals, lerp, lerpRadians, wrapRadians} from "../utils/math/math.ts";
 import {isBoxInView} from "../utils/render/render.ts";
@@ -614,7 +614,7 @@ export abstract class Entity implements EntityLike, DataTracked, Comparable, Nbt
     public sendMessage(_msg: string): void {
     }
 
-    public sendTranslatable(_key: string, _args?: TranslatableTextArg[]) {
+    public sendTranslatable(_key: string, _args?: TextComponent[]) {
     }
 
     public shouldTrackOutput(): boolean {

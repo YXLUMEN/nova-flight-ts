@@ -96,7 +96,7 @@ export class ArrayCodec<T> implements Codec<T[]> {
     private static unwrap(element: NbtCompound) {
         if (element.size() === 1) {
             const inner = element.get('');
-            return inner === null ? element : inner;
+            return inner == null ? element : inner;
         }
 
         return element;

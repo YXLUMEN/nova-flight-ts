@@ -1,10 +1,10 @@
-import {Optional} from "../../utils/Optional.ts";
-import {DataResult} from "../DataResult.ts";
 import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import type {Codec} from "../Codec.ts";
-import {MapCodec} from "../MapCodec.ts";
 import type {BoundField} from "./BoundField.ts";
 import type {ReturnNullable} from "../../type/types.ts";
+import {Optional} from "../../utils/Optional.ts";
+import {DataResult} from "../DataResult.ts";
+import {MapCodec} from "../MapCodec.ts";
 
 export class OptionalFieldCodec<A> extends MapCodec<Optional<A>> {
     private readonly key: string;

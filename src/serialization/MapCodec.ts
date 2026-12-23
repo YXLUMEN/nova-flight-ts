@@ -12,3 +12,7 @@ export abstract class MapCodec<A> {
         return new BoundField(this, getter);
     }
 }
+
+export type MapEncoder<A> = (value: A, prefix: NbtCompound) => DataResult<NbtCompound>;
+
+export type MapDecoder<A> = (input: NbtCompound) => DataResult<A>;

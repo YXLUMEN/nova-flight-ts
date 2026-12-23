@@ -123,7 +123,7 @@ export class NbtArrayBuilder {
     public static unwrap(element: NbtElement) {
         if (element instanceof NbtCompound && element.size() === 1) {
             const inner = element.get('');
-            return inner === null ? element : inner;
+            return inner == null ? element : inner;
         }
 
         return element;
@@ -131,5 +131,5 @@ export class NbtArrayBuilder {
 }
 
 interface RawNbt extends NbtElement {
-    value: any;
+    readonly value: any;
 }

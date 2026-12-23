@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {LangManager} from "../src/i18n/LangManager.ts";
-import {MAX_TRANSLATION_DEPTH, TranslatableText, type TranslatableTextArg,} from "../src/i18n/TranslatableText.ts";
+import {MAX_TRANSLATION_DEPTH, TranslatableText, type TextComponent,} from "../src/i18n/TranslatableText.ts";
 import {TranslatableTextS2CPacket} from "../src/network/packet/s2c/TranslatableTextS2CPacket.ts";
 import {BinaryWriter} from "../src/serialization/BinaryWriter.ts";
 import {BinaryReader} from "../src/serialization/BinaryReader.ts";
@@ -34,7 +34,7 @@ function chain(nodes: number): TranslatableText {
     return text;
 }
 
-function serializeArg(arg: TranslatableTextArg): unknown {
+function serializeArg(arg: TextComponent): unknown {
     if (typeof arg === "string") return arg;
     return {
         key: arg.key,

@@ -41,12 +41,16 @@ export class NbtFloatArray implements NbtArray<number> {
         }
     }
 
-    public copy(): NbtFloatArray {
+    public clone(): NbtFloatArray {
         const array = new Float32Array(this.elements);
         return new NbtFloatArray(array);
     }
 
     public toSNBT(): string {
         return `[F;${this.elements.join(',')}]`;
+    }
+
+    public toString(): string {
+        return `NbtFloatArray[${this.elements.length}]`;
     }
 }

@@ -41,9 +41,13 @@ export class NbtInt16Array implements NbtArray<number> {
         }
     }
 
-    public copy(): NbtInt16Array {
+    public clone(): NbtInt16Array {
         const array = new Int16Array(this.elements);
         return new NbtInt16Array(array);
+    }
+
+    public toString(): string {
+        return `NbtInt16Array[${this.elements.length}]`;
     }
 
     public toSNBT(): string {

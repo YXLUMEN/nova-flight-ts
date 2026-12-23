@@ -1,10 +1,9 @@
 import {Identifier} from "./Identifier.ts";
 import type {Registry} from "./Registry.ts";
 
-
 // @ts-ignore
 export class RegistryKey<T> {
-    private static readonly REGISTRY = new Map<string, RegistryKey<any>>();
+    private static readonly REGISTRY: Map<string, RegistryKey<any>> = new Map();
 
     private readonly registry: Identifier;
     private readonly value: Identifier;
@@ -43,5 +42,9 @@ export class RegistryKey<T> {
 
     public getRegistry(): Identifier {
         return this.registry;
+    }
+
+    public toString(): string {
+        return `${this.registry}:${this.value}`;
     }
 }

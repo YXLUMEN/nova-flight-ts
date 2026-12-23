@@ -11,6 +11,7 @@ import {NbtTypes} from "../nbt/NbtTypes.ts";
 import {Techs} from "../world/tech/Techs.ts";
 import {VisualEffectTypes} from "../effect/VisualEffectTypes.ts";
 import {Mutations} from "../world/element/Mutations.ts";
+import {Upgrades} from "../item/upgrade/Upgrades.ts";
 
 export class RegistryManager {
     private root: Registry<Registry<unknown>> = null!;
@@ -29,6 +30,7 @@ export class RegistryManager {
         VisualEffectTypes.init();
         Mutations.init();
         EntitySelectorOptions.init();
+        Upgrades.init(this);
     }
 
     public get<E>(key: RegistryKey<Registry<E>>): Registry<E> {

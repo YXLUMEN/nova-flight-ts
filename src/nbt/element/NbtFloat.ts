@@ -31,12 +31,16 @@ export class NbtFloat implements NbtNumber {
         writer.writeFloat(this.value);
     }
 
-    public copy(): NbtFloat {
+    public clone(): NbtFloat {
         return this;
     }
 
     public toSNBT(): string {
         return `${this.value}f`;
+    }
+
+    public toString(): string {
+        return `NbtFloat[${this.value}]`;
     }
 
     public [Symbol.toPrimitive](): number {

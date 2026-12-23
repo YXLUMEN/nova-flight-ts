@@ -3,7 +3,7 @@ import {BinaryWriter} from "../serialization/BinaryWriter.ts";
 import {NbtTypeId} from "./NbtType.ts";
 import type {NbtCompoundArray} from "./element/NbtCompoundArray.ts";
 
-export type KeyIndex = Readonly<{ key: string, type: number, index: number }>;
+const REG = /^[a-zA-Z0-9_]+$/;
 
 export class NbtSerialization {
     public static toRootBinary(compound: NbtCompound): Uint8Array<ArrayBuffer> {
@@ -101,17 +101,15 @@ export class NbtSerialization {
         }
     }
 
-    public static toSNbt(compound: NbtCompound, pretty = false, indent = 0): string {
+    public static toSNbt(compound: NbtCompound, pretty = false, indent = 0, color = false): string {
         const entries: string[] = [];
         const delimiter = pretty ? ': ' : ':';
         const spacing = pretty ? ' '.repeat(indent) : '';
         const newline = pretty ? '\n' : '';
         const innerIndent = pretty ? ' '.repeat(indent + 2) : '';
 
-        const reg = /^[a-zA-Z0-9_]+$/;
-
         for (const [key, element] of compound.iter()) {
-            const safeKey = reg.test(key)
+            const safeKey = REG.test(key)
                 ? `"${key}"`
                 : `"${key.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
             const type = element.type();
@@ -121,24 +119,52 @@ export class NbtSerialization {
                 case NbtTypeId.End:
                     continue;
                 case NbtTypeId.Compound:
-                    valStr = this.toSNbt((element as NbtCompound), pretty, indent + 2);
+                    valStr = this.toSNbt((element as NbtCompound), pretty, indent + 2, color);
                     break;
                 case NbtTypeId.CompoundArray:
                     const listItems = (element as NbtCompoundArray).elements
-                        .map(comp => this.toSNbt(comp, pretty, indent + 2))
+                        .map(comp => this.toSNbt(comp, pretty, indent + 2, color))
                         .join(',');
                     valStr = `[${listItems}]`;
                     break;
                 default:
-                    valStr = element.toSNBT();
+                    valStr = element.toSNBT(pretty, color);
             }
 
-            entries.push(`${innerIndent}${safeKey}${delimiter}${valStr}`);
+            const colorKey = color ? `%c#C77DBB;${safeKey}\x1b[m` : safeKey;
+            const value = color ? this.dyeing(type, valStr) : valStr;
+            entries.push(`${innerIndent}${colorKey}${delimiter}${value}`);
         }
 
-        if (entries.length === 0) {
-            return '{}';
+        return entries.length !== 0
+            ? `{${newline}${entries.join(`,${newline}`)}${newline}${spacing}}`
+            : '{}';
+    }
+
+    private static dyeing(type: NbtTypeId, snbt: string): string {
+        if (type >= NbtTypeId.Int8 && type <= NbtTypeId.Uint32) {
+            return `%c#2AACB8;${snbt}\x1b[m`;
         }
-        return `{${newline}${entries.join(`,${newline}`)}${newline}${spacing}}`;
+        if (type === NbtTypeId.String) {
+            return `%c#6AAB73;${snbt}\x1b[m`;
+        }
+        if (type >= NbtTypeId.Int8Array && type <= NbtTypeId.Uint32Array) {
+            const keyword = snbt.charAt(1);
+            const nums = snbt
+                .substring(3, snbt.length - 1)
+                .split(',')
+                .join('\x1b[m,%c#2AACB8;');
+            return `[%c#CF8E6D;${keyword};%c#2AACB8;${nums}\x1b[m]`;
+        }
+
+        if (type === NbtTypeId.StringArray) {
+            const str = snbt.substring(1, snbt.length - 1)
+                .split(',')
+                .join('\x1b[m,%c#6AAB73;');
+            return `[%c#6AAB73;${str}\x1b[m]`;
+        }
+        return snbt;
     }
 }
+
+type KeyIndex = Readonly<{ key: string, type: number, index: number }>;
