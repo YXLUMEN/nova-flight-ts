@@ -33,7 +33,7 @@ export class StageCommand {
                                         return;
                                     }
 
-                                    ctx.source.outPut.sendMessage(`\x1b[31mFail to set stage, reset to last stage`);
+                                    ctx.source.outPut.sendMessage(`\x1b[91mFail to set stage, reset to last stage`);
                                 })
                                 .requires(source => source.hasPermissionLevel(6))
                         )

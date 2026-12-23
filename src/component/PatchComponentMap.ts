@@ -1,73 +1,69 @@
 import type {DataComponentType} from "./DataComponentType.ts";
 import type {ComponentMap} from "./ComponentMap.ts";
+import type {Comparable} from "../type/Comparable.ts";
 import {ComponentChange, type ComponentChanges} from "./ComponentChanges.ts";
 import {mapsEqual} from "../utils/collection/equal.ts";
-import {Optional} from "../utils/Optional.ts";
+import {hashMap} from "../utils/hash.ts";
+import {Removed} from "./Removed.ts";
 
-export class PatchComponentMap implements ComponentMap {
-    private readonly prototype: Map<DataComponentType<any>, any>;
-    private patch: Map<DataComponentType<any>, Optional<any>>;
+export class PatchComponentMap implements ComponentMap, Comparable {
+    private readonly prototype: Prototype;
+    private patch: PatchMap;
     private copyOnWrite: boolean;
 
     public constructor(prototype: ComponentMap);
-    public constructor(prototype: ComponentMap, patch: Map<DataComponentType<any>, Optional<any>>, copyOnWrite: boolean);
-    public constructor(prototype: ComponentMap, patch?: Map<DataComponentType<any>, Optional<any>>, copyOnWrite = true) {
+    public constructor(prototype: ComponentMap, patch: PatchMap, copyOnWrite: boolean);
+    public constructor(prototype: ComponentMap, patch?: PatchMap, copyOnWrite = true) {
         this.prototype = prototype.getComponents();
         this.patch = patch ?? new Map();
         this.copyOnWrite = copyOnWrite;
     }
 
-    public static create(base: ComponentMap, changes: ComponentChanges) {
+    public static from(base: ComponentMap, changes: ComponentChanges) {
         if (this.shouldReuseChangesMap(base, changes)) {
             return new PatchComponentMap(base, changes, true);
         }
 
-        const cMap = new PatchComponentMap(base);
-        cMap.applyChanges(changes);
-        return cMap;
+        const patched = new PatchComponentMap(base);
+        patched.applyChanges(changes);
+        return patched;
     }
 
-    private static shouldReuseChangesMap(base: ComponentMap, changes: Map<DataComponentType<any>, Optional<any>>): boolean {
-        for (const [type, optional] of changes) {
-            const object = base.get(type);
-            if (optional.isPresent() && optional.get() === object) {
-                return false;
-            }
-            if (optional.isEmpty() && object === null) {
-                return false;
-            }
+    private static shouldReuseChangesMap(prototype: ComponentMap, changes: PatchMap): boolean {
+        for (const [type, value] of changes) {
+            const defaultValue = prototype.get(type);
+            if (value === defaultValue) return false;
+            if (Removed.isNotRemoved(value) || defaultValue != null) return false;
         }
 
         return true;
     }
 
     public get<T>(type: DataComponentType<T>): T | null {
-        const changed = this.patch.get(type);
-        return changed !== undefined ? changed.orElse(null) : this.prototype.get(type) ?? null;
+        const changed: T | undefined = this.patch.get(type);
+        return changed !== undefined ? Removed.toNull(changed) : this.prototype.get(type) ?? null;
     }
 
     public getOr<T>(type: DataComponentType<T>, fallback: T): T {
-        const component = this.get(type);
-        return component !== null ? component : fallback;
+        return this.get(type) ?? fallback;
     }
 
     public set<T>(type: DataComponentType<T>, value: T | null): void {
         this.onWrite();
 
-        const object = this.prototype.get(type);
-        if (value === object) {
+        const defaultValue: T | undefined = this.prototype.get(type);
+        if (value === defaultValue) {
             this.patch.delete(type);
         } else {
-            this.patch.set(type, Optional.ofNullable(value));
+            this.patch.set(type, Removed.toRemoved(value));
         }
     }
 
     public remove<T>(type: DataComponentType<T>): void {
         this.onWrite();
 
-        const object = this.prototype.get(type);
-        if (object !== null) {
-            this.patch.set(type, Optional.empty());
+        if (this.prototype.has(type)) {
+            this.patch.set(type, Removed.INSTANCE);
         } else {
             this.patch.delete(type);
         }
@@ -87,16 +83,17 @@ export class PatchComponentMap implements ComponentMap {
         }
     }
 
-    public applyChange(type: DataComponentType<any>, optional: Optional<any>) {
-        const value = this.prototype.get(type) ?? null;
-        if (optional.isPresent()) {
-            if (optional.get() === value) {
+    public applyChange(type: DataComponentType<any>, value: PatchValue) {
+        const defaultValue = this.prototype.get(type);
+
+        if (Removed.isNotRemoved(value)) {
+            if (value === defaultValue) {
                 this.patch.delete(type);
             } else {
-                this.patch.set(type, optional);
+                this.patch.set(type, value);
             }
-        } else if (value !== null) {
-            this.patch.set(type, Optional.empty());
+        } else if (defaultValue != null) {
+            this.patch.set(type, Removed.INSTANCE);
         } else {
             this.patch.delete(type);
         }
@@ -122,7 +119,7 @@ export class PatchComponentMap implements ComponentMap {
         return this.prototype.size;
     }
 
-    public getComponents(): Map<DataComponentType<any>, any> {
+    public getComponents(): Prototype {
         return this.prototype;
     }
 
@@ -146,9 +143,18 @@ export class PatchComponentMap implements ComponentMap {
         return new PatchComponentMap(this, this.patch, true);
     }
 
-    public equals(o: Object): boolean {
+    public hashCode(): number {
+        return hashMap(this.prototype) + hashMap(this.patch) * 31;
+    }
+
+    public equals(o: unknown): boolean {
         return this === o ? true :
             o instanceof PatchComponentMap &&
-            mapsEqual(this.prototype, o.prototype);
+            mapsEqual(this.prototype, o.prototype) &&
+            mapsEqual(this.patch, o.patch);
     }
 }
+
+type PatchValue = NonNullable<any> | Removed;
+type PatchMap = Map<DataComponentType<any>, PatchValue>;
+type Prototype = Map<DataComponentType<any>, any>;

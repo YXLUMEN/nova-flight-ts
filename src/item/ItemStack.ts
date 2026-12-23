@@ -33,7 +33,7 @@ export class ItemStack {
         if (!components) {
             this.components = new PatchComponentMap(item.getComponents());
         } else if (components instanceof Map) {
-            this.components = PatchComponentMap.create(item.getComponents(), components);
+            this.components = PatchComponentMap.from(item.getComponents(), components);
         } else {
             this.components = components;
         }

@@ -1,25 +1,25 @@
 import type {Codec} from "../serialization/Codec.ts";
 import type {PacketCodec} from "../network/codec/PacketCodec.ts";
 import {PacketCodecs} from "../network/codec/PacketCodecs.ts";
-import {Optional} from "../utils/Optional.ts";
 import {DataComponentType} from "./DataComponentType.ts";
 import {Identifier} from "../registry/Identifier.ts";
 import {Registries} from "../registry/Registries.ts";
 import {Codecs} from "../serialization/Codecs.ts";
 import {DataResult} from "../serialization/DataResult.ts";
 import {NbtCompound} from "../nbt/element/NbtCompound.ts";
+import {Removed} from "./Removed.ts";
 
 export class ComponentChange {
     public static readonly EMPTY: ComponentChanges = new Map();
     public static readonly CODEC: Codec<ComponentChanges> = Codecs.of(
-        value => {
+        input => {
             const compound = new NbtCompound();
-            for (const [type, optional] of value) {
-                if (type.codec === null || optional.isEmpty()) continue;
+            for (const [type, value] of input) {
+                if (type.codec === null || Removed.isRemoved(value)) continue;
                 const id = Registries.DATA_COMPONENT_TYPE.getId(type);
                 if (!id) continue;
 
-                const result = type.codec.encode(optional.get()).resultOrPartial();
+                const result = type.codec.encode(value).resultOrPartial();
                 if (result.isPresent()) {
                     compound.set(id.toString(), result.get());
                 }
@@ -28,7 +28,7 @@ export class ComponentChange {
         },
         input => {
             if (!(input instanceof NbtCompound)) {
-                return DataResult.err(`Expected NbtCompound, got ${input.type()}`);
+                return DataResult.err(`Expected NbtCompound, got ${input}`);
             }
             const map: ComponentChanges = new Map();
             for (const key of input.iterKeys()) {
@@ -46,7 +46,7 @@ export class ComponentChange {
 
                 const value = type.codec.decode(nbt).getOrNull();
                 if (value === null) continue;
-                map.set(type, Optional.of(value));
+                map.set(type, value);
             }
             return DataResult.ok(map);
         }
@@ -63,8 +63,8 @@ export class ComponentChange {
             let updateCount = 0;
             let removeCount = 0;
 
-            for (const optional of components.values()) {
-                if (optional.isPresent()) {
+            for (const value of components.values()) {
+                if (Removed.isNotRemoved(value)) {
                     updateCount++;
                 } else {
                     removeCount++;
@@ -74,16 +74,16 @@ export class ComponentChange {
             writer.writeVarUint(updateCount);
             writer.writeVarUint(removeCount);
 
-            for (const [componentType, optional] of components) {
-                if (optional.isPresent()) {
-                    DataComponentType.PACKET_CODEC.encode(writer, componentType);
-                    componentType.packetCodec.encode(writer, optional.get());
+            for (const [type, value] of components) {
+                if (Removed.isNotRemoved(value)) {
+                    DataComponentType.PACKET_CODEC.encode(writer, type);
+                    type.packetCodec.encode(writer, value);
                 }
             }
 
-            for (const [componentType, optional] of components) {
-                if (optional.isEmpty()) {
-                    DataComponentType.PACKET_CODEC.encode(writer, componentType);
+            for (const [type, value] of components) {
+                if (Removed.isRemoved(value)) {
+                    DataComponentType.PACKET_CODEC.encode(writer, type);
                 }
             }
         },
@@ -100,12 +100,12 @@ export class ComponentChange {
             for (let l = 0; l < updateCount; l++) {
                 const componentType = DataComponentType.PACKET_CODEC.decode(reader);
                 const value = componentType.packetCodec.decode(reader);
-                map.set(componentType, Optional.of(value));
+                map.set(componentType, value);
             }
 
             for (let l = 0; l < removeCount; l++) {
                 const componentType = DataComponentType.PACKET_CODEC.decode(reader);
-                map.set(componentType, Optional.empty());
+                map.set(componentType, Removed.INSTANCE);
             }
 
             return map;
@@ -113,4 +113,4 @@ export class ComponentChange {
     );
 }
 
-export type ComponentChanges = Map<DataComponentType<any>, Optional<any>>;
+export type ComponentChanges = Map<DataComponentType<any>, any>;

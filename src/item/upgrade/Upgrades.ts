@@ -14,6 +14,7 @@ export class Upgrades {
             Upgrade.builder()
                 .support([Items.EMP_WEAPON.registryEntry])
         );
+        Object.freeze(this);
     }
 
     private static register(name: string, builder: UpgradeBuilder) {

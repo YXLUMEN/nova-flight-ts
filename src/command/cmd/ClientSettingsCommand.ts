@@ -28,7 +28,7 @@ export class ClientSettingsCommand {
                                         .executes(ctx => {
                                             const ip = CommandUtil.assert(ctx, 'address', String);
                                             if (!validateIpv4(ip)) {
-                                                throw new IllegalArgumentError('\x1b[31mInvalidate IPv4');
+                                                throw new IllegalArgumentError('\x1b[91mInvalidate IPv4');
                                             }
                                             RuntimeConfig.serverHost = ip;
                                             ctx.source.addMessage(`Set address to: \x1b[32m"${ip}"`);
@@ -42,10 +42,10 @@ export class ClientSettingsCommand {
                                         .executes(ctx => {
                                             const port = CommandUtil.assert(ctx, 'port', Number);
                                             if (!Number.isSafeInteger(port)) {
-                                                throw new IllegalArgumentError(`\x1b[31mInvalid argument: "${port}", port must be an integer`);
+                                                throw new IllegalArgumentError(`\x1b[91mInvalid argument: "${port}", port must be an integer`);
                                             }
                                             if (port < 0 || port > 65535) {
-                                                throw new IllegalArgumentError("\x1b[31mPort must in 0-65535");
+                                                throw new IllegalArgumentError("\x1b[91mPort must in 0-65535");
                                             }
                                             RuntimeConfig.port = port;
                                             ctx.source.addMessage(`Set port: \x1b[32m"${port}"`);
@@ -64,7 +64,7 @@ export class ClientSettingsCommand {
                                             }
                                             openOnLan(bl).then(success => {
                                                 if (success) return;
-                                                ctx.source.addMessage(bl ? '\x1b[31mCannot open on LAN' : '\x1b[31mCannot close port');
+                                                ctx.source.addMessage(bl ? '\x1b[91mCannot open on LAN' : '\x1b[91mCannot close port');
                                             });
                                         })
                                 )
@@ -90,10 +90,10 @@ export class ClientSettingsCommand {
                                         .executes(ctx => {
                                             const playerName = CommandUtil.assert(ctx, 'playerName', String);
                                             if (playerName.length < 1) {
-                                                throw new IllegalArgumentError('\x1b[31mPlayer name cannot be empty');
+                                                throw new IllegalArgumentError('\x1b[91mPlayer name cannot be empty');
                                             }
                                             if (playerName.length > 64) {
-                                                throw new IllegalArgumentError('\x1b[31mPlayer name cannot longer then 64 char');
+                                                throw new IllegalArgumentError('\x1b[91mPlayer name cannot longer then 64 char');
                                             }
                                             if (__TEST_MULTIPLAYER__) {
                                                 uuidFromString(playerName).then(uuid => {
@@ -116,7 +116,7 @@ export class ClientSettingsCommand {
                                             const fps = CommandUtil.assert(ctx, 'int', Number);
                                             const result = Settings.FPS.set(fps);
                                             if (result.isErr()) {
-                                                ctx.source.addMessage(`\x1b[31mInvalid argument: "${fps}", value must be an integer and between 1-240`);
+                                                ctx.source.addMessage(`\x1b[91mInvalid argument: "${fps}", value must be an integer and between 1-240`);
                                                 return;
                                             }
 

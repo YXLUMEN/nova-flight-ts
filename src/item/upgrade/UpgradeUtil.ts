@@ -14,4 +14,7 @@ export class UpgradeUtil {
         stack.set(DataComponents.UPGRADES, upgrades);
         return upgrades;
     }
+
+    public static resolve(_stack: ItemStack,) {
+    }
 }

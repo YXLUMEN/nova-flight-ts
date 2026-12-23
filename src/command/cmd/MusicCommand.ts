@@ -139,7 +139,7 @@ export class MusicCommand {
                                     const volume = Number(arg.result);
                                     const result = Settings.MUSIC_VOLUME.set(volume);
                                     if (result.isErr()) {
-                                        ctx.source.addMessage(`\x1b[31mVolume must be between 0.0 and 1.0`);
+                                        ctx.source.addMessage(`\x1b[91mVolume must be between 0.0 and 1.0`);
                                         return;
                                     }
                                     ctx.source.addMessage(`Set volume to \x1b[32m"${volume.toFixed(2)}"`);

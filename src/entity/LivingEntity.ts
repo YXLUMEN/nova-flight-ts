@@ -96,13 +96,13 @@ export abstract class LivingEntity extends Entity {
             this.prevYaw += TAU;
         }
 
-        this.tickCramming();
+        this.pushEntities();
     }
 
     protected tickAi(): void {
     }
 
-    protected tickCramming(): void {
+    protected pushEntities(): void {
         const entities = this.getWorld()
             .searchOtherEntities(this, this.getBoundingBox(), entity => entity.isPushAble())
             .take(32); // 过多实体进行挤压反而观察不出挤压效果,并且开销过大

@@ -25,7 +25,7 @@ export class CommandBarCommand {
                         .executes(async ctx => {
                             const result = await ctx.source.client.clientCommandManager.dumpHistory();
                             if (result.isErr()) {
-                                ctx.source.addMessage(`\x1b[31mFail to get history: ${result.unwrapErr()}`);
+                                ctx.source.addMessage(`\x1b[91mFail to get history: ${result.unwrapErr()}`);
                                 return;
                             }
                             try {
@@ -33,7 +33,7 @@ export class CommandBarCommand {
                                 await writeTextFile(file, result.unwrap());
                                 ctx.source.addMessage(`Success dump to "${file}"`);
                             } catch (err) {
-                                ctx.source.addMessage(`\x1b[31mFail to dump: ${err}`);
+                                ctx.source.addMessage(`\x1b[91mFail to dump: ${err}`);
                             }
                         })
                 )

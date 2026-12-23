@@ -21,7 +21,7 @@
     max-height: 60%;
     left: 0;
     bottom: 32px;
-    padding: 12px 12px 0 0;
+    padding: 12px 8px 0 0;
 
     overflow: hidden;
     overflow-y: auto;
@@ -30,9 +30,22 @@
     user-select: text;
 }
 
+.command-panel::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+}
+
+.command-panel::-webkit-scrollbar-thumb {
+    background-color: rgb(255 255 255 / 0.5);
+}
+
 .command-panel.hidden {
     pointer-events: none;
     overflow-y: visible;
+}
+
+.command-panel.hidden::-webkit-scrollbar {
+    display: none;
 }
 
 /* 单条通知 */

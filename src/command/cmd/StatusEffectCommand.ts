@@ -63,12 +63,12 @@ export class StatusEffectCommand {
 
         const duration = durationResult ? Number(durationResult.result) : 10;
         if (!Number.isSafeInteger(duration) || duration < -1) {
-            throw new IllegalArgumentError("\x1b[31mExpected a <duration> to be integer and not smaller than -1");
+            throw new IllegalArgumentError("\x1b[91mExpected a <duration> to be integer and not smaller than -1");
         }
 
         const amplifier = amplifierResult ? Number(amplifierResult.result) : 0;
         if (!Number.isSafeInteger(amplifier) || amplifier < 0 || amplifier > 255) {
-            throw new IllegalArgumentError("\x1b[31mExpected a <amplifier> must in [0,255]");
+            throw new IllegalArgumentError("\x1b[91mExpected a <amplifier> must in [0,255]");
         }
 
         const effect = Registries.STATUS_EFFECT.getEntryById(effectId);

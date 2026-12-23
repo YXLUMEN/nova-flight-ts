@@ -1,129 +1,140 @@
 import {plainRGB} from "./util.ts";
 
-const REGEX = /\x1b\[([0-9;:]*)m|%c#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4});/g;
+const REGEX = /\x1b\[([0-9;:]*)m|%([cb])#(?:([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})|);/g;
 const NUM_REG = /^\d+$/;
 
 export class AnsiParser {
-    // \x1b[xm or %c#xxx;
+    // \x1b[x;xm / %c#xxx; / %b#xxx
     public static parseToElement(msg: string): HTMLDivElement {
         const container = document.createElement('div');
+        const state = new AnsiStyleState();
 
         let lastIndex = 0;
-        let currentColor: string | null = null;
-
         let match: RegExpExecArray | null;
         REGEX.lastIndex = 0;
         while ((match = REGEX.exec(msg)) !== null) {
-            // 添加前一段普通文本
+            // Add the previous paragraph of plain text
             if (match.index > lastIndex) {
                 const text = msg.slice(lastIndex, match.index);
-                container.appendChild(this.createSpan(text, currentColor));
+                container.appendChild(this.createSpan(text, state));
             }
 
-            currentColor = match[1] !== undefined
-                ? this.applySgr(match[1], currentColor)
-                : `#${match[2]!}`;
+            if (match[1] !== undefined) {
+                this.applySgr(match[1], state);
+            } else {
+                const color = match[3] === undefined ? null : `#${match[3]}`;
+                state.set(color, match[2] === 'c' ? 38 : 48);
+            }
             lastIndex = REGEX.lastIndex;
         }
 
-        // 添加最后一段文本
+        // Add the last paragraph of text
         if (lastIndex < msg.length) {
             const text = msg.slice(lastIndex);
-            container.appendChild(this.createSpan(text, currentColor));
+            container.appendChild(this.createSpan(text, state));
         }
 
         return container;
     }
 
-    private static applySgr(parameters: string, currentColor: string | null): string | null {
-        // ESC[m 等价于 ESC[0m.
-        if (parameters === '') return null;
+    private static applySgr(parameters: string, state: AnsiStyleState): void {
+        // ESC[m equal to ESC[0m.
+        if (parameters === '') {
+            state.reset();
+            return;
+        }
 
         const codes = parameters.split(';');
-        let color = currentColor;
-
         for (let i = 0; i < codes.length; i++) {
             const parameter = codes[i]!;
 
             if (parameter.includes(':')) {
-                const colonColor = this.parseColonColor(parameter);
-                if (colonColor !== undefined) color = colonColor;
+                this.applyColonColor(parameter, state);
                 continue;
             }
 
             const code = parameter === '' ? 0 : this.parseNumber(parameter);
             if (code === null) continue;
 
-            if (code === 0 || code === 39) {
-                color = null;
+            if (code === 0) {
+                state.reset();
+            } else if (code === 39) {
+                state.foreground = null;
+            } else if (code === 49) {
+                state.background = null;
             } else if (code >= 30 && code <= 37) {
-                color = this.colorFromAnsi16(code - 30);
+                state.foreground = this.colorFromAnsi16(code - 30);
             } else if (code >= 90 && code <= 97) {
-                color = this.colorFromAnsi16(code - 90 + 8);
+                state.foreground = this.colorFromAnsi16(code - 90 + 8);
+            } else if (code >= 40 && code <= 47) {
+                state.background = this.colorFromAnsi16(code - 40);
+            } else if (code >= 100 && code <= 107) {
+                state.background = this.colorFromAnsi16(code - 100 + 8);
             } else if (code === 38 || code === 48) {
-                const foreground = code === 38;
                 const mode = codes[i + 1];
-
                 if (mode !== '5' && mode !== '2') continue;
 
-                // 消费扩展颜色自己的参数, 避免把 RGB 数值当成下一条 SGR 指令.
+                // Consumption mode and its parameters; skip illegal parameters
                 i++;
                 const argumentCount = mode === '5' ? 1 : 3;
-                const values: (number | null)[] = [];
-                for (let j = 0; j < argumentCount && i + 1 < codes.length; j++) {
+                const argumentsStart = i + 1;
+                let available = 0;
+                while (available < argumentCount && i + 1 < codes.length) {
                     i++;
-                    values.push(this.parseNumber(codes[i]!));
+                    available++;
                 }
+                if (available !== argumentCount) continue;
 
-                if (values.length !== argumentCount || values.includes(null) || !foreground) {
-                    continue;
-                }
-
-                if (mode === '5') {
-                    const index = values[0]!;
-                    if (index <= 255) color = this.colorFrom256(index);
-                } else {
-                    const [red, green, blue] = values;
-                    if (red! <= 255 && green! <= 255 && blue! <= 255) {
-                        color = plainRGB(red!, green!, blue!);
-                    }
-                }
+                const color = this.colorFromExtendedArgs(codes, mode, argumentsStart);
+                if (color === null) continue;
+                state.set(color, code);
             }
         }
-
-        return color;
     }
 
-    /**
-     * 冒号形式的扩展颜色,例如 `38:2::255:0:0` 或 `38:5:196`.
-     * 返回 undefined 表示忽略该参数,返回 null 表示重置.
-     */
-    private static parseColonColor(parameter: string): string | null | undefined {
-        const parts = parameter.split(':');
-        const code = parts.length >= 2 ? this.parseNumber(parts[0]!) : null;
-        if (code !== 38 && code !== 48) return undefined;
+    private static colorFromExtendedArgs(
+        codes: string[],
+        mode: '2' | '5',
+        start: number,
+    ): string | null {
+        if (mode === '5') {
+            const index = this.parseNumber(codes[start]!);
+            return index !== null && index <= 255 ? this.colorFrom256(index) : null;
+        }
 
-        const foreground = code === 38;
+        const red = this.parseNumber(codes[start]!);
+        const green = this.parseNumber(codes[start + 1]!);
+        const blue = this.parseNumber(codes[start + 2]!);
+        if (red === null || green === null || blue === null) return null;
+        if (red > 255 || green > 255 || blue > 255) return null;
+        return plainRGB(red, green, blue);
+    }
+
+    private static applyColonColor(parameter: string, state: AnsiStyleState): void {
+        const parts = parameter.split(':');
+        const code = this.parseNumber(parts[0] ?? '');
+        if (code !== 38 && code !== 48) return;
+
+        let color: string;
         if (parts[1] === '5') {
             const index = parts.length >= 3 ? this.parseNumber(parts[2]!) : null;
-            if (index === null || index > 255) return undefined;
-            return foreground ? this.colorFrom256(index) : undefined;
+            if (index === null || index > 255) return;
+            color = this.colorFrom256(index);
+        } else if (parts[1] === '2' && parts.length >= 5) {
+            // ITU T.416 允许在模式与 RGB 之间带一个可选的色彩空间参数
+            const start = parts.length - 3;
+            const red = this.parseNumber(parts[start] ?? '');
+            const green = this.parseNumber(parts[start + 1] ?? '');
+            const blue = this.parseNumber(parts[start + 2] ?? '');
+            if (red === null || green === null || blue === null) return;
+            if (red > 255 || green > 255 || blue > 255) return;
+            color = plainRGB(red, green, blue);
+        } else {
+            return;
         }
 
-        if (parts[1] === '2' && parts.length >= 5) {
-            if (!foreground) return undefined;
-
-            // ITU T.416 允许在模式与 RGB 之间带一个可选的色彩空间参数.
-            const [redParameter, greenParameter, blueParameter] = parts.slice(-3);
-            const red = this.parseNumber(redParameter ?? '');
-            const green = this.parseNumber(greenParameter ?? '');
-            const blue = this.parseNumber(blueParameter ?? '');
-            if (red === null || green === null || blue === null) return undefined;
-            if (red > 255 || green > 255 || blue > 255) return undefined;
-            return plainRGB(red, green, blue);
-        }
-
-        return undefined;
+        if (code === 38) state.foreground = color;
+        else state.background = color;
     }
 
     /**
@@ -172,10 +183,31 @@ export class AnsiParser {
         return Number.isSafeInteger(number) ? number : null;
     }
 
-    private static createSpan(text: string, color: string | null): HTMLSpanElement {
+    private static createSpan(text: string, state: AnsiStyleState): HTMLSpanElement {
         const span = document.createElement('span');
         span.textContent = text;
-        if (color) span.style.color = color;
+        state.apply(span);
         return span;
+    }
+}
+
+class AnsiStyleState {
+    public foreground: string | null = null;
+    public background: string | null = null;
+
+    public set(color: string | null, code: number): void {
+        if (code === 38) this.foreground = color;
+        else if (code === 48) this.background = color;
+    }
+
+    public reset(): void {
+        this.foreground = null;
+        this.background = null;
+    }
+
+    public apply(element: HTMLElement) {
+        const style = element.style;
+        if (this.foreground) style.color = this.foreground;
+        if (this.background) style.backgroundColor = this.background;
     }
 }

@@ -22,11 +22,11 @@ export class WorldDifficultCommand {
                             argument<T, number>('difficult', IntArgumentType.int())
                                 .executes(ctx => {
                                     const arg = ctx.args.get('difficult');
-                                    if (!arg) throw new Error('\x1b[31m<int> is required');
+                                    if (!arg) throw new Error('\x1b[91m<int> is required');
 
                                     const int = Number(arg.result);
-                                    if (!Number.isSafeInteger(int)) throw new IllegalArgumentError('\x1b[31mInvalid argument, must be a integer');
-                                    if (int < 0 || int > 16) throw new IllegalArgumentError('\x1b[31mInvalid argument, int must in [0,16]');
+                                    if (!Number.isSafeInteger(int)) throw new IllegalArgumentError('\x1b[91mInvalid argument, must be a integer');
+                                    if (int < 0 || int > 16) throw new IllegalArgumentError('\x1b[91mInvalid argument, int must in [0,16]');
 
                                     const world = ctx.source.getWorld();
                                     if (world) world.setDifficulty(int);
