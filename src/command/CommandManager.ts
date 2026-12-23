@@ -19,13 +19,13 @@ export abstract class CommandManager {
             const context = contextBuilder.build(command);
             const lastNode = context.nodes.at(-1);
             if (!lastNode) {
-                throw Error(`\x1b[31mNo such command: "${command}"`);
+                throw Error(`\x1b[91mNo such command: "${command}"`);
             }
             const node = lastNode.node;
             const cmd = node.getCommand();
             if (!cmd) {
                 if (parseResults.exceptions.size > 0) throw null;
-                throw Error(`\x1b[31mCommand "${node.getName()}" is not executable, with command: "${command}"`);
+                throw Error(`\x1b[91mCommand "${node.getName()}" is not executable, with command: "${command}"`);
             }
 
             if (parseResults.reader.canRead()) {
@@ -35,7 +35,7 @@ export abstract class CommandManager {
             const result = cmd(context) as unknown;
             if (result instanceof Promise) {
                 const output = parseResults.context.source.outPut;
-                result.catch(err => output.sendMessage(`\x1b[31m${err?.message ?? err}`));
+                result.catch(err => output.sendMessage(`\x1b[91m${err?.message ?? err}`));
             }
         } catch (err) {
             console.error(`Failed to execute command for command "${command}": ${err}`);
@@ -55,7 +55,7 @@ export abstract class CommandManager {
     }
 
     protected unconsumed<T extends CommandSource>(parseResults: ParseResults<T>): string {
-        return `\x1b[31mIncorrect argument at position ${parseResults.reader.getCursor()}: "${parseResults.reader.getRemaining().trim()}"`;
+        return `\x1b[91mIncorrect argument at position ${parseResults.reader.getCursor()}: "${parseResults.reader.getRemaining().trim()}"`;
     }
 
     public abstract registry(source: CommandSource): void;

@@ -31,7 +31,7 @@ export class ItemCodec {
 
             const item = ItemCodec.ITEM_PACKET_CODEC.decode(reader).getValue();
             const componentChanges = ComponentChange.PACKET_CODEC.decode(reader);
-            return new ItemStack(item, count, PatchComponentMap.create(item.getComponents(), componentChanges));
+            return new ItemStack(item, count, PatchComponentMap.from(item.getComponents(), componentChanges));
         }
     );
     public static readonly LIST_PACKET_CODEC = PacketCodecs.setOf(this.PACKET_CODEC);

@@ -37,7 +37,7 @@ export class LangCommand {
                                 return;
                             }
 
-                            ctx.source.addMessage(`Fail to load lang \x1b[31m${lang}`);
+                            ctx.source.addMessage(`Fail to load lang \x1b[91m${lang}`);
                             await Log.warn(`Could not load lang ${err}`);
                         })
                         .suggests({

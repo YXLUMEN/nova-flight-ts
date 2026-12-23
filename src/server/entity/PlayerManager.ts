@@ -50,8 +50,8 @@ export class PlayerManager {
 
         this.uuidToPlayer.set(profile.clientId, player);
         this.sessionToPlayer.set(profile.sessionId, player);
+        world.getServer().setPause(false);
         if (this.uuidToPlayer.size > 1) {
-            world.getServer().setPause(false);
             this.server.isMultiPlayer = true;
         }
 

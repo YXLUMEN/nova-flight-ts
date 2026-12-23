@@ -34,7 +34,7 @@ export class RemotePlayerEntity extends PlayerEntity {
         }
         this.velocityRef.multiply(0.9);
 
-        this.tickCramming();
+        this.pushEntities();
     }
 
     public override setVelocityClient(x: number, y: number) {

@@ -1,6 +1,8 @@
 import type {Consumer, Predicate, Return, Supplier} from "../type/types.ts";
+import type {Comparable} from "../type/Comparable.ts";
+import {hashObject} from "./hash.ts";
 
-export class Optional<T> {
+export class Optional<T> implements Comparable {
     private static readonly EMPTY = Object.freeze(new Optional(null)) as Optional<null>;
     private readonly value: T;
 
@@ -61,9 +63,7 @@ export class Optional<T> {
     }
 
     public filter(predicate: Predicate<T>): Optional<T> {
-        if (this.isEmpty()) {
-            return this;
-        }
+        if (this.isEmpty()) return this;
         return predicate(this.value) ? this : Optional.empty();
     }
 
@@ -76,10 +76,7 @@ export class Optional<T> {
     }
 
     public or(supplier: Supplier<Optional<T>>): Optional<T> {
-        if (this.isPresent()) {
-            return this;
-        }
-        return supplier();
+        return this.isPresent() ? this : supplier();
     }
 
     public orElse(other: T) {
@@ -92,5 +89,14 @@ export class Optional<T> {
 
     public getOrNull() {
         return this.value ?? null;
+    }
+
+    public hashCode(): number {
+        return hashObject(this.value);
+    }
+
+    public equals(other: unknown): boolean {
+        if (other === this) return true;
+        return other instanceof Optional ? this.value === other.value : false;
     }
 }

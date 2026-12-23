@@ -278,6 +278,7 @@ export class NovaFlightClient {
         this.world?.close();
         this.world = null;
         this.player = null;
+        this.isMultiplayer = false;
 
         // reset loop
         this.last = 0;
@@ -336,6 +337,7 @@ export class NovaFlightClient {
             this.playing = true;
             this.runTick(0);
         }
+        if (!this.isIntegrated) this.isMultiplayer = true;
 
         appEvent.emit(new GameStart());
         this.window.canvas.style.cursor = 'none';

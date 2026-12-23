@@ -423,7 +423,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
             const context = contextBuilder.build(command);
             const lastNode = context.nodes.at(-1);
             if (!lastNode) {
-                this.commandPanel.addPlainMessage(`\x1b[31mNo such command: "${command}"`);
+                this.commandPanel.addPlainMessage(`\x1b[91mNo such command: "${command}"`);
                 return;
             }
 
@@ -437,7 +437,7 @@ export class ClientCommandManager extends CommandManager implements EventListene
 
                 const result = cmd(context) as unknown;
                 if (result instanceof Promise) {
-                    result.catch(err => this.commandPanel.addPlainMessage(`\x1b[31m${err?.message ?? err}`));
+                    result.catch(err => this.commandPanel.addPlainMessage(`\x1b[91m${err?.message ?? err}`));
                 }
                 return;
             }
@@ -449,11 +449,11 @@ export class ClientCommandManager extends CommandManager implements EventListene
 
             if (requiredArgs.length > 0) {
                 this.commandPanel.addPlainMessage(
-                    `\x1b[31mMust provide at least one argument: "${requiredArgs.join('|')}"`);
+                    `\x1b[91mMust provide at least one argument: "${requiredArgs.join('|')}"`);
                 return;
             }
 
-            this.commandPanel.addPlainMessage(`\x1b[31mCommand "${node.getName()}" is not executable, with command: "${command}"`);
+            this.commandPanel.addPlainMessage(`\x1b[91mCommand "${node.getName()}" is not executable, with command: "${command}"`);
         } catch (err) {
             console.error(`[Client] Failed to execute command for command "${command}": ${err}`);
 
