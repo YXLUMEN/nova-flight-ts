@@ -20,6 +20,7 @@ export class BGMManager {
         Audios.MOOG_CITY,
         Audios.FLOATING_TREES,
         Audios.DEEP_SPACE_TRAVELS,
+        Audios.UNDINE_EMBRACE,
     ]);
     private static readonly BOSS_PHASE = new SoundQueue([
         Audios.NO_MERCY,
@@ -27,6 +28,8 @@ export class BGMManager {
         Audios.DUST2DUST,
         Audios.THE_FINAL_ASCENT,
         Audios.TROPIC_THUNDER,
+        Audios.DETECTION,
+        Audios.BATTLE_PLAN,
     ]);
 
     public static init() {

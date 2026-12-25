@@ -37,6 +37,9 @@ export class Audios {
     public static readonly UNIVERSAL_COLLAPSE = this.register('universal_collapse');
     public static readonly THE_TALE_OF_A_CRUEL_WORLD = this.register('the_tale_of_a_cruel_world');
     public static readonly DEEP_SPACE_TRAVELS = this.register('deep_space_travels');
+    public static readonly BATTLE_PLAN = this.register('battle_plan');
+    public static readonly DETECTION = this.register('detection');
+    public static readonly UNDINE_EMBRACE = this.register('undine_embrace');
 
     private static register(id: string) {
         const identifier = Identifier.ofVanilla(id);

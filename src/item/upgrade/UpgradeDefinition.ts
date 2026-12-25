@@ -6,7 +6,7 @@ import {Codecs} from "../../serialization/Codecs.ts";
 import {Registries} from "../../registry/Registries.ts";
 
 export class UpgradeDefinition {
-    public static readonly CODEC = Codecs.plain(
+    public static readonly MAP_CODEC = Codecs.plain(
         Codecs.group<UpgradeDefinition>(
             Codecs.optionField('supported', Codecs.setOf(Codecs.registry(Registries.ITEM))).forNullable(val => val.supported),
             Codecs.optionField('exclusive', Codecs.setOf(Codecs.registry(Registries.UPGRADE))).forNullable(val => val.exclusive),

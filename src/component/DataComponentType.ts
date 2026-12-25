@@ -15,6 +15,11 @@ export class DataComponentType<T> {
         Object.freeze(this);
     }
 
+    public codecOrThrow() {
+        if (!this.codec) throw new Error('Not a persistent component', {cause: this});
+        return this.codec;
+    }
+
     public static builder<T>(): ComponentBuilder<T> {
         return new ComponentTypeBuilder<T>();
     }

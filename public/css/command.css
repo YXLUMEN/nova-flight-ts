@@ -4,11 +4,16 @@
     --cmd-text: #e6e9ef;
     --cmd-muted: #c9cbd8;
     --cmd-warn: #ffcc66;
+    --cmd-font: "JetBrains Mono", Consolas, Monaco, "Andale Mono", "Lucida Console", "Microsoft YaHei UI", monospace;
 }
 
 /* page-section 代理 */
 .command-bar-proxy {
     display: none;
+}
+
+.command-panel, .command-bar {
+    font-family: var(--cmd-font), monospace;
 }
 
 /* 消息面板 */
@@ -114,7 +119,7 @@
     border-radius: 4px;
     outline: none;
     padding: 0 8px;
-    font-family: Consolas, Monaco, "Andale Mono", "Lucida Console", monospace;
+    font-family: var(--cmd-font), monospace;
 }
 
 /* 建议弹窗 */
@@ -136,8 +141,6 @@
     min-width: 80px;
     padding: 3px 6px;
     color: var(--cmd-muted);
-    /*content-visibility: auto;*/
-    /*contain-intrinsic-size: auto 25px;*/
 }
 
 .suggestion-popup .suggestion-item.active {

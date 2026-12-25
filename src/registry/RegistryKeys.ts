@@ -30,6 +30,7 @@ export class RegistryKeys {
     public static readonly PARTICLES: RegistryKey<Registry<ParticleEffectType>> = this.of('particle');
     public static readonly MUTATION: RegistryKey<Registry<MutationType<any>>> = this.of('mutation');
     public static readonly UPGRADE: RegistryKey<Registry<Upgrade>> = this.of('upgrade');
+    public static readonly UPGRADE_COMPONENT_TYPE: RegistryKey<Registry<DataComponentType<any>>> = this.of('upgrade_component_type');
 
     private static of<T>(id: string): RegistryKey<T> {
         return RegistryKey.ofRegistry(Identifier.ofVanilla(id));

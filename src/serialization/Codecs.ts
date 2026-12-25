@@ -32,6 +32,8 @@ import {NbtStringArray} from "../nbt/element/NbtStringArray.ts";
 import {NbtEnd} from "../nbt/element/NbtEnd.ts";
 import {PlaintFieldCodec} from "./codec/PlaintFieldCodec.ts";
 import {MapRecordCodec} from "./codec/MapRecordCodec.ts";
+import {MapCodecImpl} from "./codec/MapCodecImpl.ts";
+import {DispatchedMapCodec} from "./codec/DispatchedMapCodec.ts";
 
 export class Codecs {
     public static readonly INT8: Codec<number> = Codecs.of(
@@ -168,6 +170,13 @@ export class Codecs {
         );
     }
 
+    public static xmap<A, B>(codec: MapCodec<A>, to: Return<A, B>, from: Return<B, A>): MapCodec<B> {
+        return new MapCodecImpl(
+            (value, prefix) => codec.encode(from(value), prefix),
+            input => codec.decode(input).map(to),
+        );
+    }
+
     public static range(codec: Codec<number>, min: number, max: number): Codec<number> {
         return Codecs.of(
             value => value < min || value > max
@@ -211,13 +220,19 @@ export class Codecs {
         return Codecs.map(Codecs.listOf(elementCodec, min, max), (v: A[]) => new Set(v), Array.from);
     }
 
-    public static mapOf<K, V>(keyCodec: Codec<K>, valueCodec: Codec<V>): Codec<Map<K, V>> {
+    public static mapRecord<K, V>(keyCodec: Codec<K>, valueCodec: Codec<V>): Codec<Map<K, V>> {
         const codec = new MapRecordCodec(keyCodec, valueCodec);
         return Codecs.of(
             value => codec.encode(value, new NbtCompound()),
-            input => input instanceof NbtCompound
-                ? codec.decode(input)
-                : DataResult.err(() => `MapRecord expected NbtCompound, got ${input}`),
+            input => codec.decode(input),
+        );
+    }
+
+    public static dispatchMap<K, V>(keyCodec: Codec<K>, valueCodec: Return<K, Codec<V>>): Codec<Map<K, V>> {
+        const codec = new DispatchedMapCodec(keyCodec, valueCodec);
+        return Codecs.of(
+            value => codec.encode(value, new NbtCompound()),
+            input => codec.decode(input),
         );
     }
 
@@ -268,6 +283,14 @@ export class Codecs {
 
     public static optionField<A>(key: string, codec: Codec<A>): OptionalFieldCodec<A> {
         return new OptionalFieldCodec(key, codec);
+    }
+
+    public static defaultField<A>(key: string, codec: Codec<A>, defaultValue: A): MapCodec<A> {
+        return Codecs.xmap(
+            Codecs.optionField(key, codec),
+            val => val.orElse(defaultValue),
+            val => val === defaultValue ? Optional.empty() : Optional.of(val)
+        );
     }
 
     /**

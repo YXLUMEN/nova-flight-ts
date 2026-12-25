@@ -371,6 +371,24 @@
       "source": "Stellaris Digital Soundtrack"
     },
     {
+      "path": "audios/battle_plan.ogg",
+      "tier": "unowned",
+      "author": "Elecrystal",
+      "source": "Dyson Sphere Program - Soundtrack"
+    },
+    {
+      "path": "audios/detection.ogg",
+      "tier": "unowned",
+      "author": "Elecrystal",
+      "source": "Dyson Sphere Program - Soundtrack"
+    },
+    {
+      "path": "audios/undine_embrace.ogg",
+      "tier": "unowned",
+      "author": "Elecrystal",
+      "source": "Dyson Sphere Program - Soundtrack"
+    },
+    {
       "path": "textures/**",
       "tier": "unowned"
     },

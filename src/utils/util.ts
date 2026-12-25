@@ -146,6 +146,9 @@ export function funName(fn: Function) {
 export function empty(): void {
 }
 
+export function* emptyIter() {
+}
+
 export function any(): boolean {
     return true;
 }

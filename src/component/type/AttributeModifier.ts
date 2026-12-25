@@ -9,11 +9,17 @@ export const enum Operation {
     MULTIPLY,
 }
 
+export function isOperation(op: unknown): op is Operation {
+    if (typeof op !== 'number') return false;
+    if (!Number.isInteger(op)) return false;
+    return op === Operation.ADD || op === Operation.MULTIPLY;
+}
+
 export class AttributeModifier {
     public static readonly CODEC: Codec<AttributeModifier> = Codecs.group<AttributeModifier>(
         Codecs.field('id', Identifier.CODEC).for(val => val.id),
         Codecs.field('amount', Codecs.filter(Codecs.DOUBLE, Number.isFinite)).for(val => val.amount),
-        Codecs.field('operation', Codecs.INT8).for(val => val.operation),
+        Codecs.field('operation', Codecs.filter(Codecs.INT8, isOperation)).for(val => val.operation),
     ).apply(AttributeModifier.new);
 
     public static readonly PACKET_CODEC: PacketCodec<AttributeModifier> = PacketCodecs.adapt3(

@@ -79,5 +79,14 @@
   },
   "deep_space_travels": {
     "file": "nova-flight:/deep_space_travels.ogg"
+  },
+  "battle_plan": {
+    "file": "nova-flight:/battle_plan.ogg"
+  },
+  "detection": {
+    "file": "nova-flight:/detection.ogg"
+  },
+  "undine_embrace": {
+    "file": "nova-flight:/undine_embrace.ogg"
   }
 }
