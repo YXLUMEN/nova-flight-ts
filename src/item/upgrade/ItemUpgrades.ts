@@ -10,7 +10,7 @@ export class ItemUpgrades {
     public static readonly EMPTY = new ItemUpgrades(new Map());
 
     public static readonly CODEC: Codec<ItemUpgrades> = Codecs.map(
-        Codecs.mapOf(Upgrade.CODEC, Codecs.range(Codecs.INT16, 0, 255)),
+        Codecs.mapRecord(Upgrade.CODEC, Codecs.range(Codecs.INT16, 0, 255)),
         val => new ItemUpgrades(val),
         val => val.upgrades,
     );

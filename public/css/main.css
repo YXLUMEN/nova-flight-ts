@@ -27,7 +27,7 @@
     --caret: #ffffff;
     --background: radial-gradient(1200px 800px at 50% 50%, #1a2032 0%, transparent 60%), #0e1220;
     --font-section: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --font-default: Consolas, Monaco, "Andale Mono", "Lucida Console", monospace;
+    --font-default: Consolas, Monaco, "Andale Mono", "Lucida Console", "Microsoft YaHei UI", monospace;
 }
 
 /*
@@ -79,6 +79,10 @@ html, body {
     font-weight: 600;
 }
 
+.inventory-proxy {
+    display: none;
+}
+
 @font-face {
     font-family: "Minecraft";
     src: url("/font/minecraft.woff") format("woff");
@@ -86,6 +90,30 @@ html, body {
     font-style: normal;
 }
 
-.inventory-proxy {
-    display: none;
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/font/JetBrainsMono-Regular.woff2") format("woff");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/font/JetBrainsMono-Italic.woff2") format("woff");
+    font-weight: normal;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/font/JetBrainsMono-Bold.woff2") format("woff");
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/font/JetBrainsMono-BoldItalic.woff2") format("woff");
+    font-weight: bold;
+    font-style: italic;
 }

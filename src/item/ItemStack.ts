@@ -12,14 +12,14 @@ import type {Random} from "../utils/math/random/Random.ts";
 import type {Upgrade} from "./upgrade/Upgrade.ts";
 import {clamp} from "../utils/math/math.ts";
 import {Items} from "./Items.ts";
-import {SimpleComponentMap} from "../component/SimpleComponentMap.ts";
 import {DataComponents} from "../component/DataComponents.ts";
 import {PatchComponentMap} from "../component/PatchComponentMap.ts";
 import {UpgradeUtil} from "./upgrade/UpgradeUtil.ts";
+import {EmptyComponent} from "../component/EmptyComponent.ts";
 
 export class ItemStack {
     // @ts-ignore
-    public static readonly EMPTY = new ItemStack(null, 0, SimpleComponentMap.EMPTY);
+    public static readonly EMPTY = new ItemStack(null, 0, EmptyComponent.INSTANCE);
 
     private readonly item: Item | null;
     private readonly components: PatchComponentMap;

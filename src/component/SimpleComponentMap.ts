@@ -1,52 +1,47 @@
-import type {DataComponentType} from "./DataComponentType.ts";
+import {type DataComponentType} from "./DataComponentType.ts";
 import type {ComponentMap} from "./ComponentMap.ts";
 import {mapsEqual} from "../utils/collection/equal.ts";
+import {hashMap} from "../utils/hash.ts";
 
 export class SimpleComponentMap implements ComponentMap {
-    public static readonly EMPTY = new SimpleComponentMap(null);
+    public readonly map: Map<DataComponentType<any>, any>;
 
-    private readonly prototype: Map<DataComponentType<any>, any>;
-
-    public constructor(components: ComponentMap | null = null) {
-        this.prototype = components ? new Map(components.getComponents()) : new Map();
+    public constructor(map: Map<DataComponentType<any>, any> | null = null) {
+        this.map = map ? map : new Map();
     }
 
     public get<T>(type: DataComponentType<T>): T | null {
-        return this.prototype.get(type) ?? null;
+        return this.map.get(type) ?? null;
     }
 
     public set<T>(type: DataComponentType<T>, value: T | null): void {
-        this.prototype.set(type, value);
+        this.map.set(type, value);
     }
 
     public has<T>(type: DataComponentType<T>): boolean {
-        return this.prototype.has(type);
+        return this.map.has(type);
     }
 
     public getOr<T>(type: DataComponentType<T>, fallback: T): T {
-        const component = this.prototype.get(type);
+        const component: T | undefined = this.map.get(type);
         return component !== undefined ? component : fallback;
     }
 
-    public contains(type: DataComponentType<any>): boolean {
-        return this.get(type) != null;
-    }
-
     public size(): number {
-        return this.prototype.size;
+        return this.map.size;
     }
 
-    public copy() {
-        return new SimpleComponentMap(this);
+    public iter(): Iterable<[DataComponentType<any>, any]> {
+        return this.map.entries();
+    }
+
+    public hashCode(): number {
+        return hashMap(this.map);
     }
 
     public equals(o: Object): boolean {
         return this === o ? true :
             o instanceof SimpleComponentMap &&
-            mapsEqual(this.prototype, o.prototype);
-    }
-
-    public getComponents(): Map<DataComponentType<any>, any> {
-        return this.prototype;
+            mapsEqual(this.map, o.map);
     }
 }
