@@ -128,7 +128,7 @@ export class PatchComponentMap implements ComponentMap, Comparable {
         }
     }
 
-    public getChanges(): ComponentChanges {
+    public asPatch(): ComponentChanges {
         if (this.patch.size === 0) {
             return ComponentChange.EMPTY;
         }

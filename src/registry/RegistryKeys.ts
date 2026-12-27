@@ -11,9 +11,9 @@ import type {Tech} from "../world/tech/Tech.ts";
 import type {Block} from "../block/Block.ts";
 import type {ParticleEffectType} from "../effect/particle/ParticleEffectType.ts";
 import type {MutationType} from "../world/element/MutationType.ts";
+import type {Upgrade} from "../item/upgrade/Upgrade.ts";
 import {Identifier} from "./Identifier.ts";
 import {RegistryKey} from "./RegistryKey.ts";
-import type {Upgrade} from "../item/upgrade/Upgrade.ts";
 
 export class RegistryKeys {
     public static readonly DAMAGE_TYPE: RegistryKey<Registry<DamageType>> = this.of('damage_type');

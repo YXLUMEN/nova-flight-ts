@@ -1,6 +1,6 @@
 import type {PacketCodec} from "../../network/codec/PacketCodec.ts";
 import type {Codec} from "../../serialization/Codec.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import {PacketCodecs} from "../../network/codec/PacketCodecs.ts";
 import {Registries} from "../../registry/Registries.ts";
 import {AttributeCategory} from "./AttributeCategory.ts";
@@ -8,7 +8,7 @@ import {Codecs} from "../../serialization/Codecs.ts";
 
 
 export class Attribute {
-    public static readonly CODEC: Codec<RegistryEntry<Attribute>> = Codecs.registry(Registries.ATTRIBUTE);
+    public static readonly CODEC: Codec<Holder<Attribute>> = Codecs.registry(Registries.ATTRIBUTE);
     public static readonly PACKET_CODEC: PacketCodec<Attribute> = PacketCodecs.registryValue(Registries.ATTRIBUTE);
 
     private readonly fallback: number;

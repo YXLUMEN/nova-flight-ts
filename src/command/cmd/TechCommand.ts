@@ -3,7 +3,7 @@ import type {CommandDispatcher} from "../../brigadier/CommandDispatcher.ts";
 import type {Identifier} from "../../registry/Identifier.ts";
 import type {CommandContext} from "../../brigadier/context/CommandContext.ts";
 import type {PlayerEntity} from "../../entity/player/PlayerEntity.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Tech} from "../../world/tech/Tech.ts";
 import type {EntitySelector} from "../EntitySelector.ts";
 import {argument, literal} from "../../brigadier/builder/CommandNodeBuilder.ts";
@@ -62,7 +62,7 @@ export class TechCommand {
 
     private static apply<T extends ServerCommandSource>(
         ctx: CommandContext<T>,
-        consumer: (player: PlayerEntity, entry: RegistryEntry<Tech>) => void,
+        consumer: (player: PlayerEntity, entry: Holder<Tech>) => void,
     ) {
         const world = CommandUtil.assertWorld(ctx);
         if (world.isClient) return;

@@ -2,6 +2,7 @@ import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import type {Codec} from "../Codec.ts";
 import type {BoundField} from "./BoundField.ts";
 import type {ReturnNullable} from "../../type/types.ts";
+import type {RecordBuilder} from "../RecordBuilder.ts";
 import {Optional} from "../../utils/Optional.ts";
 import {DataResult} from "../DataResult.ts";
 import {MapCodec} from "../MapCodec.ts";
@@ -16,12 +17,11 @@ export class OptionalFieldCodec<A> extends MapCodec<Optional<A>> {
         this.codec = codec;
     }
 
-    public encode(value: Optional<A>, prefix: NbtCompound): DataResult<NbtCompound> {
-        if (value.isEmpty()) return DataResult.ok(prefix);
-        return this.codec.encode(value.get()).map(v => {
-            prefix.set(this.key, v);
-            return prefix;
-        });
+    public encode(input: Optional<A>, prefix: RecordBuilder): RecordBuilder {
+        if (input.isPresent()) {
+            return prefix.addStr(this.key, this.codec.encodeStart(input.get()));
+        }
+        return prefix;
     }
 
     public decode(input: NbtCompound): DataResult<Optional<A>> {
@@ -32,5 +32,9 @@ export class OptionalFieldCodec<A> extends MapCodec<Optional<A>> {
 
     public forNullable<C>(getter: ReturnNullable<C, A>): BoundField<C, Optional<A>> {
         return this.for(value => Optional.ofNullable(getter(value)));
+    }
+
+    public override toString(): string {
+        return `[OptionalFieldCodec] (${this.key}) ${this.codec}`;
     }
 }

@@ -5,7 +5,7 @@ import type {IndexedIterable} from "../../utils/collection/IndexedIterable.ts";
 import type {BinaryReader} from "../../serialization/BinaryReader.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
 import type {BiConsumer, Constructor, Return, Supplier, UUID} from "../../type/types.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Codec} from "../../serialization/Codec.ts";
 import type {NbtElement} from "../../nbt/element/NbtElement.ts";
 import {empty} from "../../utils/util.ts";
@@ -282,7 +282,7 @@ export class PacketCodecs {
         const packetCodec = this.nbt();
         return new PacketCodecImpl(
             (writer: BinaryWriter, object: T): void => {
-                const nbt = codec.encode(object).unwrap();
+                const nbt = codec.encodeStart(object).unwrap();
                 packetCodec.encode(writer, nbt);
             },
             (reader: BinaryReader): T => {
@@ -299,7 +299,7 @@ export class PacketCodecs {
     /**
      * Codec for RegistryEntry<T>, serialized by numeric ID.
      * */
-    public static registryEntry<T>(registry: Registry<T>): PacketCodec<RegistryEntry<T>> {
+    public static registryEntry<T>(registry: Registry<T>): PacketCodec<Holder<T>> {
         return this.registry(registry, r => r.getIndexedEntries());
     }
 

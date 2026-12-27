@@ -2,12 +2,15 @@ import type {Codec} from "../Codec.ts";
 import type {NbtElement} from "../../nbt/element/NbtElement.ts";
 import type {Return} from "../../type/types.ts";
 import type {MapLike} from "../MapLike.ts";
-import {DataResult, ErrorResult} from "../DataResult.ts";
+import {funName} from "../../utils/util.ts";
+import {DataResult} from "../DataResult.ts";
 import {RecordBuilder} from "../RecordBuilder.ts";
 import {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import {MutNbtString} from "../../nbt/element/MutNbtString.ts";
+import {NbtEnd} from "../../nbt/element/NbtEnd.ts";
+import {ErrorArray} from "../ErrorArray.ts";
 
-export class DispatchedMapCodec<K, V> {
+export class DispatchedMapCodec<K, V> implements Codec<Map<K, V>> {
     private readonly keyCodec: Codec<K>;
     private readonly codecGetter: Return<K, Codec<V>>;
 
@@ -19,21 +22,25 @@ export class DispatchedMapCodec<K, V> {
     public encode(input: MapLike<K, V>, prefix: NbtElement): DataResult<NbtElement> {
         const builder = new RecordBuilder();
         for (const [k, v] of input) {
-            builder.add(this.keyCodec.encode(k), this.codecGetter(k).encode(v));
+            builder.add(this.keyCodec.encodeStart(k), this.codecGetter(k).encodeStart(v));
         }
         return builder.build(prefix);
     }
 
+    public encodeStart(input: Map<K, V>): DataResult<NbtElement> {
+        return this.encode(input, NbtEnd.INSTANCE);
+    }
+
     public decode(input: NbtElement): DataResult<Map<K, V>> {
         if (!(input instanceof NbtCompound)) {
-            return DataResult.err(() => `Not a map: ${input}`);
+            return DataResult.err(() => `Expected NbtCompound, got "${input}"`);
         }
 
         const read = new Map<K, V>();
         const mutNbt = new MutNbtString('');
-        let fail: ErrorResult<[K, V]>[] | null = null;
+        const fail = new ErrorArray<[K, V]>();
 
-        const result = input
+        return input
             .iter()
             .reduce((prev, curr) => {
                 mutNbt.value = curr[0];
@@ -47,17 +54,15 @@ export class DispatchedMapCodec<K, V> {
                     const [k, v] = pair.get();
                     read.set(k, v);
                 }
-                if (combine.isErr()) {
-                    fail ??= [];
-                    fail.push(combine);
-                }
-
+                fail.push(combine);
                 return prev.and(combine);
-            }, DataResult.ok<[K, V]>(null!));
-
-        return result
+            }, DataResult.ok<[K, V]>(null!))
             .map(() => read)
             .setPartial(read)
-            .mapError(s => `${s} missed input ${fail}`);
+            .mapError(s => `${s} missed input: ${fail}`);
+    }
+
+    public toString(): string {
+        return `[DispatchedMapCodec] ${this.keyCodec}:${funName(this.codecGetter)}`;
     }
 }

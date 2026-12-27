@@ -5,7 +5,7 @@ import type {ServerPlayerEntity} from "../entity/ServerPlayerEntity.ts";
 import {Items} from "../../item/Items.ts";
 import {PlayerSetScoreS2CPacket} from "../../network/packet/s2c/PlayerSetScoreS2CPacket.ts";
 import {Registries} from "../../registry/Registries.ts";
-import {type RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import {type Holder} from "../../registry/Holder.ts";
 import {type Tech} from "../../world/tech/Tech.ts";
 import {Techs} from "../../world/tech/Techs.ts";
 import {ServerTechManager} from "./ServerTechManager.ts";
@@ -24,11 +24,11 @@ export class ServerTechTree implements TechTree {
         this.state = new TechState(techState);
     }
 
-    public isUnlocked(tech: RegistryEntry<Tech>): boolean {
+    public isUnlocked(tech: Holder<Tech>): boolean {
         return this.state.isUnlocked(tech.getValue());
     }
 
-    public unlock(tech: RegistryEntry<Tech>): boolean {
+    public unlock(tech: Holder<Tech>): boolean {
         const isDev = this.player.isDevMode();
         const score = this.player.getScore() - tech.getValue().cost;
         if (score < 0 && !isDev) return false;
@@ -40,7 +40,7 @@ export class ServerTechTree implements TechTree {
         return false;
     }
 
-    public forceUnlock(tech: RegistryEntry<Tech>): void {
+    public forceUnlock(tech: Holder<Tech>): void {
         this.state.forceUnlock(tech.getValue());
         ServerTechManager.apply(tech, this.player);
     }
@@ -49,7 +49,7 @@ export class ServerTechTree implements TechTree {
         return this.state.unlocked.size;
     }
 
-    public resetTech(entry: RegistryEntry<Tech>): boolean {
+    public resetTech(entry: Holder<Tech>): boolean {
         const tech = entry.getValue();
         if (!this.state.isUnlocked(tech)) {
             return false;

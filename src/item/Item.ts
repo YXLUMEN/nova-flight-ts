@@ -1,6 +1,6 @@
 import type {World} from "../world/World.ts";
 import type {Entity} from "../entity/Entity.ts";
-import type {RegistryEntry} from "../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../registry/Holder.ts";
 import type {PlayerEntity} from "../entity/player/PlayerEntity.ts";
 import type {LivingEntity} from "../entity/LivingEntity.ts";
 import type {DataComponentType} from "../component/DataComponentType.ts";
@@ -15,7 +15,7 @@ import {BitFlag} from "../utils/BitFlag.ts";
 import {TranslatableText} from "../i18n/TranslatableText.ts";
 
 export class Item {
-    public readonly registryEntry: RegistryEntry<Item> = null!;
+    public readonly registryEntry: Holder<Item> = null!;
     private readonly components: SimpleComponentMap;
 
     private translation: TranslatableText | null = null;
@@ -28,7 +28,7 @@ export class Item {
         return item === null ? 0 : Registries.ITEM.getIndex(item);
     }
 
-    public getRegistryEntry(): RegistryEntry<Item> {
+    public getRegistryEntry(): Holder<Item> {
         return this.registryEntry;
     }
 

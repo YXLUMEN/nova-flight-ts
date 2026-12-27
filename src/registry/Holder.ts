@@ -1,7 +1,7 @@
-import type {TagKey} from "./TagKey.ts";
-import type {RegistryKey} from "../RegistryKey.ts";
+import type {TagKey} from "./tag/TagKey.ts";
+import type {RegistryKey} from "./RegistryKey.ts";
 
-export class RegistryEntry<T> {
+export class Holder<T> {
     private readonly value: T | null;
     private tags: Set<TagKey<T>> | null = null;
     private registryKey: RegistryKey<T> | null;
@@ -36,7 +36,7 @@ export class RegistryEntry<T> {
         this.registryKey = registryKey;
     }
 
-    public match(entry: RegistryEntry<T>) {
+    public match(entry: Holder<T>) {
         return entry.matchKey(this.getRegistryKey());
     }
 

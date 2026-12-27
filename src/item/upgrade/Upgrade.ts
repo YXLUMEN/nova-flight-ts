@@ -1,6 +1,6 @@
 import type {PacketCodec} from "../../network/codec/PacketCodec.ts";
 import type {Codec} from "../../serialization/Codec.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Item} from "../Item.ts";
 import type {Identifier} from "../../registry/Identifier.ts";
 import type {ComponentMap} from "../../component/ComponentMap.ts";
@@ -15,14 +15,14 @@ import {UpgradeEffectComponents} from "./UpgradeEffectComponents.ts";
 import {EmptyComponent} from "../../component/EmptyComponent.ts";
 
 export class Upgrade {
-    public static readonly DIRECT_CODEC: Codec<Upgrade> = Codecs.group<Upgrade>(
-        Codecs.field('desc', TranslateTextCodecs.CODEC).for(val => val.description),
-        UpgradeDefinition.MAP_CODEC.for(val => val.definition),
-        Codecs.defaultField('effects', UpgradeEffectComponents.CODEC, EmptyComponent.INSTANCE).for(val => val.effects),
-    ).apply(Upgrade.new);
+    public static readonly DIRECT_CODEC: Codec<Upgrade> = Codecs.group<Upgrade>()
+        .field(Codecs.field('desc', TranslateTextCodecs.CODEC).for(val => val.description))
+        .field(UpgradeDefinition.MAP_CODEC.for(val => val.definition))
+        .field(Codecs.defaultField('effects', UpgradeEffectComponents.CODEC, EmptyComponent.INSTANCE).for(val => val.effects))
+        .apply(Upgrade.new);
 
-    public static readonly CODEC: Codec<RegistryEntry<Upgrade>> = Codecs.registry(Registries.UPGRADE);
-    public static readonly PACKET_CODEC: PacketCodec<RegistryEntry<Upgrade>> = PacketCodecs.registryEntry(Registries.UPGRADE);
+    public static readonly CODEC: Codec<Holder<Upgrade>> = Codecs.registry(Registries.UPGRADE);
+    public static readonly PACKET_CODEC: PacketCodec<Holder<Upgrade>> = PacketCodecs.registryEntry(Registries.UPGRADE);
 
     public readonly description: TranslatableText;
     public readonly definition: UpgradeDefinition;
@@ -68,7 +68,7 @@ class UpgradeBuilder {
     }
 }
 
-type HolderSet<T> = Set<RegistryEntry<T>>;
-type IterHolder<T> = Iterable<RegistryEntry<T>>;
+type HolderSet<T> = Set<Holder<T>>;
+type IterHolder<T> = Iterable<Holder<T>>;
 
 export {type UpgradeBuilder};

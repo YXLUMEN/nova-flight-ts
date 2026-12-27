@@ -1,7 +1,7 @@
 import type {Payload} from "../../Payload.ts";
 import {payloadType, type PayloadType} from "../../PayloadType.ts";
 import type {AttributeInstance} from "../../../entity/attribute/AttributeInstance.ts";
-import type {RegistryEntry} from "../../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../../registry/Holder.ts";
 import {Attribute} from "../../../entity/attribute/Attribute.ts";
 import type {PacketCodec} from "../../codec/PacketCodec.ts";
 import {Registries} from "../../../registry/Registries.ts";
@@ -24,11 +24,11 @@ class AttrEntry {
         }
     );
 
-    public readonly attribute: RegistryEntry<Attribute>;
+    public readonly attribute: Holder<Attribute>;
     public readonly base: number;
     public readonly modifiers: Set<AttributeModifier>;
 
-    public constructor(attribute: RegistryEntry<Attribute>, base: number, modifiers: Set<AttributeModifier>) {
+    public constructor(attribute: Holder<Attribute>, base: number, modifiers: Set<AttributeModifier>) {
         this.attribute = attribute;
         this.base = base;
         this.modifiers = modifiers;

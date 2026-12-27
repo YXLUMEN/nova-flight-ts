@@ -1,4 +1,4 @@
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Attribute} from "./Attribute.ts";
 import type {AttributeInstance, PackedAttr} from "./AttributeInstance.ts";
 import type {AttributeSupplier} from "./AttributeSupplier.ts";
@@ -6,7 +6,7 @@ import type {AttributeModifier} from "../../component/type/AttributeModifier.ts"
 import type {Identifier} from "../../registry/Identifier.ts";
 
 export class AttributeMap {
-    private readonly attributes: Map<RegistryEntry<Attribute>, AttributeInstance> = new Map();
+    private readonly attributes: Map<Holder<Attribute>, AttributeInstance> = new Map();
 
     private readonly tracked: Set<AttributeInstance> = new Set();
     private readonly pendingUpdate: Set<AttributeInstance> = new Set();
@@ -40,7 +40,7 @@ export class AttributeMap {
         return this.pendingSync;
     }
 
-    public getInstance(attribute: RegistryEntry<Attribute>): AttributeInstance | null {
+    public getInstance(attribute: Holder<Attribute>): AttributeInstance | null {
         const instance = this.attributes.get(attribute);
         if (instance) {
             return instance;
@@ -54,31 +54,31 @@ export class AttributeMap {
         return null;
     }
 
-    public hasAttribute(attribute: RegistryEntry<Attribute>): boolean {
+    public hasAttribute(attribute: Holder<Attribute>): boolean {
         return this.attributes.has(attribute) || this.supplier.has(attribute);
     }
 
-    public hasModifier(attribute: RegistryEntry<Attribute>, id: Identifier): boolean {
+    public hasModifier(attribute: Holder<Attribute>, id: Identifier): boolean {
         const instance = this.attributes.get(attribute);
         return instance !== undefined ? instance.getModifier(id) !== undefined : this.supplier.hasModifier(attribute, id);
     }
 
-    public getValue(attribute: RegistryEntry<Attribute>): number {
+    public getValue(attribute: Holder<Attribute>): number {
         const instance = this.attributes.get(attribute);
         return instance !== undefined ? instance.getValue() : this.supplier.getValue(attribute);
     }
 
-    public getBaseValue(attribute: RegistryEntry<Attribute>): number {
+    public getBaseValue(attribute: Holder<Attribute>): number {
         const instance = this.attributes.get(attribute);
         return instance !== undefined ? instance.getBaseValue() : this.supplier.getBaseValue(attribute);
     }
 
-    public getModifierValue(attribute: RegistryEntry<Attribute>, id: Identifier): number {
+    public getModifierValue(attribute: Holder<Attribute>, id: Identifier): number {
         const instance = this.attributes.get(attribute);
         return instance !== undefined ? instance.getModifier(id)!.amount : this.supplier.getModifierValue(attribute, id);
     }
 
-    public addModifiers(modifiersMap: Map<RegistryEntry<Attribute>, AttributeModifier>): void {
+    public addModifiers(modifiersMap: Map<Holder<Attribute>, AttributeModifier>): void {
         modifiersMap.forEach((modifier, attribute) => {
             const instance = this.getInstance(attribute);
             if (instance) {
@@ -88,7 +88,7 @@ export class AttributeMap {
         });
     }
 
-    public removeModifiers(modifiersMap: Map<RegistryEntry<Attribute>, AttributeModifier>): void {
+    public removeModifiers(modifiersMap: Map<Holder<Attribute>, AttributeModifier>): void {
         modifiersMap.forEach((modifier, attribute) => {
             const instance = this.attributes.get(attribute);
             if (instance) {

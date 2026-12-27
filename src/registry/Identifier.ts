@@ -17,20 +17,19 @@ export class Identifier implements Comparable {
         value => DataResult.ok(NbtString.of(value.toString())),
         input => {
             if (!(input instanceof NbtString)) {
-                return DataResult.err(`Expected NbtString, got ${input.type()}`);
+                return DataResult.err(() => `Expected NbtString, got ${input}`);
             }
             const id = Identifier.tryParse(input.value);
             return id
                 ? DataResult.ok(id)
-                : DataResult.err(`Invalid identifier: ${input.value}`);
+                : DataResult.err(() => `Invalid identifier: ${input.value}`);
         }
     );
     public static readonly PACKET_CODEC: PacketCodec<Identifier> = PacketCodecs.of(
         (writer, value) => writer.writeString(value.toString()),
-        reader => this.splitOn(reader.readString())
+        reader => Identifier.splitOn(reader.readString())
     );
 
-    public static readonly NAMESPACE_SEPARATOR: string = ':';
     public static readonly DEFAULT_NAMESPACE: string = 'nova-flight';
     public static readonly ROOT: Identifier = Identifier.ofVanilla("root");
 
@@ -63,37 +62,37 @@ export class Identifier implements Comparable {
             const namespace = id.substring(0, sep);
             const path = id.substring(sep + 1);
 
-            if (!this.isPathValid(path)) return null;
+            if (!Identifier.isPathValid(path)) return null;
 
             if (namespace.length === 0) {
                 return new Identifier("nova-flight", path);
             }
 
-            return this.isNamespaceValid(namespace) ? new Identifier(namespace, path) : null;
+            return Identifier.isNamespaceValid(namespace) ? new Identifier(namespace, path) : null;
         }
 
-        return this.isPathValid(id) ? new Identifier("nova-flight", id) : null;
+        return Identifier.isPathValid(id) ? new Identifier("nova-flight", id) : null;
     }
 
-    public static splitOn(id: string, delimiter = ':') {
+    public static splitOn(id: string, delimiter = ':'): Identifier {
         const sep = id.indexOf(delimiter);
         if (sep >= 0) {
             const path = id.substring(sep + 1);
             if (sep !== 0) {
                 const namespace = id.substring(0, sep);
-                return this.ofValidated(namespace, path);
+                return Identifier.ofValidated(namespace, path);
             }
-            return this.ofVanilla(path);
+            return Identifier.ofVanilla(path);
         }
-        return this.ofVanilla(id);
+        return Identifier.ofVanilla(id);
     }
 
     public static isNamespaceValid(namespace: string): boolean {
-        return this.validNamespace.test(namespace);
+        return Identifier.validNamespace.test(namespace);
     }
 
     public static isPathValid(path: string): boolean {
-        return this.validPath.test(path);
+        return Identifier.validPath.test(path);
     }
 
     private static ofValidated(namespace: string, path: string): Identifier {
@@ -103,17 +102,15 @@ export class Identifier implements Comparable {
     private static validateNamespace(namespace: string, path: string): string {
         if (Identifier.isNamespaceValid(namespace)) {
             return namespace;
-        } else {
-            throw new SyntaxError(`Non [a-z0-9_.-] character in namespace of location: ${namespace}:${path}`);
         }
+        throw new SyntaxError(`Non [a-z0-9_.-] character in namespace of location: ${namespace}:${path}`);
     }
 
     private static validatePath(namespace: string, path: string): string {
         if (Identifier.isPathValid(path)) {
             return path;
-        } else {
-            throw new SyntaxError(`"Non [a-z0-9/._-] character in path of location: ${namespace}:${path}`);
         }
+        throw new SyntaxError(`"Non [a-z0-9/._-] character in path of location: ${namespace}:${path}`);
     }
 
     private static isCharValid(char: string) {
@@ -168,7 +165,9 @@ export class Identifier implements Comparable {
 
     public equals(o: unknown): boolean {
         if (this === o) return true;
-        return !(o instanceof Identifier) ? false : this.namespace === o.namespace && this.path === o.path;
+        return o instanceof Identifier
+            ? this.namespace === o.namespace && this.path === o.path
+            : false;
     }
 
     public hashCode(): number {

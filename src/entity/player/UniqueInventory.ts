@@ -10,10 +10,10 @@ import {Codecs} from "../../serialization/Codecs.ts";
 import {ItemCodec} from "../../item/ItemCodec.ts";
 
 export class UniqueInventory implements Container, Iterable<ItemStack> {
-    public static readonly SLOT_CODEC: Codec<IndexItem[]> = Codecs.listOf(Codecs.group<IndexItem>(
-        Codecs.field('slot', Codecs.INT8).for(v => v.slot),
-        Codecs.field('stack', ItemCodec.CODEC).for(v => v.stack),
-    ).apply((slot: number, stack: ItemStack) => ({slot, stack})));
+    public static readonly SLOT_CODEC: Codec<IndexItem[]> = Codecs.listOf(Codecs.group<IndexItem>()
+        .field(Codecs.field('slot', Codecs.INT8).for(v => v.slot))
+        .field(Codecs.field('stack', ItemCodec.CODEC).for(v => v.stack))
+        .apply((slot, stack) => ({slot, stack})));
 
     private readonly player: PlayerEntity;
     private readonly inventory: DefaultedList<ItemStack> = DefaultedList.ofSizeAndValue(30, ItemStack.EMPTY);

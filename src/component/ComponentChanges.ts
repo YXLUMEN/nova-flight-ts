@@ -6,49 +6,38 @@ import {Identifier} from "../registry/Identifier.ts";
 import {Registries} from "../registry/Registries.ts";
 import {Codecs} from "../serialization/Codecs.ts";
 import {DataResult} from "../serialization/DataResult.ts";
-import {NbtCompound} from "../nbt/element/NbtCompound.ts";
 
 export class ComponentChange {
     public static readonly EMPTY: ComponentChanges = new Map();
-    public static readonly CODEC: Codec<ComponentChanges> = Codecs.of(
-        input => {
-            const compound = new NbtCompound();
-            for (const [type, value] of input) {
-                // value should present
-                if (type.codec === null || value == null) continue;
-                const id = Registries.DATA_COMPONENT_TYPE.getId(type);
-                if (!id) continue;
 
-                const result = type.codec.encode(value).resultOrPartial();
-                if (result.isPresent()) {
-                    compound.set(id.toString(), result.get());
-                }
+    public static readonly KEY: Codec<DataComponentType<any>> = Codecs.flatMap(Identifier.CODEC,
+        id => {
+            const entry = Registries.DATA_COMPONENT_TYPE.getById(id);
+            if (!entry) {
+                return DataResult.err(() => `No component with type: "${id}"`);
             }
-            return DataResult.ok(compound);
+            return entry.codec == null
+                ? DataResult.err(`"${id}" is not a persistent component`)
+                : DataResult.ok(entry);
         },
-        input => {
-            if (!(input instanceof NbtCompound)) {
-                return DataResult.err(`Expected NbtCompound, got ${input}`);
+        type => {
+            const id = Registries.DATA_COMPONENT_TYPE.getId(type);
+            return id == null
+                ? DataResult.err(() => `Unregistered component: "${type}"`)
+                : DataResult.ok(id);
+        }
+    );
+
+    public static readonly CODEC: Codec<ComponentChanges> = Codecs.map(
+        Codecs.dispatchMap(this.KEY, val => val.codecOrThrow()),
+        val => val.size === 0 ? ComponentChange.EMPTY : val,
+        val => {
+            const map = new Map();
+            for (const [k, v] of val) {
+                if (k.codec == null) continue;
+                map.set(k, v);
             }
-            const map: ComponentChanges = new Map();
-            for (const key of input.iterKeys()) {
-                const nbt = input.get(key);
-                if (nbt == null) continue;
-
-                const id = Identifier.tryParse(key);
-                if (!id) continue;
-
-                const entry = Registries.DATA_COMPONENT_TYPE.getEntryById(id);
-                if (!entry) continue;
-
-                const type = entry.getValue();
-                if (type.codec === null) continue;
-
-                const value = type.codec.decode(nbt).getOrNull();
-                if (value === null) continue;
-                map.set(type, value);
-            }
-            return DataResult.ok(map);
+            return map;
         }
     );
 

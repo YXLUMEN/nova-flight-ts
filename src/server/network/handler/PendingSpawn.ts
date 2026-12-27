@@ -15,10 +15,10 @@ import {EntityTypes} from "../../../entity/EntityTypes.ts";
 import {Log} from "../../../utils/Log.ts";
 
 export class PendingSpawn implements Disposable {
-    private static readonly POS_CODEC = Codecs.group<PlayerPosition>(
-        Codecs.optionField('pos', ExtraCodec.VEC2D).for(val => val.pos),
-        Codecs.optionField('yaw', Codecs.FLOAT).for(val => val.yaw),
-    ).apply((pos: Optional<Vec2>, yaw: Optional<number>): PlayerPosition => ({pos, yaw}));
+    private static readonly POS_CODEC = Codecs.group<PlayerPosition>()
+        .field(Codecs.optionField('pos', ExtraCodec.VEC2D).for(val => val.pos))
+        .field(Codecs.optionField('yaw', Codecs.FLOAT).for(val => val.yaw))
+        .apply((pos, yaw): PlayerPosition => ({pos, yaw}));
 
     private static readonly EMPTY_POS: PlayerPosition = {
         pos: Optional.of(new Vec2(World.MAP_WIDTH / 2, World.MAP_HEIGHT - 100)),

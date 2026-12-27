@@ -47,7 +47,7 @@ export class ItemDataCommand {
             return;
         }
 
-        const result = ItemCodec.CODEC.encode(stack);
+        const result = ItemCodec.CODEC.encodeStart(stack);
         if (result.isErr()) {
             output.sendMessage(result.message());
             return;

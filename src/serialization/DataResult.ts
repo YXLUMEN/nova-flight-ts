@@ -41,14 +41,16 @@ export abstract class DataResult<R> {
         if (this.isOk()) {
             return DataResult.ok(fn(this.value));
         }
-        const err = this.error().get();
+        const err = this as unknown as ErrorResult<R>;
         return new ErrorResult(err.message, err.partial.map(fn));
     }
 
     public flatMap<B>(fn: Return<R, DataResult<B>>): DataResult<B> {
-        if (this.isOk()) return fn(this.value);
+        if (this.isOk()) {
+            return fn(this.value);
+        }
 
-        const err = this.error().get();
+        const err = this as unknown as ErrorResult<R>;
         const partial = err.partial.map(value => fn(value).result()).orElse(Optional.empty());
         return new ErrorResult(err.message, partial);
     }

@@ -1,7 +1,7 @@
 import type {Entity} from "../Entity.ts";
 import type {AttributeMap} from "../attribute/AttributeMap.ts";
 import type {Identifier} from "../../registry/Identifier.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Attribute} from "../attribute/Attribute.ts";
 import type {DamageSource} from "../damage/DamageSource.ts";
 import type {LivingEntity} from "../LivingEntity.ts";
@@ -12,10 +12,10 @@ import {Registries} from "../../registry/Registries.ts";
 import {AttributeModifier, Operation} from "../../component/type/AttributeModifier.ts";
 
 export class StatusEffect {
-    public static readonly CODEC: Codec<RegistryEntry<StatusEffect>> = Codecs.registry(Registries.STATUS_EFFECT);
+    public static readonly CODEC: Codec<Holder<StatusEffect>> = Codecs.registry(Registries.STATUS_EFFECT);
     public static readonly ENTRY_PACKET_CODEC = PacketCodecs.registryEntry(Registries.STATUS_EFFECT);
 
-    private readonly attributeModifiers: Map<RegistryEntry<Attribute>, EffectAttributeModifierCreator> = new Map();
+    private readonly attributeModifiers: Map<Holder<Attribute>, EffectAttributeModifierCreator> = new Map();
     public readonly category: StatusEffectCategory;
     public readonly color: string;
     public readonly isVisible: boolean;
@@ -57,7 +57,7 @@ export class StatusEffect {
         return false;
     }
 
-    public addAttributeModifier(attribute: RegistryEntry<Attribute>, id: Identifier, amount: number): StatusEffect {
+    public addAttributeModifier(attribute: Holder<Attribute>, id: Identifier, amount: number): StatusEffect {
         this.attributeModifiers.set(attribute, new EffectAttributeModifierCreator(id, amount));
         return this;
     }

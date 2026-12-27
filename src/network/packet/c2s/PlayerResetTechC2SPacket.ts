@@ -2,7 +2,7 @@ import type {Payload} from "../../Payload.ts";
 import {payloadType, type PayloadType} from "../../PayloadType.ts";
 import type {PacketCodec} from "../../codec/PacketCodec.ts";
 import {PacketCodecs} from "../../codec/PacketCodecs.ts";
-import type {RegistryEntry} from "../../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../../registry/Holder.ts";
 import {Tech} from "../../../world/tech/Tech.ts";
 import type {ServerPlayHandler} from "../../../server/network/handler/ServerPlayHandler.ts";
 
@@ -14,9 +14,9 @@ export class PlayerResetTechC2SPacket implements Payload {
         val => new PlayerResetTechC2SPacket(val)
     );
 
-    public readonly entry: RegistryEntry<Tech>;
+    public readonly entry: Holder<Tech>;
 
-    public constructor(entry: RegistryEntry<Tech>) {
+    public constructor(entry: Holder<Tech>) {
         this.entry = entry;
     }
 

@@ -1,4 +1,4 @@
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Tech} from "../../world/tech/Tech.ts";
 import type {Constructor} from "../../type/types.ts";
 import type {ClientApplyTech} from "./ClientApplyTech.ts";
@@ -11,17 +11,17 @@ import {TechFollow} from "./apply/TechFollow.ts";
 import {TechDeflectorClient} from "./apply/TechDeflectorClient.ts";
 
 export class ClientTechManager {
-    private static readonly techMap: Map<RegistryEntry<Tech>, ClientApplyTech> = new Map();
+    private static readonly techMap: Map<Holder<Tech>, ClientApplyTech> = new Map();
 
-    public static apply(tech: RegistryEntry<Tech>, player: LocalPlayerEntity): void {
+    public static apply(tech: Holder<Tech>, player: LocalPlayerEntity): void {
         this.techMap.get(tech)?.apply(player);
     }
 
-    public static remove(tech: RegistryEntry<Tech>, player: LocalPlayerEntity): void {
+    public static remove(tech: Holder<Tech>, player: LocalPlayerEntity): void {
         this.techMap.get(tech)?.remove(player);
     }
 
-    private static register(tech: RegistryEntry<Tech>, apply: Constructor<ClientApplyTech>): void {
+    private static register(tech: Holder<Tech>, apply: Constructor<ClientApplyTech>): void {
         if (this.techMap.has(tech)) throw new Error(`TechApply ${tech} already registered.`);
         this.techMap.set(tech, new apply());
     }

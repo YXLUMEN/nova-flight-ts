@@ -1,6 +1,6 @@
 import type {ItemStack} from "../ItemStack.ts";
 import type {Consumer} from "../../type/types.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Upgrade} from "./Upgrade.ts";
 import {ItemUpgrades, type MutableItemUpgrades} from "./ItemUpgrades.ts";
 import {DataComponents} from "../../component/DataComponents.ts";
@@ -17,7 +17,7 @@ export class UpgradeUtil {
         return upgrades;
     }
 
-    public static iterOnItem(stack: ItemStack, visitor: (upgrade: RegistryEntry<Upgrade>, level: number) => void) {
+    public static iterOnItem(stack: ItemStack, visitor: (upgrade: Holder<Upgrade>, level: number) => void) {
         const upgrades = stack.get(DataComponents.UPGRADES);
         if (!upgrades) return;
 

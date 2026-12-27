@@ -19,7 +19,7 @@ export class NbtInt8 implements NbtNumber {
     );
 
     public static of(value: number): NbtInt8 {
-        return this.cache[128 + saturationTo(value, NumericType.INT8)];
+        return NbtInt8.cache[128 + saturationTo(value, NumericType.INT8)];
     }
 
     public static bool(bl: boolean): NbtInt8 {
