@@ -1,4 +1,4 @@
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Attribute} from "./Attribute.ts";
 import type {Consumer} from "../../type/types.ts";
 import type {HashMap} from "../../utils/collection/HashMap.ts";
@@ -13,15 +13,15 @@ import {Codecs} from "../../serialization/Codecs.ts";
 import {Registries} from "../../registry/Registries.ts";
 
 export class AttributeInstance {
-    public static readonly CODEC: Codec<PackedAttr> = Codecs.group<PackedAttr>(
-        Codecs.field('id', Codecs.registry(Registries.ATTRIBUTE)).for(val => val.attribute),
-        Codecs.field('base', Codecs.filter(Codecs.DOUBLE, Number.isFinite)).for(val => val.baseValue),
-        Codecs.field('modifiers', Codecs.listOf(AttributeModifier.CODEC)).for(val => val.modifiers)
-    ).apply(AttributeInstance.pack);
+    public static readonly CODEC: Codec<PackedAttr> = Codecs.group<PackedAttr>()
+        .field(Codecs.field('id', Codecs.registry(Registries.ATTRIBUTE)).for(val => val.attribute))
+        .field(Codecs.field('base', Codecs.FINITE_NUMER).for(val => val.baseValue))
+        .field(Codecs.field('modifiers', Codecs.listOf(AttributeModifier.CODEC)).for(val => val.modifiers))
+        .apply(AttributeInstance.pack);
 
     public static readonly LIST_CODEC: Codec<PackedAttr[]> = Codecs.listOf(this.CODEC);
 
-    private readonly attribute: RegistryEntry<Attribute>;
+    private readonly attribute: Holder<Attribute>;
     private baseValue: number;
     private value: number = 0;
 
@@ -29,13 +29,13 @@ export class AttributeInstance {
     private readonly onDirty: Consumer<AttributeInstance>;
     private readonly modifierById: HashMap<Identifier, AttributeModifier> = new WrapperMap();
 
-    public constructor(type: RegistryEntry<Attribute>, onDirty: Consumer<AttributeInstance>) {
+    public constructor(type: Holder<Attribute>, onDirty: Consumer<AttributeInstance>) {
         this.attribute = type;
         this.onDirty = onDirty;
         this.baseValue = type.getValue().getDefaultValue();
     }
 
-    public getAttribute(): RegistryEntry<Attribute> {
+    public getAttribute(): Holder<Attribute> {
         return this.attribute;
     }
 
@@ -158,14 +158,14 @@ export class AttributeInstance {
         return `[AttrInstance] ${this.attribute}:${this.baseValue}`;
     }
 
-    public static pack(attribute: RegistryEntry<Attribute>, baseValue: number, modifiers: AttributeModifier[]): PackedAttr {
+    public static pack(attribute: Holder<Attribute>, baseValue: number, modifiers: AttributeModifier[]): PackedAttr {
         if (!Number.isFinite(baseValue)) throw new Error(`Error when read NBT for EntityAttribute: ${baseValue}`);
         return {attribute, baseValue, modifiers};
     }
 }
 
 export interface PackedAttr {
-    readonly attribute: RegistryEntry<Attribute>,
+    readonly attribute: Holder<Attribute>,
     readonly baseValue: number,
     readonly modifiers: AttributeModifier[],
 }

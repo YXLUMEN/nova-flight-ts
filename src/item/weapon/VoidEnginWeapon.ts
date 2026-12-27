@@ -173,7 +173,7 @@ export class VoidEnginWeapon extends SpecialWeapon {
         const data = stack.get(DataComponents.CUSTOM_DATA);
         if (data) {
             attacker.invulnerable = data.getBoolean(ITEM_DATA);
-            data.remove(ITEM_DATA);
+            data.delete(ITEM_DATA);
             if (data.size() === 0) stack.remove(DataComponents.CUSTOM_DATA);
         } else {
             attacker.invulnerable = false;

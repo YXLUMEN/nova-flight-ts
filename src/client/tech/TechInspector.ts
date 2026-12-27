@@ -1,5 +1,5 @@
 import type {LocalPlayerEntity} from "../entity/LocalPlayerEntity.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {ClientTech} from "./ClientTech.ts";
 import type {SoundSystem} from "../../sound/SoundSystem.ts";
 import {as, assert, closest} from "../../utils/dom_util.ts";
@@ -140,7 +140,7 @@ export class TechInspector {
             const entry = Registries.TECH.getEntryByValue(tech);
             if (!entry) return;
 
-            this.tree.resetTech(entry as RegistryEntry<ClientTech>);
+            this.tree.resetTech(entry as Holder<ClientTech>);
         }, {signal});
 
         this.resetAllBtn.addEventListener('click', () => this.tree.resetAllTech(), {signal});

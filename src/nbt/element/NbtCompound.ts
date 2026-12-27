@@ -66,7 +66,7 @@ export class NbtCompound implements NbtElement, MapLike<string, NbtElement> {
     }
 
     public store<T>(key: string, codec: Codec<T>, value: T) {
-        const result = codec.encode(value);
+        const result = codec.encodeStart(value);
         if (result instanceof SuccessResult) {
             this.set(key, result.value);
             return;
@@ -319,18 +319,6 @@ export class NbtCompound implements NbtElement, MapLike<string, NbtElement> {
     public getCompoundArray(key: string): NbtCompound[] | null {
         const v = this.entries.get(key) as NbtCompoundArray;
         return v && v.type() === NbtTypeId.CompoundArray ? v.elements : null;
-    }
-
-    public remove(key: string): this {
-        this.entries.delete(key);
-        return this;
-    }
-
-    public removes(...keys: string[]): this {
-        for (const key of keys) {
-            this.entries.delete(key);
-        }
-        return this;
     }
 
     public delete(key: string): boolean {

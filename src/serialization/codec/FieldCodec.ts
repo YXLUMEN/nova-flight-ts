@@ -1,5 +1,6 @@
 import type {Codec} from "../Codec.ts";
 import type {NbtCompound} from "../../nbt/element/NbtCompound.ts";
+import type {RecordBuilder} from "../RecordBuilder.ts";
 import {DataResult} from "../DataResult.ts";
 import {MapCodec} from "../MapCodec.ts";
 
@@ -13,11 +14,8 @@ export class FieldCodec<A> extends MapCodec<A> {
         this.codec = codec;
     }
 
-    public override encode(value: A, prefix: NbtCompound): DataResult<NbtCompound> {
-        return this.codec.encode(value).map(v => {
-            prefix.set(this.key, v);
-            return prefix;
-        });
+    public override encode(input: A, prefix: RecordBuilder): RecordBuilder {
+        return prefix.addStr(this.key, this.codec.encodeStart(input));
     }
 
     public override decode(input: NbtCompound): DataResult<A> {
@@ -25,5 +23,9 @@ export class FieldCodec<A> extends MapCodec<A> {
         return element == null
             ? DataResult.err(`Missing required field "${this.key}"`)
             : this.codec.decode(element);
+    }
+
+    public override toString(): string {
+        return `[FieldCodec] (${this.key}) ${this.codec}`;
     }
 }

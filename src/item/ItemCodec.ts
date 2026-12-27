@@ -2,12 +2,9 @@ import type {PacketCodec} from "../network/codec/PacketCodec.ts";
 import type {BinaryWriter} from "../serialization/BinaryWriter.ts";
 import type {BinaryReader} from "../serialization/BinaryReader.ts";
 import type {Codec} from "../serialization/Codec.ts";
-import type {Item} from "./Item.ts";
-import type {RegistryEntry} from "../registry/tag/RegistryEntry.ts";
 import {PacketCodecs} from "../network/codec/PacketCodecs.ts";
 import {Codecs} from "../serialization/Codecs.ts";
-import {ComponentChange, type ComponentChanges} from "../component/ComponentChanges.ts";
-import {Optional} from "../utils/Optional.ts";
+import {ComponentChange} from "../component/ComponentChanges.ts";
 import {PatchComponentMap} from "../component/PatchComponentMap.ts";
 import {Registries} from "../registry/Registries.ts";
 import {ItemStack} from "./ItemStack.ts";
@@ -23,7 +20,7 @@ export class ItemCodec {
             }
             writer.writeVarUint(itemStack.getCount());
             ItemCodec.ITEM_PACKET_CODEC.encode(writer, itemStack.getRegistryEntry());
-            ComponentChange.PACKET_CODEC.encode(writer, itemStack.getComponents().getChanges());
+            ComponentChange.PACKET_CODEC.encode(writer, itemStack.getComponents().asPatch());
         },
         (reader: BinaryReader): ItemStack => {
             const count = reader.readVarUint();
@@ -36,12 +33,11 @@ export class ItemCodec {
     );
     public static readonly LIST_PACKET_CODEC = PacketCodecs.setOf(this.PACKET_CODEC);
 
-    public static readonly CODEC: Codec<ItemStack> = Codecs.group<ItemStack>(
-        Codecs.field('type', Codecs.registry(Registries.ITEM)).for(v => v.getItem().getRegistryEntry()),
-        Codecs.field('counts', Codecs.INT8).for(v => v.getCount()),
-        Codecs.optionField('compounds', ComponentChange.CODEC).for(v =>
-            v.isEmpty() ? Optional.empty() : Optional.of(v.getComponents().getChanges())),
-    ).apply((v1: RegistryEntry<Item>, v2: number, v3: Optional<PatchComponentMap | ComponentChanges>) => {
-        return new ItemStack(v1.getValue(), v2, v3.getOrNull());
-    });
+    public static readonly CODEC: Codec<ItemStack> = Codecs.group<ItemStack>()
+        .field(Codecs.field('type', Codecs.registry(Registries.ITEM)).for(v => v.getItem().getRegistryEntry()))
+        .field(Codecs.field('counts', Codecs.INT8).for(v => v.getCount()))
+        .field(Codecs.defaultField('compounds', ComponentChange.CODEC, ComponentChange.EMPTY).for(v => v.getComponents().asPatch()))
+        .apply((v1, v2, v3) => {
+            return new ItemStack(v1.getValue(), v2, v3);
+        });
 }

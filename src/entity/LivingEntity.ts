@@ -1,6 +1,6 @@
 import type {World} from "../world/World.ts";
 import type {DamageSource} from "./damage/DamageSource.ts";
-import type {RegistryEntry} from "../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../registry/Holder.ts";
 import type {TrackedData} from "./data/TrackedData.ts";
 import type {EntitySpawnS2CPacket} from "../network/packet/s2c/EntitySpawnS2CPacket.ts";
 import type {StatusEffect} from "./effect/StatusEffect.ts";
@@ -42,7 +42,7 @@ export abstract class LivingEntity extends Entity {
     private readonly interpolation: InterpolationHandler | null;
     private readonly attributes: AttributeMap;
     // noop in client, except local player
-    private readonly activeEffects: Map<RegistryEntry<StatusEffect>, StatusEffectInstance> = new Map();
+    private readonly activeEffects: Map<Holder<StatusEffect>, StatusEffectInstance> = new Map();
 
     protected constructor(type: EntityType<LivingEntity>, world: World) {
         super(type, world);
@@ -130,15 +130,15 @@ export abstract class LivingEntity extends Entity {
         return this.attributes;
     }
 
-    public getAttributeInstance(attribute: RegistryEntry<Attribute>): AttributeInstance | null {
+    public getAttributeInstance(attribute: Holder<Attribute>): AttributeInstance | null {
         return this.attributes.getInstance(attribute);
     }
 
-    public getAttributeValue(attribute: RegistryEntry<Attribute>): number {
+    public getAttributeValue(attribute: Holder<Attribute>): number {
         return this.attributes.getValue(attribute);
     }
 
-    public getAttributeBaseValue(attribute: RegistryEntry<Attribute>): number {
+    public getAttributeBaseValue(attribute: Holder<Attribute>): number {
         return this.attributes.getBaseValue(attribute);
     }
 
@@ -151,7 +151,7 @@ export abstract class LivingEntity extends Entity {
         pendingAttr.clear();
     }
 
-    private updateAttribute(attribute: RegistryEntry<Attribute>): void {
+    private updateAttribute(attribute: Holder<Attribute>): void {
         if (attribute.match(EntityAttributes.GENERIC_MAX_HEALTH)) {
             const maxHealth = this.getMaxHealth();
             if (this.getHealth() > maxHealth) {
@@ -317,15 +317,15 @@ export abstract class LivingEntity extends Entity {
         return this.activeEffects.values();
     }
 
-    public getActiveStatusEffects(): Map<RegistryEntry<StatusEffect>, StatusEffectInstance> {
+    public getActiveStatusEffects(): Map<Holder<StatusEffect>, StatusEffectInstance> {
         return this.activeEffects;
     }
 
-    public hasStatusEffect(effect: RegistryEntry<StatusEffect>): boolean {
+    public hasStatusEffect(effect: Holder<StatusEffect>): boolean {
         return this.activeEffects.has(effect);
     }
 
-    public getStatusEffect(effect: RegistryEntry<StatusEffect>): StatusEffectInstance | undefined {
+    public getStatusEffect(effect: Holder<StatusEffect>): StatusEffectInstance | undefined {
         return this.activeEffects.get(effect);
     }
 
@@ -369,7 +369,7 @@ export abstract class LivingEntity extends Entity {
         }
     }
 
-    public forceRemoveEffect(effect: RegistryEntry<StatusEffect>): StatusEffectInstance | null {
+    public forceRemoveEffect(effect: Holder<StatusEffect>): StatusEffectInstance | null {
         const instance = this.activeEffects.get(effect);
         if (instance) {
             this.activeEffects.delete(effect);
@@ -377,7 +377,7 @@ export abstract class LivingEntity extends Entity {
         return instance ?? null;
     }
 
-    public removeEffect(effect: RegistryEntry<StatusEffect>): boolean {
+    public removeEffect(effect: Holder<StatusEffect>): boolean {
         const instance = this.forceRemoveEffect(effect);
         if (instance) {
             this.onEffectRemoved(instance);

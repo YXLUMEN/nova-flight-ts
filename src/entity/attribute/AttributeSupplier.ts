@@ -1,5 +1,5 @@
 import {AttributeInstance} from "./AttributeInstance.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Attribute} from "./Attribute.ts";
 import type {Identifier} from "../../registry/Identifier.ts";
 import type {Consumer} from "../../type/types.ts";
@@ -8,9 +8,9 @@ import type {LivingEntity} from "../LivingEntity.ts";
 import {DefaultAttributeRegistry} from "./DefaultAttributeRegistry.ts";
 
 export class AttributeSupplier {
-    private readonly instances = new Map<RegistryEntry<Attribute>, AttributeInstance>();
+    private readonly instances = new Map<Holder<Attribute>, AttributeInstance>();
 
-    public constructor(instances: Map<RegistryEntry<Attribute>, AttributeInstance>) {
+    public constructor(instances: Map<Holder<Attribute>, AttributeInstance>) {
         this.instances = instances;
     }
 
@@ -18,15 +18,15 @@ export class AttributeSupplier {
         return new AttributeSupplierBuilder();
     }
 
-    public getValue(attribute: RegistryEntry<Attribute>): number {
+    public getValue(attribute: Holder<Attribute>): number {
         return this.require(attribute).getValue();
     }
 
-    public getBaseValue(attribute: RegistryEntry<Attribute>): number {
+    public getBaseValue(attribute: Holder<Attribute>): number {
         return this.require(attribute).getBaseValue();
     }
 
-    public getModifierValue(attribute: RegistryEntry<Attribute>, id: Identifier): number {
+    public getModifierValue(attribute: Holder<Attribute>, id: Identifier): number {
         const modifier = this.require(attribute).getModifier(id);
         if (!modifier) {
             throw new ReferenceError(`Can't find modifier ${id} on attribute ${attribute.toString()}`);
@@ -35,7 +35,7 @@ export class AttributeSupplier {
         return modifier.amount;
     }
 
-    public createOverride(updateCallback: Consumer<AttributeInstance>, attribute: RegistryEntry<Attribute>) {
+    public createOverride(updateCallback: Consumer<AttributeInstance>, attribute: Holder<Attribute>) {
         const instance = this.instances.get(attribute);
         if (!instance) {
             return null;
@@ -45,16 +45,16 @@ export class AttributeSupplier {
         return newInstance;
     }
 
-    public has(attribute: RegistryEntry<Attribute>) {
+    public has(attribute: Holder<Attribute>) {
         return this.instances.has(attribute);
     }
 
-    public hasModifier(attribute: RegistryEntry<Attribute>, id: Identifier) {
+    public hasModifier(attribute: Holder<Attribute>, id: Identifier) {
         const instance = this.instances.get(attribute);
         return instance !== undefined && instance.getModifier(id) !== undefined;
     }
 
-    private require(attribute: RegistryEntry<Attribute>): AttributeInstance {
+    private require(attribute: Holder<Attribute>): AttributeInstance {
         const instance = this.instances.get(attribute);
         if (!instance) {
             throw new ReferenceError(`Can't find attribute: ${attribute.toString()}`);
@@ -68,15 +68,15 @@ export class AttributeSupplier {
 }
 
 class AttributeSupplierBuilder {
-    private readonly instances = new Map<RegistryEntry<Attribute>, AttributeInstance>();
+    private readonly instances = new Map<Holder<Attribute>, AttributeInstance>();
     private unmodifiable: boolean = false;
 
-    public add(attribute: RegistryEntry<Attribute>): this {
+    public add(attribute: Holder<Attribute>): this {
         this.checkedAdd(attribute);
         return this;
     }
 
-    public addWithBaseValue(attribute: RegistryEntry<Attribute>, baseValue: number): this {
+    public addWithBaseValue(attribute: Holder<Attribute>, baseValue: number): this {
         const instance = this.checkedAdd(attribute);
         instance.setBaseValue(baseValue);
         return this;
@@ -92,7 +92,7 @@ class AttributeSupplierBuilder {
         return newAttr;
     }
 
-    private checkedAdd(attribute: RegistryEntry<Attribute>): AttributeInstance {
+    private checkedAdd(attribute: Holder<Attribute>): AttributeInstance {
         const instance = new AttributeInstance(attribute, () => {
             if (this.unmodifiable) {
                 throw new Error(`Tried to change value for default attribute instance: ${attribute.toString()}`);

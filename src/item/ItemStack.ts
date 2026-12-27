@@ -1,6 +1,6 @@
 import type {Item} from "./Item.ts";
 import type {Entity} from "../entity/Entity.ts";
-import type {RegistryEntry} from "../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../registry/Holder.ts";
 import type {TagKey} from "../registry/tag/TagKey.ts";
 import type {World} from "../world/World.ts";
 import type {PlayerEntity} from "../entity/player/PlayerEntity.ts";
@@ -103,11 +103,11 @@ export class ItemStack {
         this.components.applyChanges(changes);
     }
 
-    public upgrade(upgrade: RegistryEntry<Upgrade>, level: number) {
+    public upgrade(upgrade: Holder<Upgrade>, level: number) {
         UpgradeUtil.update(this, m => m.set(upgrade, level));
     }
 
-    public getRegistryEntry(): RegistryEntry<Item> {
+    public getRegistryEntry(): Holder<Item> {
         return this.getItem().getRegistryEntry();
     }
 

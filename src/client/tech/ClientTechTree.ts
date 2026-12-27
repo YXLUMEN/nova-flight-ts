@@ -4,7 +4,7 @@ import type {LocalPlayerEntity} from "../entity/LocalPlayerEntity.ts";
 import type {Consumer} from "../../type/types.ts";
 import type {ClientTech} from "./ClientTech.ts";
 import type {Tech} from "../../world/tech/Tech.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import {empty} from "../../utils/util.ts";
 import {assert, bindFrom} from "../../utils/dom_util.ts";
 import {appEvent} from "../../event/EventBus.ts";
@@ -108,16 +108,16 @@ export class ClientTechTree extends PageSection implements TechTree {
         this.playerScore.textContent = '0';
     }
 
-    public unlock(tech: RegistryEntry<ClientTech>): boolean {
+    public unlock(tech: Holder<ClientTech>): boolean {
         return this.state.unlock(tech.getValue());
     }
 
-    public forceUnlock(tech: RegistryEntry<ClientTech>): void {
+    public forceUnlock(tech: Holder<ClientTech>): void {
         this.state.forceUnlock(tech.getValue());
         ClientTechManager.apply(tech, this.player);
     }
 
-    public isUnlocked(tech: RegistryEntry<ClientTech>): boolean {
+    public isUnlocked(tech: Holder<ClientTech>): boolean {
         return this.state.isUnlocked(tech.getValue());
     }
 
@@ -125,7 +125,7 @@ export class ClientTechTree extends PageSection implements TechTree {
         return this.state.unlocked.size;
     }
 
-    public resetTech(entry: RegistryEntry<ClientTech>): boolean {
+    public resetTech(entry: Holder<ClientTech>): boolean {
         const tech = entry.getValue();
         if (!this.state.isUnlocked(tech)) {
             return false;

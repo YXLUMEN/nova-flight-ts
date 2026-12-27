@@ -1,5 +1,4 @@
 :root {
-    --screen: #04070d;
     /** 主文字 */
     --text: #f0f6ff;
     /** 次要文字 */
@@ -55,18 +54,6 @@ html, body {
     width: 100vw;
     height: 100vh;
     cursor: crosshair;
-}
-
-.skill {
-    padding: 4px;
-    background-color: #cfe3ff;
-    border-radius: 3px;
-}
-
-.line {
-    border-bottom: 1px solid rgba(230, 230, 230, 0.1);
-    width: 100%;
-    pointer-events: none;
 }
 
 .btn {

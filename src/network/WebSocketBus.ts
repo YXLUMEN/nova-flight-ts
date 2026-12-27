@@ -1,11 +1,11 @@
 import type {NetworkSide} from "./NetworkSide.ts";
 import type {NetWorkBus} from "./NetWorkBus.ts";
+import type {SocketAddr} from "./SocketAddr.ts";
 import {sleep} from "../utils/util.ts";
 import {isDev} from "../configs/RuntimeConfig.ts";
 import {PacketTooLargeError} from "../type/errors.ts";
 import {RelayHandshake} from "./RelayHandshake.ts";
 import {Log} from "../utils/Log.ts";
-import type {SocketAddr} from "./SocketAddr.ts";
 
 export abstract class WebSocketBus implements NetWorkBus {
     public static readonly MAX_PACKET_SIZE = 6160;
@@ -47,8 +47,9 @@ export abstract class WebSocketBus implements NetWorkBus {
         this.ws.onclose = event => {
             Log.info(`[${this.side}] Connection to ${this.address} closed because ${event.type}:${event.reason || 'unknown'}`);
         }
-        this.ws.onerror = event =>
+        this.ws.onerror = event => {
             Log.error(`[${this.side}] Connection Error: ${event.type}:${event.target}`);
+        }
     }
 
     protected abstract register(): void;

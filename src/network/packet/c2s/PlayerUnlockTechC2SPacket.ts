@@ -3,7 +3,7 @@ import {payloadType, type PayloadType} from "../../PayloadType.ts";
 import type {PacketCodec} from "../../codec/PacketCodec.ts";
 import {PacketCodecs} from "../../codec/PacketCodecs.ts";
 import {Tech} from "../../../world/tech/Tech.ts";
-import type {RegistryEntry} from "../../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../../registry/Holder.ts";
 import type {ServerPlayHandler} from "../../../server/network/handler/ServerPlayHandler.ts";
 
 export class PlayerUnlockTechC2SPacket implements Payload {
@@ -14,9 +14,9 @@ export class PlayerUnlockTechC2SPacket implements Payload {
         to => new PlayerUnlockTechC2SPacket(to)
     );
 
-    public readonly tech: RegistryEntry<Tech>;
+    public readonly tech: Holder<Tech>;
 
-    public constructor(tech: RegistryEntry<Tech>) {
+    public constructor(tech: Holder<Tech>) {
         this.tech = tech;
     }
 

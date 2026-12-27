@@ -1,4 +1,4 @@
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {LivingEntity} from "../LivingEntity.ts";
 import type {Entity} from "../Entity.ts";
 import type {Codec} from "../../serialization/Codec.ts";
@@ -15,26 +15,26 @@ export class StatusEffectInstance {
     public static readonly MIN_AMPLIFIER = 0;
     public static readonly MAX_AMPLIFIER = 255;
 
-    public static readonly CODEC: Codec<StatusEffectInstance> = Codecs.group<StatusEffectInstance>(
-        Codecs.field('type', StatusEffect.CODEC).for(v => v.type()),
-        Codecs.field('duration', Codecs.filter(Codecs.DOUBLE, Number.isFinite)).for(v => v.duration),
-        Codecs.field('amplifier', Codecs.UINT32).for(v => v.amplification),
-    ).apply(StatusEffectInstance.new);
+    public static readonly CODEC: Codec<StatusEffectInstance> = Codecs.group<StatusEffectInstance>()
+        .field(Codecs.field('type', StatusEffect.CODEC).for(v => v.type()))
+        .field(Codecs.field('duration', Codecs.FINITE_NUMER).for(v => v.duration))
+        .field(Codecs.field('amplifier', Codecs.UINT32).for(v => v.amplification))
+        .apply(StatusEffectInstance.new);
     public static readonly LIST_CODEC: Codec<StatusEffectInstance[]> = Codecs.listOf(this.CODEC);
 
-    private readonly effectType: RegistryEntry<StatusEffect>;
+    private readonly effectType: Holder<StatusEffect>;
     private duration: number;
     private amplification: number;
 
     public source: Entity | null = null;
 
-    public constructor(type: RegistryEntry<StatusEffect>, duration: number, amplifier: number = 0) {
+    public constructor(type: Holder<StatusEffect>, duration: number, amplifier: number = 0) {
         this.effectType = type;
         this.duration = duration;
         this.amplification = clamp(Math.floor(amplifier), 0, 255);
     }
 
-    public static new(type: RegistryEntry<StatusEffect>, duration: number, amplifier: number) {
+    public static new(type: Holder<StatusEffect>, duration: number, amplifier: number) {
         return new StatusEffectInstance(type, duration, amplifier);
     }
 

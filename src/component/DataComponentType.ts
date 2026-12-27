@@ -20,6 +20,10 @@ export class DataComponentType<T> {
         return this.codec;
     }
 
+    public toString(): string {
+        return `Component{codec:${this.codec},packet:${this.packetCodec}}`;
+    }
+
     public static builder<T>(): ComponentBuilder<T> {
         return new ComponentTypeBuilder<T>();
     }

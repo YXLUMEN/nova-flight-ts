@@ -4,7 +4,7 @@ import {EMCStatus} from "./EMCStatus.ts";
 import {ErosionEffect} from "./ErosionEffect.ts";
 import {StatusEffect, StatusEffectCategory} from "./StatusEffect.ts";
 import {Registries} from "../../registry/Registries.ts";
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import {EntityAttributes} from "../attribute/EntityAttributes.ts";
 import {InstantHealthEffect} from "./InstantHealthEffect.ts";
 import {ShieldStatusEffect} from "./ShieldStatusEffect.ts";
@@ -84,7 +84,7 @@ export class StatusEffects {
         new StatusEffect(StatusEffectCategory.HARMFUL, '#605551')
     );
 
-    private static register(id: string, statusEffect: StatusEffect): RegistryEntry<StatusEffect> {
+    private static register(id: string, statusEffect: StatusEffect): Holder<StatusEffect> {
         return Registry.registerReferenceById(Registries.STATUS_EFFECT, Identifier.ofVanilla(id), statusEffect);
     }
 }

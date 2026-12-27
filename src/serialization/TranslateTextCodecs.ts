@@ -1,19 +1,18 @@
 import type {Codec} from "./Codec.ts";
 import {MAX_TRANSLATION_DEPTH, type TextComponent, TranslatableText} from "../i18n/TranslatableText.ts";
 import {Codecs} from "./Codecs.ts";
-import {Optional} from "../utils/Optional.ts";
 import {DataResult} from "./DataResult.ts";
 import {NbtString} from "../nbt/element/NbtString.ts";
 
 const CACHE: Codec<TextComponent>[] = new Array(18).fill(null);
 
 export class TranslateTextCodecs {
-    public static readonly CODEC: Codec<TranslatableText> = Codecs.group<TranslatableText>(
-        Codecs.field('key', Codecs.STRING).for(val => val.key),
-        Codecs.optionField('args', Codecs.listOf(this.createCodec(0))).forNullable(val => val.args),
-    ).apply((v1: string, v2: Optional<TextComponent[]>) => new TranslatableText(v1, v2.getOrNull()),
-        'TranslatableTextCodec'
-    );
+    public static readonly CODEC: Codec<TranslatableText> = Codecs.group<TranslatableText>()
+        .field(Codecs.field('key', Codecs.STRING).for(val => val.key))
+        .field(Codecs.optionField('args', Codecs.listOf(this.createCodec(0))).forNullable(val => val.args))
+        .apply((v1, v2) => new TranslatableText(v1, v2.getOrNull()),
+            'TranslatableTextCodec'
+        );
     static {
         CACHE[18] = Codecs.never(() => `nesting exceeds maximum depth of ${MAX_TRANSLATION_DEPTH}`);
     }
@@ -28,7 +27,7 @@ export class TranslateTextCodecs {
             value => {
                 return typeof value === 'string'
                     ? DataResult.ok(NbtString.of(value))
-                    : argsCodec.encode(value);
+                    : argsCodec.encodeStart(value);
             },
             input => {
                 return input instanceof NbtString

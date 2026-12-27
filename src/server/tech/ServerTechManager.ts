@@ -1,4 +1,4 @@
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {Tech} from "../../world/tech/Tech.ts";
 import type {ApplyTech} from "./ApplyTech.ts";
 import type {ServerPlayerEntity} from "../entity/ServerPlayerEntity.ts";
@@ -29,22 +29,22 @@ import {TechParallelLoader} from "./apply/TechParallelLoader.ts";
 import {TechAggressiveAlgorithms} from "./apply/TechAggressiveAlgorithms.ts";
 
 export class ServerTechManager {
-    private static readonly techMap: Map<RegistryEntry<Tech>, ApplyTech> = new Map();
+    private static readonly techMap: Map<Holder<Tech>, ApplyTech> = new Map();
 
-    public static apply(tech: RegistryEntry<Tech>, player: ServerPlayerEntity): void {
+    public static apply(tech: Holder<Tech>, player: ServerPlayerEntity): void {
         this.techMap.get(tech)?.apply(player);
     }
 
-    public static remove(tech: RegistryEntry<Tech>, player: ServerPlayerEntity): void {
+    public static remove(tech: Holder<Tech>, player: ServerPlayerEntity): void {
         this.techMap.get(tech)?.remove(player);
     }
 
-    public static get(tech: RegistryEntry<Tech>): ApplyTech | undefined {
+    public static get(tech: Holder<Tech>): ApplyTech | undefined {
         return this.techMap.get(tech);
     }
 
     private static add<T extends ApplyTech, U extends unknown[]>(
-        tech: RegistryEntry<Tech>,
+        tech: Holder<Tech>,
         apply: new (...args: U) => T,
         ...args: U
     ): void {

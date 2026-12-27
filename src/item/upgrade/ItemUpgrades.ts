@@ -1,4 +1,4 @@
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {PacketCodec} from "../../network/codec/PacketCodec.ts";
 import type {Codec} from "../../serialization/Codec.ts";
 import {IllegalArgumentError} from "../../type/errors.ts";
@@ -20,9 +20,9 @@ export class ItemUpgrades {
         val => new ItemUpgrades(val)
     );
 
-    private readonly upgrades: Map<RegistryEntry<Upgrade>, number>;
+    private readonly upgrades: Map<Holder<Upgrade>, number>;
 
-    private constructor(upgrades: Map<RegistryEntry<Upgrade>, number>) {
+    private constructor(upgrades: Map<Holder<Upgrade>, number>) {
         this.upgrades = upgrades;
 
         for (const [upgrade, level] of upgrades) {
@@ -32,7 +32,7 @@ export class ItemUpgrades {
         }
     }
 
-    public levelOf(upgrade: RegistryEntry<Upgrade>): number {
+    public levelOf(upgrade: Holder<Upgrade>): number {
         return this.upgrades.get(upgrade) ?? 0;
     }
 
@@ -49,7 +49,7 @@ export class ItemUpgrades {
     }
 
     public static readonly Mutable = class {
-        private readonly upgrades: Map<RegistryEntry<Upgrade>, number> = new Map();
+        private readonly upgrades: Map<Holder<Upgrade>, number> = new Map();
 
         public constructor(upgrades?: ItemUpgrades) {
             if (upgrades) for (const [k, v] of upgrades.upgrades) this.upgrades.set(k, v);
@@ -62,7 +62,7 @@ export class ItemUpgrades {
             return this;
         }
 
-        public set(upgrade: RegistryEntry<Upgrade>, level: number): this {
+        public set(upgrade: Holder<Upgrade>, level: number): this {
             if (level <= 0) this.upgrades.delete(upgrade);
             else this.upgrades.set(upgrade, Math.min(255, level));
             return this;

@@ -3,34 +3,34 @@ import type {HashMap} from "../utils/collection/HashMap.ts";
 import type {TagKey} from "./tag/TagKey.ts";
 import type {IndexedIterable} from "../utils/collection/IndexedIterable.ts";
 import {RegistryKey} from "./RegistryKey.ts";
-import {RegistryEntry} from "./tag/RegistryEntry.ts";
+import {Holder} from "./Holder.ts";
 import {IllegalStateError} from "../type/errors.ts";
 import {WrapperMap} from "../utils/collection/WrapperMap.ts";
 
 export class Registry<T> implements IndexedIterable<T> {
-    public static registerReference<T>(registry: Registry<T>, key: RegistryKey<T>, entry: T): RegistryEntry<T> {
+    public static registerReference<T>(registry: Registry<T>, key: RegistryKey<T>, entry: T): Holder<T> {
         return registry.add(key, entry);
     }
 
-    public static registerReferenceById<T>(registry: Registry<T>, id: Identifier, entry: T): RegistryEntry<T> {
+    public static registerReferenceById<T>(registry: Registry<T>, id: Identifier, entry: T): Holder<T> {
         return this.registerReference(registry, RegistryKey.of(registry.key, id), entry);
     }
 
-    public static byIdWithTags<T>(registry: Registry<T>, id: Identifier, entry: T, ...tags: TagKey<T>[]): RegistryEntry<T> {
+    public static byIdWithTags<T>(registry: Registry<T>, id: Identifier, entry: T, ...tags: TagKey<T>[]): Holder<T> {
         return registry.add(RegistryKey.of(registry.key, id), entry, ...tags);
     }
 
-    private static getValue<T>(entry: RegistryEntry<T> | null): T | null {
+    private static getValue<T>(entry: Holder<T> | null): T | null {
         return entry !== null ? entry.getValue() : null;
     }
 
     public readonly key: RegistryKey<T>;
 
-    private readonly indexToEntry: RegistryEntry<T>[];
-    private readonly entryToIndex: Map<RegistryEntry<T>, number>;
-    private readonly idToEntry: HashMap<Identifier, RegistryEntry<T>>;
-    private readonly keyToEntry: Map<RegistryKey<T>, RegistryEntry<T>>;
-    private readonly valueToEntry: Map<T, RegistryEntry<T>>;
+    private readonly indexToEntry: Holder<T>[];
+    private readonly entryToIndex: Map<Holder<T>, number>;
+    private readonly idToEntry: HashMap<Identifier, Holder<T>>;
+    private readonly keyToEntry: Map<RegistryKey<T>, Holder<T>>;
+    private readonly valueToEntry: Map<T, Holder<T>>;
 
     public constructor(key: RegistryKey<Registry<T>>) {
         this.key = key;
@@ -47,13 +47,13 @@ export class Registry<T> implements IndexedIterable<T> {
         }
     }
 
-    public add(key: RegistryKey<T>, value: T, ...tags: TagKey<T>[]): RegistryEntry<T> {
+    public add(key: RegistryKey<T>, value: T, ...tags: TagKey<T>[]): Holder<T> {
         this.assertNotFrozen();
 
         if (this.idToEntry.has(key.getValue())) throw new Error(`ID is already registered: ${key.getValue()}`);
         if (this.valueToEntry.has(value)) throw new Error(`Value is already registered: ${value}`);
 
-        const entry = new RegistryEntry(key, value);
+        const entry = new Holder(key, value);
         if (tags.length > 0) entry.setTags(tags);
 
         this.keyToEntry.set(key, entry);
@@ -102,7 +102,7 @@ export class Registry<T> implements IndexedIterable<T> {
         return id;
     }
 
-    public getEntryIndex(entry: RegistryEntry<T>): number {
+    public getEntryIndex(entry: Holder<T>): number {
         return this.entryToIndex.get(entry) ?? -1;
     }
 
@@ -123,19 +123,19 @@ export class Registry<T> implements IndexedIterable<T> {
         return entry.getValue();
     }
 
-    public getEntryById(id: Identifier): RegistryEntry<T> | null {
+    public getEntryById(id: Identifier): Holder<T> | null {
         return this.idToEntry.get(id) ?? null;
     }
 
-    public getEntryByValue(value: T): RegistryEntry<T> | null {
+    public getEntryByValue(value: T): Holder<T> | null {
         return this.valueToEntry.get(value) ?? null;
     }
 
-    public getEntryByKey(key: RegistryKey<T>): RegistryEntry<T> {
+    public getEntryByKey(key: RegistryKey<T>): Holder<T> {
         return this.keyToEntry.get(key)!;
     }
 
-    public getEntryByIndex(index: number): RegistryEntry<T> | null {
+    public getEntryByIndex(index: number): Holder<T> | null {
         return index >= 0 && index < this.indexToEntry.length ? this.indexToEntry[index] : null;
     }
 
@@ -151,13 +151,13 @@ export class Registry<T> implements IndexedIterable<T> {
         return this.idToEntry.keys();
     }
 
-    public iterEntries(): IteratorObject<RegistryEntry<T>> {
+    public iterEntries(): IteratorObject<Holder<T>> {
         return this.idToEntry.values();
     }
 
     public groupByTag() {
-        const group: Map<TagKey<any>, Set<RegistryEntry<T>>> = new Map();
-        const newSet = () => new Set<RegistryEntry<T>>();
+        const group: Map<TagKey<any>, Set<Holder<T>>> = new Map();
+        const newSet = () => new Set<Holder<T>>();
 
         for (const entry of this.indexToEntry) {
             for (const tag of entry.iterTags()) {
@@ -177,7 +177,7 @@ export class Registry<T> implements IndexedIterable<T> {
         return `Registry[${this.key},size=${this.size()}]`;
     }
 
-    public getIndexedEntries(): IndexedIterable<RegistryEntry<T>> {
+    public getIndexedEntries(): IndexedIterable<Holder<T>> {
         return new Registry.IndexedEntry(this);
     }
 
@@ -195,28 +195,28 @@ export class Registry<T> implements IndexedIterable<T> {
         }
     }
 
-    private static readonly IndexedEntry = class<T> implements IndexedIterable<RegistryEntry<T>> {
+    private static readonly IndexedEntry = class<T> implements IndexedIterable<Holder<T>> {
         private readonly inner: Registry<T>;
 
         public constructor(inner: Registry<T>) {
             this.inner = inner;
         }
 
-        public getIndex(entry: RegistryEntry<T>): number {
+        public getIndex(entry: Holder<T>): number {
             return this.inner.getEntryIndex(entry);
         }
 
-        public getByIndex(index: number): RegistryEntry<T> | null {
+        public getByIndex(index: number): Holder<T> | null {
             return this.inner.getEntryByIndex(index);
         }
 
-        public getByIndexOrThrow(index: number): RegistryEntry<T> {
+        public getByIndexOrThrow(index: number): Holder<T> {
             const value = this.getByIndex(index);
             if (value === null) throw new ReferenceError(`No value with id ${index}`);
             return value
         }
 
-        public getIndexOrThrow(entry: RegistryEntry<T>): number {
+        public getIndexOrThrow(entry: Holder<T>): number {
             const id = this.getIndex(entry);
             if (id === -1) {
                 throw new ReferenceError(`Can't find id for ${entry.toString()}`);

@@ -2,7 +2,7 @@ import type {Payload} from "../../Payload.ts";
 import {payloadType, type PayloadType} from "../../PayloadType.ts";
 import type {PacketCodec} from "../../codec/PacketCodec.ts";
 import {PacketCodecs} from "../../codec/PacketCodecs.ts";
-import type {RegistryEntry} from "../../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../../registry/Holder.ts";
 import {StatusEffect} from "../../../entity/effect/StatusEffect.ts";
 import type {ClientPlayHandler} from "../../../client/network/handler/ClientPlayHandler.ts";
 
@@ -17,14 +17,14 @@ export class RemoveEntityStatusEffectS2CPacket implements Payload {
     );
 
     public readonly entityId: number;
-    public readonly effectId: RegistryEntry<StatusEffect>;
+    public readonly effectId: Holder<StatusEffect>;
 
-    public constructor(entityId: number, effectId: RegistryEntry<StatusEffect>) {
+    public constructor(entityId: number, effectId: Holder<StatusEffect>) {
         this.entityId = entityId;
         this.effectId = effectId;
     }
 
-    public static new(entityId: number, effectId: RegistryEntry<StatusEffect>) {
+    public static new(entityId: number, effectId: Holder<StatusEffect>) {
         return new RemoveEntityStatusEffectS2CPacket(entityId, effectId);
     }
 

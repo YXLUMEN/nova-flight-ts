@@ -1,4 +1,4 @@
-import type {RegistryEntry} from "../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../registry/Holder.ts";
 import type {RecordManager} from "../../database/data/RecordManager.ts";
 import {isServer} from "../../configs/RuntimeConfig.ts";
 import {Registry} from "../../registry/Registry.ts";
@@ -9,104 +9,104 @@ import {TechResolver} from "./TechResolver.ts";
 import {ClientTechResolver} from "../../client/tech/ClientTechResolver.ts";
 
 export class Techs {
-    public static COILGUNS: RegistryEntry<Tech>;
-    public static RAILGUNS: RegistryEntry<Tech>;
-    public static KINETIC_ARTILLERY: RegistryEntry<Tech>;
+    public static COILGUNS: Holder<Tech>;
+    public static RAILGUNS: Holder<Tech>;
+    public static KINETIC_ARTILLERY: Holder<Tech>;
 
-    public static AUTOCANNON: RegistryEntry<Tech>;
-    public static STORM_FIRE: RegistryEntry<Tech>;
-    public static CIWS: RegistryEntry<Tech>;
+    public static AUTOCANNON: Holder<Tech>;
+    public static STORM_FIRE: Holder<Tech>;
+    public static CIWS: Holder<Tech>;
 
     // 爆炸类
-    public static EXPLOSIVE: RegistryEntry<Tech>;
+    public static EXPLOSIVE: Holder<Tech>;
 
-    public static CANNON90: RegistryEntry<Tech>;
-    public static ARTILLERY125: RegistryEntry<Tech>;
+    public static CANNON90: Holder<Tech>;
+    public static ARTILLERY125: Holder<Tech>;
 
-    public static MISSILE: RegistryEntry<Tech>;
-    public static HONEYCOMB_MISSILE: RegistryEntry<Tech>;
-    public static SPACE_TORPEDOES: RegistryEntry<Tech>;
+    public static MISSILE: Holder<Tech>;
+    public static HONEYCOMB_MISSILE: Holder<Tech>;
+    public static SPACE_TORPEDOES: Holder<Tech>;
 
     // 能量类
-    public static LASER: RegistryEntry<Tech>;
-    public static GAMMA_LASERS: RegistryEntry<Tech>;
-    public static PHASE_LASERS: RegistryEntry<Tech>;
+    public static LASER: Holder<Tech>;
+    public static GAMMA_LASERS: Holder<Tech>;
+    public static PHASE_LASERS: Holder<Tech>;
 
     // 重型武器
-    public static HEAVY_WEAPON: RegistryEntry<Tech>;
+    public static HEAVY_WEAPON: Holder<Tech>;
 
-    public static ROCKET_LAUNCHER: RegistryEntry<Tech>;
-    public static RANDOM_ROCKET: RegistryEntry<Tech>;
+    public static ROCKET_LAUNCHER: Holder<Tech>;
+    public static RANDOM_ROCKET: Holder<Tech>;
 
-    public static CLOUD_LIGHTNING: RegistryEntry<Tech>;
-    public static ARC_EMITTER: RegistryEntry<Tech>;
-    public static FOCUSED_ARC_EMITTER: RegistryEntry<Tech>;
+    public static CLOUD_LIGHTNING: Holder<Tech>;
+    public static ARC_EMITTER: Holder<Tech>;
+    public static FOCUSED_ARC_EMITTER: Holder<Tech>;
 
-    public static PARTICLE_LANCE: RegistryEntry<Tech>;
-    public static TACHYON_LANCE: RegistryEntry<Tech>;
-    public static PERDITION_BEAM: RegistryEntry<Tech>;
+    public static PARTICLE_LANCE: Holder<Tech>;
+    public static TACHYON_LANCE: Holder<Tech>;
+    public static PERDITION_BEAM: Holder<Tech>;
 
     // 炮艇专精
-    public static GUNBOAT_FOCUS: RegistryEntry<Tech>;
+    public static GUNBOAT_FOCUS: Holder<Tech>;
 
-    public static HD_BULLET: RegistryEntry<Tech>;
-    public static PARALLEL_LOADER: RegistryEntry<Tech>;
-    public static ANTIMATTER_WARHEAD: RegistryEntry<Tech>;
+    public static HD_BULLET: Holder<Tech>;
+    public static PARALLEL_LOADER: Holder<Tech>;
+    public static ANTIMATTER_WARHEAD: Holder<Tech>;
 
-    public static HV_WARHEAD: RegistryEntry<Tech>;
-    public static HD_EXPLOSIVES: RegistryEntry<Tech>;
-    public static SERIAL_WARHEAD: RegistryEntry<Tech>;
-    public static FUSION_BOMB: RegistryEntry<Tech>;
+    public static HV_WARHEAD: Holder<Tech>;
+    public static HD_EXPLOSIVES: Holder<Tech>;
+    public static SERIAL_WARHEAD: Holder<Tech>;
+    public static FUSION_BOMB: Holder<Tech>;
 
     // 能源专精
-    public static ENERGY_FORCE: RegistryEntry<Tech>;
+    public static ENERGY_FORCE: Holder<Tech>;
 
-    public static ELECTRICAL_SURGES: RegistryEntry<Tech>;
-    public static AD_CAPACITANCE: RegistryEntry<Tech>;
-    public static ELE_OSCILLATION: RegistryEntry<Tech>;
-    public static QUICK_CHARGE: RegistryEntry<Tech>;
-    public static ELE_SHIELD: RegistryEntry<Tech>;
-    public static DEFLECTOR: RegistryEntry<Tech>;
+    public static ELECTRICAL_SURGES: Holder<Tech>;
+    public static AD_CAPACITANCE: Holder<Tech>;
+    public static ELE_OSCILLATION: Holder<Tech>;
+    public static QUICK_CHARGE: Holder<Tech>;
+    public static ELE_SHIELD: Holder<Tech>;
+    public static DEFLECTOR: Holder<Tech>;
 
-    public static HIGH_EFFICIENCY_COOLANT: RegistryEntry<Tech>;
-    public static HARMONIC_ANALYSIS: RegistryEntry<Tech>;
-    public static HIGH_TEMPERATURE_ALLOY: RegistryEntry<Tech>;
-    public static ENERGY_RECOVERY: RegistryEntry<Tech>;
+    public static HIGH_EFFICIENCY_COOLANT: Holder<Tech>;
+    public static HARMONIC_ANALYSIS: Holder<Tech>;
+    public static HIGH_TEMPERATURE_ALLOY: Holder<Tech>;
+    public static ENERGY_RECOVERY: Holder<Tech>;
 
-    public static CORONA_DISCHARGE: RegistryEntry<Tech>;
-    public static STATIC_ELECTRICITY: RegistryEntry<Tech>;
-    public static ELECTRIC_CHARGE: RegistryEntry<Tech>;
+    public static CORONA_DISCHARGE: Holder<Tech>;
+    public static STATIC_ELECTRICITY: Holder<Tech>;
+    public static ELECTRIC_CHARGE: Holder<Tech>;
 
-    public static VOID_ENGIN: RegistryEntry<Tech>;
-    public static VOID_DISTURBANCE: RegistryEntry<Tech>;
-    public static SPACE_TEAR: RegistryEntry<Tech>;
-    public static VOID_DWELLER: RegistryEntry<Tech>;
-    public static VOID_ENERGY_EXTRACTION: RegistryEntry<Tech>;
-    public static VOID_LEAP: RegistryEntry<Tech>;
+    public static VOID_ENGIN: Holder<Tech>;
+    public static VOID_DISTURBANCE: Holder<Tech>;
+    public static SPACE_TEAR: Holder<Tech>;
+    public static VOID_DWELLER: Holder<Tech>;
+    public static VOID_ENERGY_EXTRACTION: Holder<Tech>;
+    public static VOID_LEAP: Holder<Tech>;
 
-    public static SHIP_OPT: RegistryEntry<Tech>;
-    public static EMERGENCY_REPAIR: RegistryEntry<Tech>;
-    public static DECOY_RELEASER: RegistryEntry<Tech>;
-    public static ION_DISRUPTOR: RegistryEntry<Tech>;
+    public static SHIP_OPT: Holder<Tech>;
+    public static EMERGENCY_REPAIR: Holder<Tech>;
+    public static DECOY_RELEASER: Holder<Tech>;
+    public static ION_DISRUPTOR: Holder<Tech>;
 
-    public static NANOTECHNOLOGY: RegistryEntry<Tech>;
-    public static NANO_MENDING: RegistryEntry<Tech>;
-    public static ARMOR_EROSION: RegistryEntry<Tech>;
-    public static GRAY: RegistryEntry<Tech>;
+    public static NANOTECHNOLOGY: Holder<Tech>;
+    public static NANO_MENDING: Holder<Tech>;
+    public static ARMOR_EROSION: Holder<Tech>;
+    public static GRAY: Holder<Tech>;
 
-    public static STEERING_GEAR: RegistryEntry<Tech>;
-    public static BALLISTIC_CALCULATOR: RegistryEntry<Tech>;
-    public static FIRE_CONTROL_COMPUTER: RegistryEntry<Tech>;
-    public static INSTANT_RESPONSE: RegistryEntry<Tech>;
-    public static EMERGENCY_WARP: RegistryEntry<Tech>;
+    public static STEERING_GEAR: Holder<Tech>;
+    public static BALLISTIC_CALCULATOR: Holder<Tech>;
+    public static FIRE_CONTROL_COMPUTER: Holder<Tech>;
+    public static INSTANT_RESPONSE: Holder<Tech>;
+    public static EMERGENCY_WARP: Holder<Tech>;
 
-    public static SENTINEL_POINT_DEFENSE: RegistryEntry<Tech>;
-    public static BARRIER_POINT_DEFENSE: RegistryEntry<Tech>;
-    public static GUARDIAN_POINT_DEFENSE: RegistryEntry<Tech>;
-    public static FLAK_BATTERY: RegistryEntry<Tech>;
-    public static FLAK_CANNONS: RegistryEntry<Tech>;
-    public static FLAK_ARTILLERY: RegistryEntry<Tech>;
-    public static AGGRESSIVE_ALGORITHMS: RegistryEntry<Tech>;
+    public static SENTINEL_POINT_DEFENSE: Holder<Tech>;
+    public static BARRIER_POINT_DEFENSE: Holder<Tech>;
+    public static GUARDIAN_POINT_DEFENSE: Holder<Tech>;
+    public static FLAK_BATTERY: Holder<Tech>;
+    public static FLAK_CANNONS: Holder<Tech>;
+    public static FLAK_ARTILLERY: Holder<Tech>;
+    public static AGGRESSIVE_ALGORITHMS: Holder<Tech>;
 
     public static async init(record: RecordManager): Promise<void> {
         let resolver: TechResolver;
@@ -199,7 +199,7 @@ export class Techs {
         Object.freeze(this);
     }
 
-    private static register(name: string, tech: Tech): RegistryEntry<Tech> {
+    private static register(name: string, tech: Tech): Holder<Tech> {
         return Registry.registerReferenceById(Registries.TECH, Identifier.ofVanilla(name), tech);
     }
 }

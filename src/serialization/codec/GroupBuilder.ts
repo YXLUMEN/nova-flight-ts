@@ -4,35 +4,29 @@ import type {NbtElement} from "../../nbt/element/NbtElement.ts";
 import type {MapDecoder, MapEncoder} from "../MapCodec.ts";
 import {CodecImpl} from "./CodecImpl.ts";
 import {NbtCompound} from "../../nbt/element/NbtCompound.ts";
-import {DataResult, ErrorResult} from "../DataResult.ts";
+import {DataResult} from "../DataResult.ts";
+import {RecordBuilder} from "../RecordBuilder.ts";
+import {NbtEnd} from "../../nbt/element/NbtEnd.ts";
+import {ErrorArray} from "../ErrorArray.ts";
 
 /**
- * 结构体 codec 构建器: Codecs.group<C>(...) 收集 BoundField 后,
+ * 结构体 codec 构建器: Codecs.group<C>() 逐个 field 收集 BoundField 后,
  * apply(构造函数) 按字段顺序组合成 Codec<C>.
  * decode 依次解码字段, 第一个失败的字段短路并携带其错误信息.
  */
 export class GroupBuilder<C, V extends readonly unknown[]> {
-    private readonly fields: readonly BoundField<C, any>[];
+    private readonly fields: BoundField<C, any>[] = [];
 
-    public constructor(fields: readonly BoundField<C, any>[]) {
-        this.fields = fields;
+    public field<A>(field: BoundField<C, A>): GroupBuilder<C, readonly [...V, A]> {
+        this.fields.push(field);
+        return this as any;
     }
 
     public encoder(): MapEncoder<C> {
         const fields = this.fields;
         return (value, prefix) => {
-            let fail: ErrorResult<any>[] | null = null;
-
-            for (const field of fields) {
-                const result = field.encode(value, prefix);
-                if (result.isOk()) continue;
-                fail ??= [];
-                fail.push(result as unknown as ErrorResult<any>);
-            }
-
-            return fail === null ?
-                DataResult.ok(prefix) :
-                DataResult.err(() => `Group encode fail:\n ${GroupBuilder.combine(fail)}`, prefix);
+            for (const field of fields) field.encode(value, prefix);
+            return prefix;
         };
     }
 
@@ -40,38 +34,40 @@ export class GroupBuilder<C, V extends readonly unknown[]> {
         const fields = this.fields;
         return (input) => {
             const values: unknown[] = [];
+            const fail = new ErrorArray<unknown>();
+
             for (let i = 0; i < fields.length; i++) {
-                const fieldResult = fields[i].decode(input);
-                const value = fieldResult.resultOrPartial();
-                if (value.isEmpty()) {
-                    return DataResult.err(() => fieldResult.error().get().message());
-                }
+                const result = fields[i].decode(input);
+                const value = result.resultOrPartial();
+
+                // missing field is fatal error
+                if (value.isEmpty()) return result as DataResult<C>;
+
                 values.push(value.get());
+                fail.push(result);
             }
-            return DataResult.ok(to(...values as unknown as V));
+
+            const record = to(...values as unknown as V);
+            return fail.hasErrors()
+                ? DataResult.err(() => `part of group failed: ${fail}`, record)
+                : DataResult.ok(record);
         };
     }
 
     public apply(to: (...values: V) => C, name?: string): Codec<C> {
+        Object.freeze(this.fields);
+
         const fields = this.fields;
         const encoder = this.encoder();
         const decoder = this.decoder(to);
 
         return new CodecImpl(
-            (value: C): DataResult<NbtElement> => {
-                return encoder(value, new NbtCompound());
-            },
-            (input: NbtElement): DataResult<C> => {
-                if (!(input instanceof NbtCompound)) {
-                    return DataResult.err(() => `Expected NbtCompound, got "${input}"`);
-                }
-                return decoder(input);
-            },
-            name ?? `Codec [group] (${fields.length} fields)`
+            (value: C): DataResult<NbtElement> => encoder(value, new RecordBuilder()).build(NbtEnd.INSTANCE),
+            (input: NbtElement): DataResult<C> => input instanceof NbtCompound
+                ? decoder(input)
+                : DataResult.err(() => `Expected NbtCompound, got "${input}"`)
+            ,
+            name ?? `[GroupCodec] (${fields.length} fields)`
         );
-    }
-
-    private static combine(errors: ErrorResult<any>[]) {
-        return errors.map(v => v.message()).join('\n');
     }
 }

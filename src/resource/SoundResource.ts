@@ -84,8 +84,7 @@ export class SoundResource implements ResourceModule {
             const fileData = await readFile(path);
             return await audioContext.decodeAudioData(fileData.buffer);
         } catch (err) {
-            const msg = `Failed to load sound: ${filename}, cause by:\n  ${err}`;
-            Log.warn(msg);
+            Log.warn(`Failed to load sound: ${filename}, cause by:\n  ${err}`);
             return null;
         }
     }

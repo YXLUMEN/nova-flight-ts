@@ -7,11 +7,18 @@ import {NbtEnd} from "../nbt/element/NbtEnd.ts";
 export class RecordBuilder {
     private static readonly NOT_STRING: DataResult<NbtCompound> = DataResult.err('not string type');
 
-    private builder = DataResult.ok<NbtCompound>(new NbtCompound());
+    private builder = DataResult.ok(new NbtCompound());
 
     public add(key: DataResult<NbtElement>, value: DataResult<NbtElement>) {
         this.builder = key.flatMap(val => {
-            return this.builder.flatMap(c => this.addValue(val, value, c));
+            return this.builder.flatMap(prefix => this.addValue(val, value, prefix));
+        });
+        return this;
+    }
+
+    public addStr(key: string, value: DataResult<NbtElement>) {
+        this.builder = this.builder.flatMap(prefix => {
+            return value.map(val => prefix.set(key, val));
         });
         return this;
     }
@@ -20,12 +27,12 @@ export class RecordBuilder {
         return this.builder.flatMap(b => this.innerBuild(b, prefix));
     }
 
-    private innerBuild(builder: NbtCompound, prefix: NbtElement) {
+    private innerBuild(builder: NbtCompound, prefix: NbtElement): DataResult<NbtElement> {
         if (prefix == null || prefix === NbtEnd.INSTANCE) {
             return DataResult.ok(builder);
         }
         if (!(prefix instanceof NbtCompound)) {
-            return DataResult.err(() => `mergeToMap called with not a map: ${prefix}`, prefix);
+            return DataResult.err(() => `merging called with not a map: ${prefix}`, prefix);
         }
 
         const result = prefix.copy();

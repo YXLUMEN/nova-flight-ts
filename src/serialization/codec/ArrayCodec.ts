@@ -5,6 +5,7 @@ import {MAX_I32} from "../../utils/math/numeric.ts";
 import {DataResult} from "../DataResult.ts";
 import {NbtCompound} from "../../nbt/element/NbtCompound.ts";
 import {NbtCompoundArray} from "../../nbt/element/NbtCompoundArray.ts";
+import {ErrorArray} from "../ErrorArray.ts";
 
 export class ArrayCodec<T> implements Codec<T[]> {
     public readonly codec: Codec<T>;
@@ -21,8 +22,8 @@ export class ArrayCodec<T> implements Codec<T[]> {
         this.max = max;
     }
 
-    public encode(value: T[]): DataResult<NbtElement> {
-        const length = value.length;
+    public encode(input: T[]): DataResult<NbtElement> {
+        const length = input.length;
         if (length < this.min) {
             return ArrayCodec.tooShort(length, this.min);
         }
@@ -37,12 +38,16 @@ export class ArrayCodec<T> implements Codec<T[]> {
         const codec = this.codec;
         const array: NbtCompound[] = [];
         for (let i = 0; i < length; i++) {
-            const element = codec.encode(value[i]);
+            const element = codec.encodeStart(input[i]);
             if (element.isOk()) {
                 array.push(ArrayCodec.wrap(element.unwrap()));
             }
         }
         return DataResult.ok(new NbtCompoundArray(array));
+    }
+
+    public encodeStart(input: T[]): DataResult<NbtElement> {
+        return this.encode(input);
     }
 
     public decode(input: NbtElement): DataResult<T[]> {
@@ -59,7 +64,7 @@ export class ArrayCodec<T> implements Codec<T[]> {
         const codec = this.codec;
         const length = Math.min(inputLen, this.max);
         const array: T[] = [];
-        let failed: DataResult<unknown>[] | null = null;
+        const fail = new ErrorArray<T>();
 
         for (const value of input.elements) {
             const element = codec.decode(ArrayCodec.unwrap(value));
@@ -68,13 +73,12 @@ export class ArrayCodec<T> implements Codec<T[]> {
                 array.push(result.get());
                 continue;
             }
-            failed ??= [];
-            failed.push(element);
+            fail.push(element);
         }
 
-        if (failed && failed.length > 0) {
+        if (fail.hasErrors()) {
             return DataResult.err(
-                () => `${this} success partially. "${failed.length}" task failed.\r\n ${failed.join('\r\n  ')}`,
+                () => `${this} success partially. "${fail.size()}" task failed.${fail}`,
                 array
             );
         }
@@ -86,7 +90,7 @@ export class ArrayCodec<T> implements Codec<T[]> {
     }
 
     public toString() {
-        return `[ListCodec] ${this.codec}`;
+        return `[ArrayCodec] ${this.codec}`;
     }
 
     private static wrap(element: NbtElement): NbtCompound {

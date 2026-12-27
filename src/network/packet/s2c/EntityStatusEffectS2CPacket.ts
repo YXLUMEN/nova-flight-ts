@@ -2,7 +2,7 @@ import type {Payload} from "../../Payload.ts";
 import {payloadType, type PayloadType} from "../../PayloadType.ts";
 import type {PacketCodec} from "../../codec/PacketCodec.ts";
 import {PacketCodecs} from "../../codec/PacketCodecs.ts";
-import type {RegistryEntry} from "../../../registry/tag/RegistryEntry.ts";
+import type {Holder} from "../../../registry/Holder.ts";
 import {StatusEffect} from "../../../entity/effect/StatusEffect.ts";
 import type {StatusEffectInstance} from "../../../entity/effect/StatusEffectInstance.ts";
 import type {BinaryWriter} from "../../../serialization/BinaryWriter.ts";
@@ -14,11 +14,11 @@ export class EntityStatusEffectS2CPacket implements Payload {
     public static readonly CODEC: PacketCodec<EntityStatusEffectS2CPacket> = PacketCodecs.of(this.write, this.read);
 
     public readonly entityId: number;
-    public readonly effectId: RegistryEntry<StatusEffect>;
+    public readonly effectId: Holder<StatusEffect>;
     public readonly amplifier: number;
     public readonly duration: number;
 
-    public constructor(entityId: number, effectId: RegistryEntry<StatusEffect>, amplifier: number, duration: number) {
+    public constructor(entityId: number, effectId: Holder<StatusEffect>, amplifier: number, duration: number) {
         this.entityId = entityId;
         this.effectId = effectId;
         this.amplifier = amplifier;

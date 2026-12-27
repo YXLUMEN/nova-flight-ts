@@ -354,7 +354,7 @@ export class LocalPlayerEntity extends PlayerEntity {
             const item = stack.getItem();
             const playerStack = inventory.searchItem(item);
             if (!playerStack.isEmpty()) {
-                playerStack.applyUnvalidatedChanges(stack.getComponents().getChanges());
+                playerStack.applyUnvalidatedChanges(stack.getComponents().asPatch());
             }
             if (!inventory.hasItem(item)) this.addItem(item, stack);
         }
