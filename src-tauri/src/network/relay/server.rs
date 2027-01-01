@@ -28,6 +28,7 @@ pub(crate) async fn server_relay(mut ctx: ServerContext<'_>) {
 
     loop {
         tokio::select! {
+            biased;
             _ = &mut timer => {
                 debug!("server \"{}\" idle timeout", ctx.session.sid);
                 break;

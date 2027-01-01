@@ -3,7 +3,7 @@ import type {ServerConnection} from "../ServerConnection.ts";
 import type {ClientProfileC2SPacket} from "../../../network/packet/handshake/ClientProfileC2SPacket.ts";
 import type {ClientStartNegotiateC2SPacket} from "../../../network/packet/handshake/ClientStartNegotiateC2SPacket.ts";
 import type {UUID} from "../../../type/types.ts";
-import {isValidUUID} from "../../../utils/uuid_util.ts";
+import {isValidUUID} from "../../../utils/net/uuid_util.ts";
 import {isValidPlayerName} from "../../../utils/Strings.ts";
 import {ClientHandshakeC2SPacket} from "../../../network/packet/handshake/ClientHandshakeC2SPacket.ts";
 import {ServerCommonHandler} from "./ServerCommonHandler.ts";

@@ -1,6 +1,6 @@
 import type {Consumer} from "../../../type/types.ts";
 import type {NovaFlightClient} from "../../NovaFlightClient.ts";
-import {assert, bindFrom, closest, dataAction} from "../../../utils/dom_util.ts";
+import {assert, bindFrom, closest, dataAction} from "../../../utils/render/dom_util.ts";
 import {appEvent} from "../../../event/EventBus.ts";
 import {PageSection} from "../PageSection.ts";
 import {StartScreenStarfield} from "./StartScreenStarfield.ts";

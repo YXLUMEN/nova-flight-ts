@@ -1,7 +1,7 @@
 import type {BlockPos} from "../section/pos/BlockPos.ts";
 import type {Direction} from "../../utils/math/Direction.ts";
-import {HitResult, type HitType} from "./HitResult.ts";
 import type {Vec2} from "../../utils/math/Vec2.ts";
+import {HitResult, HitType} from "./HitResult.ts";
 
 export class BlockHitResult extends HitResult {
     public readonly direction: Direction;
@@ -28,6 +28,6 @@ export class BlockHitResult extends HitResult {
     }
 
     public getType(): HitType {
-        return this.missed ? 0 : 1;
+        return this.missed ? HitType.MISS : HitType.BLOCK;
     }
 }

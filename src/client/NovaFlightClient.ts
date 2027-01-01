@@ -329,6 +329,7 @@ export class NovaFlightClient {
         }
 
         await sleep(200);
+        // host finish login, allow relay accept connect from lan.
         await openOnLan(true);
 
         this.world = world;

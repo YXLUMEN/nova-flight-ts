@@ -1,4 +1,4 @@
-import {validateIpv4} from "../utils/address_util.ts";
+import {validateIpv4} from "../utils/net/address_util.ts";
 import type {Comparable} from "../type/Comparable.ts";
 import {hashString} from "../utils/hash.ts";
 
@@ -42,9 +42,9 @@ export class SocketAddr implements Comparable {
 
     public equals(other: unknown): boolean {
         if (other === this) return true;
-        if (other instanceof SocketAddr) {
-            return this.host === other.host && this.port === other.port;
-        }
-        return false;
+        return other instanceof SocketAddr
+            ?
+            this.host === other.host && this.port === other.port
+            : false;
     }
 }

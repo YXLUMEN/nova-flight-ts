@@ -13,8 +13,8 @@ export class ClientChannel implements Channel {
     protected readonly bus: ClientBus;
 
     protected handler: ChannelHandler = null!;
-    protected in: ProtocolInfo = HandshakeProtocols.SERVER_BOUND;
-    protected out: ProtocolInfo = HandshakeProtocols.CLIENT_BOUND;
+    protected in: ProtocolInfo = HandshakeProtocols.SERVER_SIDE;
+    protected out: ProtocolInfo = HandshakeProtocols.CLIENT_SIDE;
 
     public constructor(bus: ClientBus) {
         this.bus = bus;

@@ -9,7 +9,7 @@ import {ServerAllowNegotiateS2CPacket} from "../packet/handshake/ServerAllowNego
 import {ClientStartNegotiateC2SPacket} from "../packet/handshake/ClientStartNegotiateC2SPacket.ts";
 
 export class HandshakeProtocols {
-    public static readonly SERVER_BOUND = ProtocolInfoBuilder.serverBound(
+    public static readonly SERVER_SIDE = ProtocolInfoBuilder.serverBound(
         ConnectionState.HANDSHAKING,
         builder => builder
             .add(ServerReadyS2CPacket.ID, ServerReadyS2CPacket.CODEC)
@@ -18,7 +18,7 @@ export class HandshakeProtocols {
             .add(PlayerDisconnectS2CPacket.ID, PlayerDisconnectS2CPacket.CODEC)
     );
 
-    public static readonly CLIENT_BOUND = ProtocolInfoBuilder.clientBound(
+    public static readonly CLIENT_SIDE = ProtocolInfoBuilder.clientBound(
         ConnectionState.HANDSHAKING,
         builder => builder
             .add(ClientHandshakeC2SPacket.ID, ClientHandshakeC2SPacket.CODEC)

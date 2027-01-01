@@ -1,13 +1,13 @@
 import type {IpcResponser} from "./IpcResponser.ts";
 import {exists, mkdir, open, readFile, remove, rename, writeFile} from "@tauri-apps/plugin-fs";
+import {confirm, message} from "@tauri-apps/plugin-dialog";
 import {shortUUID} from "../../utils/math/math.ts";
 import {writeLog} from "../../client/ipc/integrated_server.ts";
-import {confirm, message} from "@tauri-apps/plugin-dialog";
 import {Log} from "../../utils/Log.ts";
 
 export class RegistryResponses {
     public static registry(responser: IpcResponser) {
-        const none = {payload: null};
+        const none = Object.freeze({payload: null});
 
         responser.registry('read_file', async payload => {
             const buffer = (await readFile(payload.path, {baseDir: payload.baseDir})).buffer;

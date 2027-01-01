@@ -1,6 +1,6 @@
 import type {Consumer} from "../../../type/types.ts";
 import {type GuiText, textOf} from "../types.ts";
-import {assert} from "../../../utils/dom_util.ts";
+import {assert} from "../../../utils/render/dom_util.ts";
 import {PageSection} from "../PageSection.ts";
 import {TranslatableText} from "../../../i18n/TranslatableText.ts";
 

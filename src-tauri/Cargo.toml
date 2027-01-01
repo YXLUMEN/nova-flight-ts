@@ -6,7 +6,7 @@ authors = ["YXLumen"]
 license = "Apache-2.0"
 repository = "https://github.com/YXLUMEN/nova-flight-ts"
 edition = "2024"
-rust-version = "1.92.0"
+rust-version = "1.93.0"
 
 [profile.dev]
 incremental = true # 以较小的步骤编译二进制文件
@@ -19,6 +19,7 @@ lto = true # 启用链接时优化
 opt-level = 3 # 最高优化
 panic = "abort" # 通过禁用 panic 处理程序来提高性能
 strip = true # 确保移除调试符号
+trim-paths = "object"
 
 [lib]
 name = "app_lib"

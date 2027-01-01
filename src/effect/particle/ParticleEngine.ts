@@ -5,7 +5,7 @@ import type {Vec2} from "../../utils/math/Vec2.ts";
 import type {ClientWorld} from "../../client/ClientWorld.ts";
 import type {ParticleSystem} from "./ParticleSystem.ts";
 import type {Random} from "../../utils/math/random/Random.ts";
-import {encodeColorHex} from "../../utils/net_util.ts";
+import {encodeColorHex} from "../../utils/net/net_util.ts";
 import {ParticlePool} from "./ParticlePool.ts";
 import {ParticleShape} from "./ParticleShape.ts";
 import {ParticleEmitter} from "./ParticleEmitter.ts";

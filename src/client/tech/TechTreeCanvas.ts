@@ -1,7 +1,7 @@
 import type {ClientTech} from "./ClientTech.ts";
 import type {TechState} from "../../world/tech/TechState.ts";
 import type {TextElement} from "../page/TextElement.ts";
-import {as, assert} from "../../utils/dom_util.ts";
+import {as, assert} from "../../utils/render/dom_util.ts";
 import {clamp} from "../../utils/math/math.ts";
 import {AnsiParser} from "../../utils/AnsiParser.ts";
 import {NovaFlightClient} from "../NovaFlightClient.ts";

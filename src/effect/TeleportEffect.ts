@@ -8,7 +8,7 @@ import {VisualEffectTypes} from "./VisualEffectTypes.ts";
 import {clamp, easeOutQuad, lerp, TAU} from "../utils/math/math.ts";
 import {hexToRgba} from "../utils/util.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
-import {isRangeInView} from "../utils/render/render.ts";
+import {isRangeInView} from "../utils/render/render_util.ts";
 
 export const TELEPORT_RADIUS = 84;
 export const TELEPORT_LIFE = 11;

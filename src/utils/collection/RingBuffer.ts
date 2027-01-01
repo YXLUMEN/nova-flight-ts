@@ -1,12 +1,12 @@
 import {clamp} from "../math/math.ts";
 
 export class RingBuffer<T> implements Iterable<T> {
+    private readonly allowExpand: boolean;
     private buffer: (T | null)[];
     private head: number = 0;
     private tail: number = 0;
     private size: number = 0;
     private capacity: number;
-    private readonly allowExpand: boolean;
 
     public constructor(initialCapacity: number = 32, allowExpand = false) {
         const capacity = clamp(initialCapacity, 1, 32767);
@@ -71,12 +71,14 @@ export class RingBuffer<T> implements Iterable<T> {
         this.capacity = newCapacity;
     }
 
+    /** reset pointer and **keep all** slot */
     public reset(): void {
         this.size = 0;
         this.head = 0;
         this.tail = 0;
     }
 
+    /** clear slots */
     public clear(): void {
         this.reset();
         this.buffer.fill(null);
@@ -86,5 +88,9 @@ export class RingBuffer<T> implements Iterable<T> {
         for (let i = 0; i < this.size; i++) {
             yield this.buffer[(this.head + i) % this.capacity]!;
         }
+    }
+
+    public toString(): string {
+        return `RingBuffer[${this.size}]`;
     }
 }

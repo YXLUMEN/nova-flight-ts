@@ -1,7 +1,7 @@
-import type {Constructor} from "../type/types.ts";
-import {TranslatableText} from "../i18n/TranslatableText.ts";
-import {TextElement} from "../client/page/TextElement.ts";
-import {BindTextList} from "../client/page/BindTextList.ts";
+import type {Constructor} from "../../type/types.ts";
+import {TranslatableText} from "../../i18n/TranslatableText.ts";
+import {TextElement} from "../../client/page/TextElement.ts";
+import {BindTextList} from "../../client/page/BindTextList.ts";
 
 /** query the closest `Element` for input */
 export function closest(element: unknown, selector: string): Element | null {

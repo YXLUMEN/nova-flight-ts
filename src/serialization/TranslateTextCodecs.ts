@@ -24,10 +24,10 @@ export class TranslateTextCodecs {
 
         const argsCodec = TranslateTextCodecs.createCodec(depth + 1);
         const codec = Codecs.of<TextComponent>(
-            value => {
-                return typeof value === 'string'
-                    ? DataResult.ok(NbtString.of(value))
-                    : argsCodec.encodeStart(value);
+            input => {
+                return typeof input === 'string'
+                    ? DataResult.ok(NbtString.of(input))
+                    : argsCodec.encodeStart(input);
             },
             input => {
                 return input instanceof NbtString

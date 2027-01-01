@@ -6,7 +6,7 @@ import {lerp, TAU} from "../utils/math/math.ts";
 import {PacketCodecs} from "../network/codec/PacketCodecs.ts";
 import {VisualEffectTypes} from "./VisualEffectTypes.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
-import {isRangeInView} from "../utils/render/render.ts";
+import {isRangeInView} from "../utils/render/render_util.ts";
 
 
 export class RadialRing implements VisualEffect {

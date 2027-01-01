@@ -3,9 +3,9 @@ import type {VisualEffectType} from "./VisualEffectType.ts";
 import type {Vec2} from "../utils/math/Vec2.ts";
 import type {PacketCodec} from "../network/codec/PacketCodec.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
-import {isRangeInView} from "../utils/render/render.ts";
+import {isRangeInView} from "../utils/render/render_util.ts";
 import {lerp, TAU} from "../utils/math/math.ts";
-import {decodeFromInt8, encodeToInt8} from "../utils/net_util.ts";
+import {decodeFromInt8, encodeToInt8} from "../utils/net/net_util.ts";
 import {PacketCodecs} from "../network/codec/PacketCodecs.ts";
 import {VisualEffectTypes} from "./VisualEffectTypes.ts";
 

@@ -3,7 +3,7 @@ import type {CommandDispatcher} from "../../brigadier/CommandDispatcher.ts";
 import type {UUID} from "../../type/types.ts";
 import type {CommandContext} from "../../brigadier/context/CommandContext.ts";
 import {argument, literal} from "../../brigadier/builder/CommandNodeBuilder.ts";
-import {uuidFromString} from "../../utils/uuid_util.ts";
+import {uuidFromString} from "../../utils/net/uuid_util.ts";
 import {sleep} from "../../utils/util.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
 import {PlayerSelectorArgumentType} from "../argument/PlayerSelectorArgumentType.ts";

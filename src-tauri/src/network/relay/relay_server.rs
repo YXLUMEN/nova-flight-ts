@@ -42,6 +42,7 @@ pub async fn run_ws_server(
 
     loop {
         tokio::select! {
+            biased;
             _ = &mut stop => {
                 info!("Shutting down relay server");
                 state.schedule_shutdown();

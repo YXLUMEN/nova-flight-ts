@@ -2,7 +2,7 @@ import type {PacketCodec} from "../../network/codec/PacketCodec.ts";
 import type {HexColor} from "../../type/types.ts";
 import type {ParticleEffectTypeBuilder} from "./ParticleEffectTypeBuilder.ts";
 import type {ParticleTrait} from "./ParticleTrait.ts";
-import {encodeColorHex} from "../../utils/net_util.ts";
+import {encodeColorHex} from "../../utils/net/net_util.ts";
 import {wrapRadians} from "../../utils/math/math.ts";
 import {PacketCodecs} from "../../network/codec/PacketCodecs.ts";
 import {Registries} from "../../registry/Registries.ts";

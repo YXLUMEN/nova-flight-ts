@@ -9,7 +9,6 @@ pub(crate) enum RegisterError {
     NotRegisterPacket,
     EmptyPacket,
     InvalidPacket,
-    UuidNil,
     ServerNotExist,
     // 正常业务拒绝
     DuplicateClient,
@@ -24,7 +23,7 @@ impl RegisterError {
     pub fn level(self) -> Level {
         use RegisterError::*;
         match self {
-            Timeout | ChannelClosed | NotRegisterPacket | EmptyPacket | InvalidPacket | UuidNil
+            Timeout | ChannelClosed | NotRegisterPacket | EmptyPacket | InvalidPacket
             | ServerNotExist | SecretBurnout => Level::Debug,
             DuplicateClient => Level::Info,
             DuplicateServer | SecretMismatch => Level::Warn,
@@ -42,7 +41,6 @@ impl fmt::Display for RegisterError {
             NotRegisterPacket => "not a register packet",
             EmptyPacket => "empty register packet",
             InvalidPacket => "invalid register packet",
-            UuidNil => "client uuid is nil",
             ServerNotExist => "server not exist",
             DuplicateClient => "duplicate client uuid",
             DuplicateServer => "server already exists",

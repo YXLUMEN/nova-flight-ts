@@ -6,7 +6,7 @@ import type {Vec2} from "../../utils/math/Vec2.ts";
 import type {Entity} from "../../entity/Entity.ts";
 import {TAU} from "../../utils/math/math.ts";
 import {RuntimeConfig} from "../../configs/RuntimeConfig.ts";
-import {isBoxInView} from "../../utils/render/render.ts";
+import {isBoxInView} from "../../utils/render/render_util.ts";
 import {EntityRenderers} from "./entity/EntityRenderers.ts";
 
 export class WorldEntityRenderer {

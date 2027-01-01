@@ -29,6 +29,7 @@ pub(crate) async fn client_relay(mut ctx: ClientContext<'_>) -> () {
 
     loop {
         tokio::select! {
+            biased;
             _ = &mut ctx.close_rx => break,
             _ = &mut timer => break,
             msg = ctx.reader.next() => {

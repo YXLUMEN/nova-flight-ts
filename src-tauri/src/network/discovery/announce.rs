@@ -35,6 +35,7 @@ pub(crate) async fn run_announce(
 
     loop {
         tokio::select! {
+            biased;
             _ = &mut stop_rx => {
                 info!("LAN announce stopped");
                 break;

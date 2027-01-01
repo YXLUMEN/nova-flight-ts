@@ -1,5 +1,5 @@
 import type {HexColor} from "../../type/types.ts";
-import {decodeColorToHex, encodeColorHex} from "../../utils/net_util.ts";
+import {decodeColorToHex, encodeColorHex} from "../../utils/net/net_util.ts";
 
 export class EntityColor {
     private colorStr: HexColor;

@@ -32,20 +32,24 @@ pub(crate) struct PendingSession {
 
 impl PendingSession {
     pub(crate) async fn wait_permit(&mut self) -> bool {
+        // close > sleep > permit
         tokio::select! {
-            _ = &mut self.permit => true,
+            biased;
             _ = &mut self.close => false,
             _ = tokio::time::sleep(Duration::from_secs(4)) => false,
+            _ = &mut self.permit => true,
         }
     }
 
     pub(crate) async fn wait_ack(&mut self, expected_sid: u8) -> bool {
+        // close > sleep > active
         tokio::select! {
+            biased;
+            _ = &mut self.close => false,
+            _ = tokio::time::sleep(Duration::from_secs(2)) => false,
             notice = &mut self.active => {
                 notice.is_ok_and(|sid| sid == expected_sid)
             },
-            _ = &mut self.close => false,
-            _ =tokio::time::sleep(Duration::from_secs(2)) => false,
         }
     }
 }

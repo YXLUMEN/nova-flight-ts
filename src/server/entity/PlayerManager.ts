@@ -45,8 +45,8 @@ export class PlayerManager {
         player.setUuid(profile.clientId);
         connection.cleanReceived();
         const playHandler = new ServerPlayHandler(this.server, connection, player);
-        connection.setInbound(PlayProtocol.CLIENT_BOUND, playHandler);
-        connection.setOutBound(PlayProtocol.SERVER_BOUND);
+        connection.setInbound(PlayProtocol.CLIENT_SIDE, playHandler);
+        connection.setOutBound(PlayProtocol.SERVER_SIDE);
 
         this.uuidToPlayer.set(profile.clientId, player);
         this.sessionToPlayer.set(profile.sessionId, player);

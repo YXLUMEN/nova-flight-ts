@@ -6,7 +6,7 @@ export const isServer = isDev ? typeof window === 'undefined' : __IS_SERVER__;
 export const isClient = !isServer;
 
 export const DEFAULT_CONFIG = config({
-    version: '26v34',
+    version: '27v1',
     gameVersion: 15,
 });
 

@@ -2,7 +2,7 @@ import type {LocalPlayerEntity} from "../entity/LocalPlayerEntity.ts";
 import type {Holder} from "../../registry/Holder.ts";
 import type {ClientTech} from "./ClientTech.ts";
 import type {SoundSystem} from "../../sound/SoundSystem.ts";
-import {as, assert, closest} from "../../utils/dom_util.ts";
+import {as, assert, closest} from "../../utils/render/dom_util.ts";
 import {SoundEvents} from "../../sound/SoundEvents.ts";
 import {Registries} from "../../registry/Registries.ts";
 import {UnlockTech} from "../../event/events/UnlockTech.ts";

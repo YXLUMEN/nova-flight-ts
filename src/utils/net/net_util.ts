@@ -1,6 +1,6 @@
-import type {HexColor} from "../type/types.ts";
-import {clamp, TAU, wrapRadians} from "./math/math.ts";
-import {MAX_I32} from "./math/numeric.ts";
+import type {HexColor} from "../../type/types.ts";
+import {clamp, TAU, wrapRadians} from "../math/math.ts";
+import {MAX_I32} from "../math/numeric.ts";
 
 const VELOCITY_SCALE = 546.116; // 32767 / 60
 

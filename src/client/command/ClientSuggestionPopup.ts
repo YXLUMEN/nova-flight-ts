@@ -1,4 +1,4 @@
-import {closest} from "../../utils/dom_util.ts";
+import {closest} from "../../utils/render/dom_util.ts";
 
 export class ClientSuggestionPopup {
     private readonly measureCtx: OffscreenCanvasRenderingContext2D;

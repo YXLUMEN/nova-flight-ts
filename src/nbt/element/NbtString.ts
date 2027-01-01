@@ -46,7 +46,7 @@ export class NbtString implements NbtElement {
     }
 
     public toString(): string {
-        return 'NbtString';
+        return `NbtString[${this.value.substring(0, 16)}]`;
     }
 
     public [Symbol.toPrimitive](): string {

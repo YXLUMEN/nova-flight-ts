@@ -5,7 +5,7 @@ import type {VisualEffectType} from "./VisualEffectType.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
 import type {SpriteCtx} from "../client/render/cache/LRURenderCache.ts";
 import {lerp, TAU} from "../utils/math/math.ts";
-import {isRangeInView} from "../utils/render/render.ts";
+import {isRangeInView} from "../utils/render/render_util.ts";
 import {hashFloat64, hashString} from "../utils/hash.ts";
 import {buildSprite} from "../client/render/cache/RenderCache.ts";
 import {isClient} from "../configs/RuntimeConfig.ts";

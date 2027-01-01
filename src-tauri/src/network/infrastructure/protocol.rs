@@ -136,7 +136,7 @@ impl Payload for RelayMessage<'_> {
 /// Server 查询当前在线客户端列表的回包
 /// 格式: [0x00][0x04][count u8]([session_id u8])*
 pub(crate) struct QueryClientsResult {
-    /// (session_id, uuid) 对列表
+    /// session_id 对列表
     pub clients: Vec<u8>,
 }
 impl Payload for QueryClientsResult {
@@ -144,7 +144,7 @@ impl Payload for QueryClientsResult {
 
     fn to_bytes(&self) -> Bytes {
         let count = self.clients.len().min(u8::MAX as usize);
-        // header(2) + count(1) + count * (session_id(1) + uuid(16))
+        // header(2) + count(1) + count * session_id(1)
         let mut buf = BytesMut::with_capacity(3 + count * 17);
         buf.put_u8(0x00);
         buf.put_u8(Self::PAYLOAD_TYPE);

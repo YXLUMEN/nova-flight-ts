@@ -33,7 +33,7 @@ export function isAscii(str: string): boolean {
 export function createTranslationKey(type: string, id: Identifier | null) {
     return id == null ?
         `${type}.unregistered` :
-        `${type}.${id.getNamespace()}.${id.getPath().replace('/', '.')}`
+        `${type}.${id.namespace}.${id.path.replace('/', '.')}`
 }
 
 export function isValidPlayerName(name: string) {

@@ -2,7 +2,7 @@ import type {VisualEffect} from "./VisualEffect.ts";
 import type {VisualEffectType} from "./VisualEffectType.ts";
 import type {PacketCodec} from "../network/codec/PacketCodec.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
-import {isRangeInView} from "../utils/render/render.ts";
+import {isRangeInView} from "../utils/render/render_util.ts";
 import {lerp} from "../utils/math/math.ts";
 import {isClient} from "../configs/RuntimeConfig.ts";
 import {PacketCodecs} from "../network/codec/PacketCodecs.ts";

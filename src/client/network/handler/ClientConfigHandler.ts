@@ -14,8 +14,8 @@ export class ClientConfigHandler extends ClientCommonHandler {
 
     public onFinishConfig(_: ServerFinishConfigS2CPacket) {
         this.send(ClientStartPlayC2SPacket.INSTANCE);
-        this.connection.setInbound(PlayProtocol.SERVER_BOUND, this.client.networkHandler);
-        this.connection.setOutBound(PlayProtocol.CLIENT_BOUND);
+        this.connection.setInbound(PlayProtocol.SERVER_SIDE, this.client.networkHandler);
+        this.connection.setOutBound(PlayProtocol.CLIENT_SIDE);
     }
 
     public override accept(payload: Payload) {

@@ -1,6 +1,6 @@
 import type {Codec} from "./Codec.ts";
 import type {UUID} from "../type/types.ts";
-import {parseUUID, stringifyUUID} from "../utils/uuid_util.ts";
+import {parseUUID, stringifyUUID} from "../utils/net/uuid_util.ts";
 import {Codecs} from "./Codecs.ts";
 import {Vec2} from "../utils/math/Vec2.ts";
 import {NbtUint8Array} from "../nbt/element/NbtUint8Array.ts";
@@ -30,7 +30,7 @@ export class ExtraCodec {
         },
         input => {
             if (!(input instanceof NbtUint8Array)) {
-                return DataResult.err(`UUID expected NbtUint8Array, got ${input.type()}`);
+                return DataResult.err(() => `UUID expected NbtUint8Array, got ${input}`);
             }
             try {
                 return DataResult.ok(stringifyUUID(input.elements));
@@ -47,7 +47,7 @@ export class ExtraCodec {
         },
         input => {
             if (!(input instanceof NbtUint32Array)) {
-                return DataResult.err(`EntityColor expected NbtUint32Array, got ${input.type()}`);
+                return DataResult.err(() => `EntityColor expected NbtUint32Array, got ${input}`);
             }
             const array = input.elements;
             if (array.length !== 2) {

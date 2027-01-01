@@ -74,7 +74,7 @@ export class InventoryRender extends UiFramework {
 
         const customName = item.get(DataComponents.CUSTOM_NAME);
         const itemName = customName ? customName : item.getItem().getName().toString();
-        const namespace = item.getItem().getRegistryEntry().getRegistryKey().getValue().getNamespace();
+        const namespace = item.getItem().getRegistryEntry().getRegistryKey().getValue().namespace;
 
         ctx.font = mainFont;
         const nameMetrics = ctx.measureText(itemName);

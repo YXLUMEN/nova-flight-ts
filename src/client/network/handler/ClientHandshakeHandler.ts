@@ -20,8 +20,8 @@ export class ClientHandshakeHandler extends ClientCommonHandler {
 
     public constructor(client: NovaFlightClient, connection: ClientConnection) {
         super(client, connection, ConnectionState.HANDSHAKING);
-        connection.setInbound(HandshakeProtocols.SERVER_BOUND, this);
-        connection.setOutBound(HandshakeProtocols.CLIENT_BOUND);
+        connection.setInbound(HandshakeProtocols.SERVER_SIDE, this);
+        connection.setOutBound(HandshakeProtocols.CLIENT_SIDE);
     }
 
     public onServerStart(_: ServerStartS2CPacket) {

@@ -1,7 +1,7 @@
 import type {AABB} from "../math/AABB.ts";
 import type {ViewRect} from "../../client/render/Camera.ts";
 import type {SpriteCtx} from "../../client/render/cache/LRURenderCache.ts";
-import {decodeColorToHex} from "../net_util.ts";
+import {decodeColorToHex} from "../net/net_util.ts";
 
 export function isBoxInView(box: AABB, viewRect: ViewRect): boolean {
     return (

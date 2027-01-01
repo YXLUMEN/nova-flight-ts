@@ -1,7 +1,7 @@
 import type {VisualEffect} from "../../../effect/VisualEffect.ts";
 import type {PacketCodec} from "../../../network/codec/PacketCodec.ts";
 import {PacketCodecs} from "../../../network/codec/PacketCodecs.ts";
-import {decodeFromUint8, encodeToUint8} from "../../../utils/net_util.ts";
+import {decodeFromUint8, encodeToUint8} from "../../../utils/net/net_util.ts";
 
 export class ExplosionVisual {
     public static readonly CODEC: PacketCodec<ExplosionVisual> = PacketCodecs.of(

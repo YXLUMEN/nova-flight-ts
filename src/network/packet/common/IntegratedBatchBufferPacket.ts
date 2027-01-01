@@ -71,7 +71,7 @@ export class IntegratedBatchBufferPacket implements Payload, BatchBuffer {
 
     public parse(handler: PacketListener, codec: PacketCodec<Payload>): void {
         const reader = new BinaryReader(this.buffer);
-        // noinspection DuplicatedCode
+
         for (let i = 0; i < this.payloadCount; i++) {
             const payload = codec.decode(reader);
             try {

@@ -4,7 +4,7 @@ import type {VisualEffectType} from "../VisualEffectType.ts";
 import {randInt} from "../../utils/math/math.ts";
 import {MutAABB} from "../../utils/math/MutAABB.ts";
 import type {ViewRect} from "../../client/render/Camera.ts";
-import {isBoxInView} from "../../utils/render/render.ts";
+import {isBoxInView} from "../../utils/render/render_util.ts";
 import {BlockCollision} from "../../world/collision/BlockCollision.ts";
 import {MutVec2} from "../../utils/math/MutVec2.ts";
 
