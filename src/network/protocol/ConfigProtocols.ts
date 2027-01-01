@@ -5,14 +5,14 @@ import {PlayerDisconnectS2CPacket} from "../packet/s2c/PlayerDisconnectS2CPacket
 import {ClientStartPlayC2SPacket} from "../packet/config/ClientStartPlayC2SPacket.ts";
 
 export class ConfigProtocols {
-    public static readonly SERVER_BOUND = ProtocolInfoBuilder.serverBound(
+    public static readonly SERVER_SIDE = ProtocolInfoBuilder.serverBound(
         ConnectionState.CONFIGURATION,
         builder => builder
             .add(ServerFinishConfigS2CPacket.ID, ServerFinishConfigS2CPacket.CODEC)
             .add(PlayerDisconnectS2CPacket.ID, PlayerDisconnectS2CPacket.CODEC)
     );
 
-    public static readonly CLIENT_BOUND = ProtocolInfoBuilder.clientBound(
+    public static readonly CLIENT_SIDE = ProtocolInfoBuilder.clientBound(
         ConnectionState.CONFIGURATION,
         builder => builder
             .add(ClientStartPlayC2SPacket.ID, ClientStartPlayC2SPacket.CODEC)

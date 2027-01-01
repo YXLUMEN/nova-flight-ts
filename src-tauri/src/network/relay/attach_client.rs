@@ -1,9 +1,11 @@
 use crate::network::infrastructure::errors::RegisterError;
-use crate::network::infrastructure::header::{DUPLICATE_PLAYER, INVALID_REGISTER_PACKET};
+use crate::network::infrastructure::header::{
+    CLIENT_REG_MAGIC, CLIENT_REG_PACKET_LEN, CLIENT_REG_VERSION, DUPLICATE_PLAYER,
+    INVALID_REGISTER_PACKET, REG_CLIENT,
+};
 use crate::network::infrastructure::net::{send_code, send_timeout};
 use crate::network::infrastructure::protocol::{Attached, ClientActive, ClientAttached, Detached};
 use crate::network::infrastructure::session::{PendingSession, RoleContext, Tx};
-use crate::network::infrastructure::util::{format_uuid, is_nil_uuid};
 use crate::network::relay::client::{ClientContext, client_relay};
 use crate::network::relay::relay_server::NEXT_SESSION_ID;
 use crate::network::state::client_entry::PendingClient;
@@ -25,19 +27,9 @@ pub(crate) async fn attach_client(
 ) -> Result<RoleContext, RegisterError> {
     use crate::network::infrastructure::session::PendingAdmission;
 
-    if incoming.len() != 17 {
+    if !is_valid_client_registration(&incoming) {
         send_code(&tx, INVALID_REGISTER_PACKET);
         return Err(RegisterError::InvalidPacket);
-    }
-
-    // Additional information, retained for feature
-    let mut uuid = [0u8; 16];
-    uuid.copy_from_slice(&incoming[1..17]);
-    let uuid = uuid;
-
-    if is_nil_uuid(&uuid) {
-        send_code(&tx, INVALID_REGISTER_PACKET);
-        return Err(RegisterError::UuidNil);
     }
 
     let token = state.next_token();
@@ -69,15 +61,18 @@ pub(crate) async fn attach_client(
                 .ok_or(RegisterError::Timeout)?;
             adm.settle();
 
-            debug!(
-                "Client \"{}\" registered from \"{}\"",
-                format_uuid(&uuid),
-                &addr
-            );
+            debug!("Client \"{}\" registered from \"{}\"", token, &addr);
 
             Ok(RoleContext::Client(session))
         }
     }
+}
+
+fn is_valid_client_registration(incoming: &[u8]) -> bool {
+    incoming.len() == CLIENT_REG_PACKET_LEN
+        && incoming[0] == REG_CLIENT
+        && incoming[1..1 + CLIENT_REG_MAGIC.len()] == CLIENT_REG_MAGIC[..]
+        && incoming[1 + CLIENT_REG_MAGIC.len()] == CLIENT_REG_VERSION
 }
 
 pub(crate) async fn play_client(

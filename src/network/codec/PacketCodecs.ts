@@ -9,7 +9,7 @@ import type {Holder} from "../../registry/Holder.ts";
 import type {Codec} from "../../serialization/Codec.ts";
 import type {NbtElement} from "../../nbt/element/NbtElement.ts";
 import {empty} from "../../utils/util.ts";
-import {decodeColorToHex, encodeColorHex} from "../../utils/net_util.ts";
+import {decodeColorToHex, encodeColorHex} from "../../utils/net/net_util.ts";
 import {MAX_I32} from "../../utils/math/numeric.ts";
 import {Vec2} from "../../utils/math/Vec2.ts";
 import {Optional} from "../../utils/Optional.ts";

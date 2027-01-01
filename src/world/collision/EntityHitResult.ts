@@ -1,6 +1,6 @@
 import type {Entity} from "../../entity/Entity.ts";
-import {HitResult, type HitType} from "./HitResult.ts";
 import type {Vec2} from "../../utils/math/Vec2.ts";
+import {HitResult, HitType} from "./HitResult.ts";
 
 export class EntityHitResult extends HitResult {
     public readonly entity: Entity;
@@ -15,6 +15,6 @@ export class EntityHitResult extends HitResult {
     }
 
     public getType(): HitType {
-        return 2;
+        return HitType.ENTITY;
     }
 }

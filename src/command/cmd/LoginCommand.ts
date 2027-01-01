@@ -6,7 +6,7 @@ import type {UUID} from "../../type/types.ts";
 import type {CommandOutput} from "../../server/command/CommandOutput.ts";
 import type {CommandContext} from "../../brigadier/context/CommandContext.ts";
 import {argument, literal} from "../../brigadier/builder/CommandNodeBuilder.ts";
-import {isValidUUID} from "../../utils/uuid_util.ts";
+import {isValidUUID} from "../../utils/net/uuid_util.ts";
 import {fingerprintHex, formatFingerprint} from "../../network/crypto/IdentityAuth.ts";
 import {isClient} from "../../configs/RuntimeConfig.ts";
 import {workerIPC} from "../../worker/itc/WorkerRequest.ts";

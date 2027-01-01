@@ -15,8 +15,8 @@ export class SessionChannel implements Channel {
     protected readonly sid: number;
 
     protected handler: ChannelHandler = null!;
-    protected in: PacketCodec<Payload> = HandshakeProtocols.CLIENT_BOUND.codec;
-    protected out: PacketCodec<Payload> = HandshakeProtocols.SERVER_BOUND.codec;
+    protected in: PacketCodec<Payload> = HandshakeProtocols.CLIENT_SIDE.codec;
+    protected out: PacketCodec<Payload> = HandshakeProtocols.SERVER_SIDE.codec;
 
     public constructor(bus: Egress, sid: number) {
         this.bus = bus;

@@ -33,8 +33,8 @@ export class Identifier implements Comparable {
     public static readonly DEFAULT_NAMESPACE: string = 'nova-flight';
     public static readonly ROOT: Identifier = Identifier.ofVanilla("root");
 
-    private readonly namespace: string;
-    private readonly path: string;
+    public readonly namespace: string;
+    public readonly path: string;
     private readonly hashCache: number;
 
     public constructor(namespace: string, path: string) {

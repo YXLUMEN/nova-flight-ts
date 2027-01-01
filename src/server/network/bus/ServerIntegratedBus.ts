@@ -11,7 +11,7 @@ import {PlayProtocol} from "../../../network/protocol/PlayProtocol.ts";
 
 export class ServerIntegratedBus implements ServerBus {
     private readonly sendQueue: RingBuffer<Payload> = new RingBuffer(48);
-    private readonly out: PacketCodec<Payload> = PlayProtocol.SERVER_BOUND.codec;
+    private readonly out: PacketCodec<Payload> = PlayProtocol.SERVER_SIDE.codec;
 
     private dispatcher: SessionDispatcher = null!;
     private ctrl = new AbortController();

@@ -188,8 +188,8 @@ export class ClientNegotiateHandler extends ClientCommonHandler {
         }
 
         const config = new ClientConfigHandler(this.client, this.connection);
-        this.connection.setInbound(ConfigProtocols.SERVER_BOUND, config);
-        this.connection.setOutBound(ConfigProtocols.CLIENT_BOUND);
+        this.connection.setInbound(ConfigProtocols.SERVER_SIDE, config);
+        this.connection.setOutBound(ConfigProtocols.CLIENT_SIDE);
     }
 
     public override accept(payload: Payload) {

@@ -6,7 +6,7 @@ import type {ClientTech} from "./ClientTech.ts";
 import type {Tech} from "../../world/tech/Tech.ts";
 import type {Holder} from "../../registry/Holder.ts";
 import {empty} from "../../utils/util.ts";
-import {assert, bindFrom} from "../../utils/dom_util.ts";
+import {assert, bindFrom} from "../../utils/render/dom_util.ts";
 import {appEvent} from "../../event/EventBus.ts";
 import {TechState} from "../../world/tech/TechState.ts";
 import {Items} from "../../item/Items.ts";

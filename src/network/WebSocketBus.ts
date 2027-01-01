@@ -12,7 +12,7 @@ export abstract class WebSocketBus implements NetWorkBus {
     public static readonly MAX_ESTIMATE = this.MAX_PACKET_SIZE - 32;
 
     private readonly side: NetworkSide;
-    private address: SocketAddr;
+    private readonly address: SocketAddr;
     private ws: WebSocket | null = null;
     private sessionId: number = 0;
 
@@ -59,10 +59,6 @@ export abstract class WebSocketBus implements NetWorkBus {
     public disconnect(): void {
         this.ws?.close(1000, 'Connection Closed');
         this.ws = null;
-    }
-
-    public setRemote(addr: SocketAddr) {
-        this.address = addr;
     }
 
     public getSessionId() {

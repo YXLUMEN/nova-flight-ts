@@ -75,7 +75,7 @@ import {RequestTeleportC2SPacket} from "../packet/c2s/RequestTeleportC2SPacket.t
 import {WorldMutationS2CPacket} from "../packet/s2c/WorldMutationS2CPacket.ts";
 
 export class PlayProtocol {
-    public static readonly SERVER_BOUND = ProtocolInfoBuilder.serverBound(
+    public static readonly SERVER_SIDE = ProtocolInfoBuilder.serverBound(
         ConnectionState.PLAY,
         builder => builder
             .add(PongS2CPacket.ID, PongS2CPacket.CODEC)
@@ -142,7 +142,7 @@ export class PlayProtocol {
             .add(WorldMutationS2CPacket.ID, WorldMutationS2CPacket.CODEC)
     );
 
-    public static readonly CLIENT_BOUND = ProtocolInfoBuilder.clientBound(
+    public static readonly CLIENT_SIDE = ProtocolInfoBuilder.clientBound(
         ConnectionState.PLAY,
         builder => builder
             .add(PingC2SPacket.ID, PingC2SPacket.CODEC)

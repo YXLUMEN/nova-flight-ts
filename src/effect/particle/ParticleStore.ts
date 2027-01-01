@@ -147,7 +147,6 @@ export class ParticleStore {
         }
     }
 
-
     /**
      * 调试/测试用: 由 meta 重算持有点数与池级 mask, 与记账比对.
      * 返回 null 表示一致.
@@ -174,5 +173,4 @@ export class ParticleStore {
 
         return mask === this.mask_ ? null : `mask 漂移: 期望 ${mask}, 实际 ${this.mask_}`;
     }
-
 }

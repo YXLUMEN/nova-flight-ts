@@ -1,6 +1,6 @@
 import type {Consumer} from "../../type/types.ts";
 import {message} from "@tauri-apps/plugin-dialog";
-import {assert, bindFrom} from "../../utils/dom_util.ts";
+import {assert, bindFrom} from "../../utils/render/dom_util.ts";
 import {empty} from "../../utils/util.ts";
 import {appEvent} from "../../event/EventBus.ts";
 import {HistoricalScoreRender} from "./HistoricalScoreRender.ts";

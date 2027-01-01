@@ -133,3 +133,15 @@ const enum AssembleErr {
     UNMATCH_TOTAL_SIZE,
     INTERNAL,
 }
+
+const enum FeedResultEnum {
+    PENDING,
+    COMPLETED,
+    ERROR,
+}
+
+// @ts-ignore
+type FeedResult =
+    | { kind: FeedResultEnum.PENDING }
+    | { kind: FeedResultEnum.COMPLETED; id: number; data: Uint8Array }
+    | { kind: FeedResultEnum.ERROR; id: number; reason: string };

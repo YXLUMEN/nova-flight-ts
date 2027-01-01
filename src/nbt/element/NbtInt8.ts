@@ -15,7 +15,7 @@ export class NbtInt8 implements NbtNumber {
 
     private static readonly cache: NbtInt8[] = Array.from(
         {length: 256},
-        (_, i) => new NbtInt8(i - 128)
+        (_, i) => Object.freeze(new NbtInt8(i - 128))
     );
 
     public static of(value: number): NbtInt8 {

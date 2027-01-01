@@ -1,6 +1,6 @@
 import type {Consumer} from "../type/types.ts";
 import {isLanSniffing, listLanServers, startLanSniff, stopLanSniff} from "./ipc/lan_discovery.ts";
-import {as, assert, bindFrom} from "../utils/dom_util.ts";
+import {as, assert, bindFrom} from "../utils/render/dom_util.ts";
 import {empty} from "../utils/util.ts";
 import {appEvent} from "../event/EventBus.ts";
 import {ClientStorage} from "./storage/ClientStorage.ts";

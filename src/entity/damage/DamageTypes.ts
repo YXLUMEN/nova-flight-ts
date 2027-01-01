@@ -34,7 +34,7 @@ export class DamageTypes {
         const tags: Map<string, TagKey<string>> = new Map(
             Object.values(DamageTypeTags)
                 .map((v: TagKey<string>) => {
-                    return [v.id.getPath(), v];
+                    return [v.id.path, v];
                 }));
 
         // [tag, [damageType]]

@@ -2,7 +2,6 @@ import type {UUID} from "../../../type/types.ts";
 import type {ClientBus} from "./ClientBus.ts";
 import type {SocketAddr} from "../../../network/SocketAddr.ts";
 import type {Channel} from "../../../network/channel/Channel.ts";
-import {parseUUID} from "../../../utils/uuid_util.ts";
 import {BinaryReader} from "../../../serialization/BinaryReader.ts";
 import {NetworkSide} from "../../../network/NetworkSide.ts";
 import {PacketHeader} from "../../../network/PacketHeader.ts";
@@ -32,10 +31,11 @@ export class ClientNetworkBus extends WebSocketBus implements ClientBus {
     }
 
     protected override register(): void {
-        const uuid = parseUUID(this.clientId);
-        const buf = new Uint8Array(1 + uuid.length);
+        const magic = [0x4e, 0x46, 0x43, 0x52];
+        const buf = new Uint8Array(6);
         buf[0] = PacketHeader.CLIENT;
-        buf.set(uuid, 1);
+        buf.set(magic, 1);
+        buf[5] = 1;
 
         this.send(buf);
         console.log(`Client ${this.clientId} registered`);

@@ -18,7 +18,7 @@ import type {InterpolationHandler} from "../world/entity/InterpolationHandler.ts
 import type {TextComponent} from "../i18n/TranslatableText.ts";
 import type {Random} from "../utils/math/random/Random.ts";
 import {clamp, doubleEquals, lerp, lerpRadians, wrapRadians} from "../utils/math/math.ts";
-import {isBoxInView} from "../utils/render/render.ts";
+import {isBoxInView} from "../utils/render/render_util.ts";
 import {appEvent} from "../event/EventBus.ts";
 import {EMPTY_LISTENER, type EntityChangeListener} from "../world/entity/EntityChangeListener.ts";
 import {Vec2} from "../utils/math/Vec2.ts";

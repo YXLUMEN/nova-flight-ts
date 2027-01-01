@@ -42,7 +42,7 @@ export class SoundResource implements ResourceModule {
 
         for (const soundId of sounds) {
             try {
-                const id = soundId.getPath();
+                const id = soundId.path;
                 const entry = record[id];
                 if (!entry) {
                     Log.warn(`SoundID "${id}" not found in sounds.json`);

@@ -6,9 +6,9 @@ import {exists, mkdir, readFile, readTextFile, writeFile, writeTextFile} from "@
 import {empty} from "../../utils/util.ts";
 import {choseDir} from "../ipc/fs.ts";
 import {toLocalTime} from "../../utils/time.ts";
-import {isValidUUID} from "../../utils/uuid_util.ts";
+import {isValidUUID} from "../../utils/net/uuid_util.ts";
 import {fromKey} from "../page/types.ts";
-import {assert, bindFrom, closest, closestHTML, dataAction} from "../../utils/dom_util.ts";
+import {assert, bindFrom, closest, closestHTML, dataAction} from "../../utils/render/dom_util.ts";
 import {appEvent} from "../../event/EventBus.ts";
 import {ServerStorage} from "../../server/storage/ServerStorage.ts";
 import {NbtSerialization} from "../../nbt/NbtSerialization.ts";

@@ -2,7 +2,7 @@ import type {ServerCommandSource} from "../../server/command/ServerCommandSource
 import type {CommandDispatcher} from "../../brigadier/CommandDispatcher.ts";
 import type {ServerWorld} from "../../server/ServerWorld.ts";
 import {argument, literal} from "../../brigadier/builder/CommandNodeBuilder.ts";
-import {validateIpv4} from "../../utils/address_util.ts";
+import {validateIpv4} from "../../utils/net/address_util.ts";
 import {NormalStringArgumentType} from "../argument/NormalStringArgumentType.ts";
 import {CommandUtil} from "../CommandUtil.ts";
 import {IllegalArgumentError} from "../../type/errors.ts";

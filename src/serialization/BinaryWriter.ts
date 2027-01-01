@@ -1,6 +1,6 @@
 import type {UUID} from "../type/types.ts";
 import {BufferOutOfBudget} from "../type/errors.ts";
-import {parseUUID} from "../utils/uuid_util.ts";
+import {parseUUID} from "../utils/net/uuid_util.ts";
 
 export class BinaryWriter {
     public static readonly MAX_BUFFER_SIZE = 16 * 1024 * 1024;

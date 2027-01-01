@@ -7,7 +7,7 @@ import type {NumRange} from "../world/predicate/NumberRange.ts";
 import type {Vec2} from "../utils/math/Vec2.ts";
 import {shuffleArray, squareDistVec2} from "../utils/math/math.ts";
 import {empty} from "../utils/util.ts";
-import {isValidUUID} from "../utils/uuid_util.ts";
+import {isValidUUID} from "../utils/net/uuid_util.ts";
 import {StringReader} from "../brigadier/StringReader.ts";
 import {SuggestionsBuilder} from "../brigadier/suggestion/SuggestionsBuilder.ts";
 import {CommandError, IllegalArgumentError} from "../type/errors.ts";

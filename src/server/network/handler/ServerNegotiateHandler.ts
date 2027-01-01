@@ -202,8 +202,8 @@ export class ServerNegotiateHandler extends ServerCommonHandler {
 
         const config = new ServerConfigHandler(this.server, this.connection, this.profile);
         this.connection.cleanReceived();
-        this.connection.setInbound(ConfigProtocols.CLIENT_BOUND, config);
-        this.connection.setOutBound(ConfigProtocols.SERVER_BOUND);
+        this.connection.setInbound(ConfigProtocols.CLIENT_SIDE, config);
+        this.connection.setOutBound(ConfigProtocols.SERVER_SIDE);
         this.state = NegotiateState.FINISH;
         config.startConfiguration();
     }

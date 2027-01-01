@@ -111,13 +111,23 @@ function hashBytes(bytes: Uint8Array): number {
     return hash;
 }
 
-export function hashCode(object: Comparable[]): number {
+export function hashCode(object: readonly Comparable[]): number {
     if (object.length === 0) return 0;
 
     let hash = 0;
     for (const value of object) {
         hash = 31 * hash + (value == null ? 0 : value.hashCode());
         hash |= 0;
+    }
+    return hash;
+}
+
+export function combineHashes(hashes: readonly number[]): number {
+    if (hashes.length === 0) return 0;
+
+    let hash = 0;
+    for (let i = 0; i < hashes.length; i++) {
+        hash = (31 * hash + hashes[i]) | 0;
     }
     return hash;
 }

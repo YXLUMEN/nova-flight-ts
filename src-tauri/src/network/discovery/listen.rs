@@ -1,5 +1,5 @@
 use crate::network::discovery::protocol::{
-    decode_announce, LanServerInfo, DISCOVERY_PORT, SERVER_TTL_MS,
+    DISCOVERY_PORT, LanServerInfo, SERVER_TTL_MS, decode_announce,
 };
 use crate::network::infrastructure::util::now_ms;
 use dashmap::DashMap;
@@ -7,7 +7,7 @@ use log::{error, info, warn};
 use std::sync::Arc;
 use tokio::net::UdpSocket;
 use tokio::sync::oneshot;
-use tokio::time::{interval, Duration};
+use tokio::time::{Duration, interval};
 
 pub async fn run_listen(
     servers: Arc<DashMap<String, LanServerInfo>>,
@@ -29,6 +29,7 @@ pub async fn run_listen(
 
     loop {
         tokio::select! {
+            biased;
             _ = &mut stop_rx => {
                 info!("LAN sniff stopped");
                 break;

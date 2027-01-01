@@ -36,6 +36,7 @@ export default defineConfig({
         rolldownOptions: {
             output: oxcMinify(),
         },
+        cssMinify: "lightningcss",
         modulePreload: {polyfill: false},
         reportCompressedSize: false,
         sourcemap: false,

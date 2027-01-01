@@ -15,13 +15,13 @@ export class Protocols {
         this.VERSION = hashCode([
             new CryptoSuite(),
             RelayProtocols.RELAY,
-            HandshakeProtocols.SERVER_BOUND,
-            HandshakeProtocols.CLIENT_BOUND,
-            ConfigProtocols.SERVER_BOUND,
-            ConfigProtocols.CLIENT_BOUND,
-            PlayProtocol.SERVER_BOUND,
-            PlayProtocol.CLIENT_BOUND,
-            DisconnectProtocol.CLIENT_BOUND,
+            HandshakeProtocols.SERVER_SIDE,
+            HandshakeProtocols.CLIENT_SIDE,
+            ConfigProtocols.SERVER_SIDE,
+            ConfigProtocols.CLIENT_SIDE,
+            PlayProtocol.SERVER_SIDE,
+            PlayProtocol.CLIENT_SIDE,
+            DisconnectProtocol.CLIENT_SIDE,
         ]);
         Object.freeze(this);
     }

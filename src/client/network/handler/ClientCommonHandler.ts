@@ -44,7 +44,7 @@ export abstract class ClientCommonHandler implements PacketListener {
     }
 
     public onBatch(packet: BatchBuffer): void {
-        packet.parse(this, PlayProtocol.SERVER_BOUND.codec);
+        packet.parse(this, PlayProtocol.SERVER_SIDE.codec);
     }
 
     public onPlayerDisconnect(packet: PlayerDisconnectS2CPacket) {

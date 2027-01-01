@@ -96,7 +96,7 @@ export abstract class Random {
         return result;
     }
 
-    /** Fisher–Yates inplace shuffle, no modulo bias*/
+    /** Fisher–Yates inplace shuffle, no modulo bias */
     public shuffleInplace<T>(arr: T[]): T[] {
         for (let i = arr.length - 1; i > 0; i--) {
             const j = this.nextIntBelow(i + 1);

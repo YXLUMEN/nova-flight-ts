@@ -43,7 +43,7 @@ export class AudioResource implements ResourceModule {
         buffers: Map<Identifier, string>
     ) {
         try {
-            const id = audioId.getPath();
+            const id = audioId.path;
             const entry = json[id];
             const audioEntry = entry['file'];
 

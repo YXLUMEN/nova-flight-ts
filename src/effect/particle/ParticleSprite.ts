@@ -1,6 +1,6 @@
 import type {SpriteCtx} from "../../client/render/cache/LRURenderCache.ts";
-import {gradientOf} from "../../utils/render/render.ts";
-import {decodeColorToHex} from "../../utils/net_util.ts";
+import {gradientOf} from "../../utils/render/render_util.ts";
+import {decodeColorToHex} from "../../utils/net/net_util.ts";
 import {TAU} from "../../utils/math/math.ts";
 import {MutAABB} from "../../utils/math/MutAABB.ts";
 import {MapRenderCache} from "../../client/render/cache/MapRenderCache.ts";

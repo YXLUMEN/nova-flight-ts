@@ -4,7 +4,7 @@ import type {Vec2} from "../utils/math/Vec2.ts";
 import type {ViewRect} from "../client/render/Camera.ts";
 import type {SpriteCtx} from "../client/render/cache/LRURenderCache.ts";
 import {clamp, easeOutCubic, easeOutQuad, lerp, noise1, smoothstep, TAU} from "../utils/math/math.ts";
-import {isRangeInView} from "../utils/render/render.ts";
+import {isRangeInView} from "../utils/render/render_util.ts";
 import {buildSprite} from "../client/render/cache/RenderCache.ts";
 import {isClient, isServer} from "../configs/RuntimeConfig.ts";
 import {appEvent} from "../event/EventBus.ts";

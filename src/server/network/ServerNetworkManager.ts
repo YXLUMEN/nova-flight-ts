@@ -77,7 +77,7 @@ export class ServerNetworkManager implements SessionDispatcher {
         let payload: Payload;
 
         try {
-            payload = HandshakeProtocols.CLIENT_BOUND.codec.decode(reader);
+            payload = HandshakeProtocols.CLIENT_SIDE.codec.decode(reader);
         } catch (err) {
             Log.warn(`Error occurrence when open a channel:\n  ${err}`);
             this.kick(sid);
@@ -96,8 +96,8 @@ export class ServerNetworkManager implements SessionDispatcher {
             connection.channelActive(channel);
 
             const handshake = new ServerHandshakeHandler(this.server, connection);
-            connection.setInbound(HandshakeProtocols.CLIENT_BOUND, handshake);
-            connection.setOutBound(HandshakeProtocols.SERVER_BOUND);
+            connection.setInbound(HandshakeProtocols.CLIENT_SIDE, handshake);
+            connection.setOutBound(HandshakeProtocols.SERVER_SIDE);
             handshake.onClientHandshake(payload);
 
             this.connections.set(sid, connection);

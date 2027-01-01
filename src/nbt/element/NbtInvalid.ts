@@ -1,7 +1,7 @@
-import type {NbtType, NbtTypeId} from "../NbtType.ts";
+import type {NbtType} from "../NbtType.ts";
 
 export class NbtInvalid implements NbtType<any> {
-    private readonly type: number;
+    public readonly type: number;
 
     public constructor(type: number) {
         this.type = type;
@@ -9,10 +9,6 @@ export class NbtInvalid implements NbtType<any> {
 
     public read() {
         throw new TypeError(`Invalid type ${this.type}`);
-    }
-
-    public getType(): NbtTypeId {
-        return this.type;
     }
 
     public toString(): string {

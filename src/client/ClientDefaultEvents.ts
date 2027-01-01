@@ -63,7 +63,8 @@ export class ClientDefaultEvents {
                 return;
             }
 
-            if (zone) return;
+            if (zone && zone.isAlive()) return;
+            zone?.kill();
             zone = new ZoneWarningEffect(World.MAP_WIDTH, -88);
             world.addEffect(null, zone);
             return;

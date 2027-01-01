@@ -1,5 +1,5 @@
 import type {Consumer} from "../../../type/types.ts";
-import {assert, bindFrom, closest, dataAction} from "../../../utils/dom_util.ts";
+import {assert, bindFrom, closest, dataAction} from "../../../utils/render/dom_util.ts";
 import {empty} from "../../../utils/util.ts";
 import {fromKey} from "../types.ts";
 import {formatFingerprint} from "../../../network/crypto/IdentityAuth.ts";

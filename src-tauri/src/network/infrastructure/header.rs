@@ -2,6 +2,11 @@
 pub(crate) const REG_SERVER: u8 = 0x01;
 pub(crate) const REG_CLIENT: u8 = 0x02;
 
+/// 客户端注册包标识字段
+pub(crate) const CLIENT_REG_MAGIC: [u8; 4] = *b"NFCR";
+pub(crate) const CLIENT_REG_VERSION: u8 = 1;
+pub(crate) const CLIENT_REG_PACKET_LEN: usize = CLIENT_REG_MAGIC.len() + 2;
+
 /// 客户端头
 pub(crate) const C2S: u8 = 0x10;
 

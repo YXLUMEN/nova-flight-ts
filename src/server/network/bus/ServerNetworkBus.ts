@@ -27,7 +27,7 @@ export class ServerNetworkBus extends WebSocketBus implements ServerBus {
     public constructor(address: SocketAddr, secretKey: Uint8Array) {
         super(NetworkSide.SERVER, address);
         this.secretKey = secretKey;
-        this.out = PlayProtocol.SERVER_BOUND.codec;
+        this.out = PlayProtocol.SERVER_SIDE.codec;
     }
 
     public enqueue(payload: Payload): void {

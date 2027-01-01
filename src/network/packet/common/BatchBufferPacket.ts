@@ -91,7 +91,7 @@ export class BatchBufferPacket implements Payload, BatchBuffer {
     public parse(handler: PacketListener, codec: PacketDecoder<Payload>): void {
         const buf = this.compressed ? decompress(this.buffer) : this.buffer;
         const reader = new BinaryReader(buf as Uint8Array<ArrayBuffer>);
-        // noinspection DuplicatedCode
+
         for (let i = 0; i < this.payloadCount; i++) {
             const payload = codec.decode(reader);
             try {

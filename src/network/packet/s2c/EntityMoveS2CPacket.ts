@@ -3,7 +3,7 @@ import {payloadType, type PayloadType} from "../../PayloadType.ts";
 import type {BinaryWriter} from "../../../serialization/BinaryWriter.ts";
 import type {BinaryReader} from "../../../serialization/BinaryReader.ts";
 import {PacketCodecs} from "../../codec/PacketCodecs.ts";
-import {decodeYaw} from "../../../utils/net_util.ts";
+import {decodeYaw} from "../../../utils/net/net_util.ts";
 import type {ClientPlayHandler} from "../../../client/network/handler/ClientPlayHandler.ts";
 
 export abstract class EntityMoveS2CPacket implements Payload {

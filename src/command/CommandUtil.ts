@@ -32,9 +32,9 @@ export class CommandUtil {
                 continue;
             }
             if (
-                this.shouldSuggest(remaining, id.getNamespace()) ||
-                id.getNamespace() === 'nova-flight' &&
-                this.shouldSuggest(remaining, id.getPath())
+                this.shouldSuggest(remaining, id.namespace) ||
+                id.namespace === 'nova-flight' &&
+                this.shouldSuggest(remaining, id.path)
             ) {
                 action(candidate);
             }

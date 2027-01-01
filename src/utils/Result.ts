@@ -54,6 +54,8 @@ export abstract class Result<T, E> {
     public abstract ok(): Optional<T>;
 
     public abstract toString(): string;
+
+    public abstract equals(other: unknown): boolean;
 }
 
 class Ok<T, E> extends Result<T, E> {
@@ -132,6 +134,13 @@ class Ok<T, E> extends Result<T, E> {
     public override toString(): string {
         return `Ok(${this.value})`;
     }
+
+    public override equals(other: unknown): boolean {
+        if (other === this) return true;
+        return other instanceof Ok
+            ? this.value === other.value
+            : false;
+    }
 }
 
 class Err<T, E> extends Result<T, E> {
@@ -209,5 +218,12 @@ class Err<T, E> extends Result<T, E> {
 
     public override toString(): string {
         return `Err(${this.error})`;
+    }
+
+    public override equals(other: unknown): boolean {
+        if (other === this) return true;
+        return other instanceof Err
+            ? this.error === other.error
+            : false;
     }
 }

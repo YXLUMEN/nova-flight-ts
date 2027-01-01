@@ -26,7 +26,7 @@ export class Direction {
         this.opposite = opposite;
         this.name = name;
         this.axis = axis;
-        this.normal = normal;
+        this.normal = Object.freeze(normal);
         this.normalAngle = wrapRadians(Math.atan2(normal.y, normal.x));
         this.dir = dir;
         Object.freeze(this);
