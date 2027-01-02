@@ -42,6 +42,7 @@ export class StatusError extends Error {
 }
 
 export class NbtSizeValidationException extends Error {
+    public override readonly name = 'NbtSizeValidationException';
 }
 
 export class TimeoutError extends Error {

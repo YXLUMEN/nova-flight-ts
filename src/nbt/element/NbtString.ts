@@ -3,6 +3,7 @@ import type {NbtElement} from "./NbtElement.ts";
 import type {BinaryReader} from "../../serialization/BinaryReader.ts";
 import type {BinaryWriter} from "../../serialization/BinaryWriter.ts";
 import type {NbtAccounter} from "../NbtAccounter.ts";
+import {MAX_U16} from "../../utils/math/numeric.ts";
 
 export class NbtString implements NbtElement {
     public static readonly TYPE: NbtType<NbtString> = {
@@ -23,6 +24,7 @@ export class NbtString implements NbtElement {
     public readonly value: string;
 
     protected constructor(value: string) {
+        if (value.length > MAX_U16) throw new RangeError('String len mustn\'t greater than 65535');
         this.value = value;
     }
 

@@ -1,5 +1,8 @@
 const MARKER_NAMESPACE = "lumen.nf.interface.";
 
+/** 只要求有 prototype，不要求这个类能被 new */
+type ClassLike = { readonly prototype: object };
+
 /**
  * 运行时接口 token
  *
@@ -16,10 +19,7 @@ interface InterfaceBrand {
     readonly marker: symbol;
 }
 
-type InterfacesDecorator = <T extends abstract new (...args: any[]) => any>(
-    value: T,
-    context?: ClassDecoratorContext<T>,
-) => T;
+type InterfacesDecorator = <T extends ClassLike>(value: T) => T;
 
 /**
  * 创建一个接口 token. 同名接口应只创建一次; marker 使用 Symbol.for,
@@ -68,7 +68,7 @@ function brand(proto: object, marker: symbol): void {
  *  }
  *  ```
  */
-export function brandClass<T extends abstract new (...args: any[]) => any>(
+export function brandClass<T extends ClassLike>(
     value: T,
     ...tokens: readonly InterfaceBrand[]
 ): T {
@@ -85,10 +85,7 @@ export function brandClass<T extends abstract new (...args: any[]) => any>(
  * `context` 允许手动调用 `interfaces(Foo)(MyClass)`
  */
 export function interfaces(...tokens: readonly InterfaceBrand[]): InterfacesDecorator {
-    return function <T extends abstract new (...args: any[]) => any>(
-        value: T,
-        _context?: ClassDecoratorContext<T>,
-    ): T {
+    return function <T extends ClassLike>(value: T): T {
         return brandClass(value, ...tokens);
     };
 }

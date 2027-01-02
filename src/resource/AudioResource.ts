@@ -19,9 +19,6 @@ export class AudioResource implements ResourceModule {
 
     public async load(manager: RegistryManager): Promise<void> {
         const root = await resolveResource('resources/nova-flight');
-        const audioRegister = manager.get(RegistryKeys.AUDIOS);
-        const audios = audioRegister.getIdSet();
-
         const jsonPath = await join(root, 'audios.json');
         const record = JSON.parse(await readTextFile(jsonPath));
         if (!isRecord(record)) {
@@ -29,6 +26,8 @@ export class AudioResource implements ResourceModule {
             return;
         }
 
+        const audioRegister = manager.get(RegistryKeys.AUDIOS);
+        const audios = audioRegister.iterId();
         const pool = new PromisePool();
         for (const audioId of audios) {
             pool.spawn(this.parse, root, audioId, record, this.buffers);

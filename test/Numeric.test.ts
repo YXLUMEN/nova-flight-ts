@@ -7,7 +7,7 @@
  * 导出常量自洽 / 溢出场景 / saturationTo 的幂等性与"wrap 后饱和不变"性质.
  */
 
-import {assert, describe, it} from "vitest";
+import {assert, describe, expect, it} from "vitest";
 import {
     checkOf,
     checkOrThrow,
@@ -457,5 +457,25 @@ describe("饱和加法的溢出场景", () => {
         assert.strictEqual(saturationTo(1 + 2, NumericType.INT32), 3);
         assert.strictEqual(saturationTo(-1.9, NumericType.INT8), -1);
         assert.strictEqual(saturationTo(0.5 + 1.4, NumericType.INT16), 1);
+    });
+});
+
+describe("数值常量正确", () => {
+    it('负值正确', () => {
+        expect(MIN_I8).toBe(-(2 ** 7));
+        expect(MIN_I16).toBe(-(2 ** 15));
+        expect(MIN_I32).toBe(-(2 ** 31));
+    });
+
+    it('正值正确', () => {
+        expect(MAX_I8).toBe(2 ** 7 - 1);
+        expect(MAX_I16).toBe(2 ** 15 - 1);
+        expect(MAX_I32).toBe(2 ** 31 - 1);
+    });
+
+    it('无符号整数正确', () => {
+        expect(MAX_U8).toBe(2 ** 8 - 1);
+        expect(MAX_U16).toBe(2 ** 16 - 1);
+        expect(MAX_U32).toBe(2 ** 32 - 1);
     });
 });

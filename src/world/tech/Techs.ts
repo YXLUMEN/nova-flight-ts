@@ -195,7 +195,7 @@ export class Techs {
         this.ION_DISRUPTOR = fromJson('ion_disruptor');
         this.AGGRESSIVE_ALGORITHMS = fromJson('aggressive_algorithms');
 
-        Registries.TECH.iterEntries().forEach(entry => entry.getValue().complete());
+        Registries.TECH.iterValues().forEach(entry => entry.getValue().complete());
         Object.freeze(this);
     }
 

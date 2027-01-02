@@ -143,15 +143,15 @@ export class Registry<T> implements IndexedIterable<T> {
         return this.keyToEntry.size;
     }
 
-    public getIdSet(): Set<Identifier> {
-        return new Set(this.idToEntry.keys());
+    public iter(): IteratorObject<[Identifier, Holder<T>]> {
+        return this.idToEntry.entries();
     }
 
     public iterId(): IteratorObject<Identifier> {
         return this.idToEntry.keys();
     }
 
-    public iterEntries(): IteratorObject<Holder<T>> {
+    public iterValues(): IteratorObject<Holder<T>> {
         return this.idToEntry.values();
     }
 

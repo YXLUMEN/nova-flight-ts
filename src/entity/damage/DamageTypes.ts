@@ -35,7 +35,8 @@ export class DamageTypes {
             Object.values(DamageTypeTags)
                 .map((v: TagKey<string>) => {
                     return [v.id.path, v];
-                }));
+                })
+        );
 
         // [tag, [damageType]]
         const newArray = () => [];
@@ -53,7 +54,7 @@ export class DamageTypes {
             }
         }
 
-        for (const entry of Registries.DAMAGE_TYPE.iterEntries()) {
+        for (const entry of Registries.DAMAGE_TYPE.iterValues()) {
             const id = entry.toString();
             const typeTags = type2tag.get(id);
             if (!typeTags) continue;

@@ -1,6 +1,7 @@
 import {defineConfig} from "vite";
 import {injectPlugin} from "./vite-plugin/InjectPlugin.ts";
 import InlineEnum from 'unplugin-inline-enum/vite';
+import {minifyPublicPlugin} from "./vite-plugin/MinifyPublicPlugin";
 
 const host = process.env.TAURI_DEV_HOST;
 
@@ -36,7 +37,6 @@ export default defineConfig({
         rolldownOptions: {
             output: oxcMinify(),
         },
-        cssMinify: "lightningcss",
         modulePreload: {polyfill: false},
         reportCompressedSize: false,
         sourcemap: false,
@@ -49,7 +49,8 @@ export default defineConfig({
                 __TEST_MULTIPLAYER__: false,
             }
         }),
-        InlineEnum()
+        InlineEnum(),
+        minifyPublicPlugin(),
     ],
     worker: {
         format: 'es',

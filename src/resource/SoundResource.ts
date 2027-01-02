@@ -19,9 +19,6 @@ export class SoundResource implements ResourceModule {
     }
 
     public async load(manager: RegistryManager): Promise<void> {
-        const soundRegister = manager.get(RegistryKeys.SOUND_EVENT);
-        const sounds = soundRegister.getIdSet();
-
         const soundJson = await resolveResource('resources/nova-flight/sounds.json');
         const record: Record<string, any> = JSON.parse(await readTextFile(soundJson));
         const audioContext = new AudioContext();
@@ -30,6 +27,9 @@ export class SoundResource implements ResourceModule {
             Log.warn('[Client] No sounds.json was found');
             return;
         }
+
+        const soundRegister = manager.get(RegistryKeys.SOUND_EVENT);
+        const sounds = soundRegister.iterId();
 
         const pool = new PromisePool<void>(16);
         const buffersMap = new Map<Identifier, AudioBuffer[]>();
