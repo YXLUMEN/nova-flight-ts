@@ -2,7 +2,7 @@ import type {Plugin, ResolvedConfig} from "vite";
 import {promises as fs} from "node:fs";
 import path from "node:path";
 import {transform as transformCss} from "lightningcss";
-import {minify as minifyHtml} from "html-minifier-terser";
+import {MinifierOptions, minify as minifyHtml} from "html-minifier";
 
 async function* walk(dir: string): AsyncGenerator<string> {
     for (const entry of await fs.readdir(dir, {withFileTypes: true})) {
@@ -26,6 +26,19 @@ export function minifyPublicPlugin(): Plugin {
             if (!publicDir || build.copyPublicDir === false) return;
 
             const outDir = path.resolve(root, build.outDir);
+            const htmlConfig: MinifierOptions = {
+                collapseWhitespace: true,
+                // Blank is folded into a space to avoid disrupting the spacing between inline elements
+                conservativeCollapse: true,
+                removeComments: true,
+                // Do not retain any template syntax blocks
+                ignoreCustomFragments: [],
+                strictCustomFragments: true,
+                maxInputLength: 64 * 1024,
+                // throw when fail
+                continueOnMinifyError: false,
+                continueOnParseError: false,
+            };
 
             // Only traverse files that exist in the public directory
             for await (const file of walk(publicDir)) {
@@ -46,12 +59,7 @@ export function minifyPublicPlugin(): Plugin {
 
                 if (ext === ".html") {
                     const html = await fs.readFile(file, "utf8");
-                    await fs.writeFile(target, await minifyHtml(html, {
-                        collapseWhitespace: true,
-                        // Blank is folded into a space to avoid disrupting the spacing between inline elements
-                        conservativeCollapse: true,
-                        removeComments: true,
-                    }));
+                    await fs.writeFile(target, await minifyHtml(html, htmlConfig));
                     continue;
                 }
 

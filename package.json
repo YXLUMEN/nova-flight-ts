@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
-    "html-minifier-terser": "^8.0.0",
+    "html-minifier": "^5.8.10",
     "typescript": "^7.1.2",
     "unplugin-inline-enum": "~0.8.4",
     "vite": "^8.4.6",
