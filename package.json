@@ -1,7 +1,7 @@
 {
   "name": "nova-flight",
   "private": true,
-  "version": "0.3.32",
+  "version": "0.3.33",
   "author": "YXLumen",
   "repository": "https://github.com/YXLUMEN/nova-flight-ts",
   "type": "module",
