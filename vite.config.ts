@@ -1,7 +1,7 @@
 import {defineConfig} from "vite";
 import {injectPlugin} from "./vite-plugin/InjectPlugin.ts";
+import {minifyPublicPlugin} from "./vite-plugin/MinifyPublicPlugin.ts";
 import InlineEnum from 'unplugin-inline-enum/vite';
-import {minifyPublicPlugin} from "./vite-plugin/MinifyPublicPlugin";
 
 const host = process.env.TAURI_DEV_HOST;
 
